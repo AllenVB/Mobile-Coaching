@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "S2000 Fitness Coaching",
+    "slug": "s2000-fitness-coaching",
+    "scheme": "s2000fitness",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0807",
+    "ios": {
+      "bundleIdentifier": "me.s2000coaching.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "me.s2000coaching.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": false,
+      "tsconfigPaths": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://s2000coaching.me"
+    }
+  }
+}
