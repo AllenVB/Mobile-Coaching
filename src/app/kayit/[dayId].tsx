@@ -1,0 +1,207 @@
+import { Stack, router, useLocalSearchParams } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+
+import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { exercisesOf } from '@/lib/plan'
+import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
+import { upper } from '@/lib/text'
+import { colors, radius, space } from '@/lib/theme'
+import { buildWorkout, copyWeights, dateLabel, previousSets, previousText, seedCells, shiftDay, shortDate, todayIso, type Cell } from '@/lib/workout'
+import type { PlanDay, WorkoutLog } from '@/types/training'
+
+/**
+ * Logging a training day: pick the date (today, or an earlier day), write kg and reps per set, save. A date that already
+ * has a log for this day opens filled in, and saving replaces it.
+ */
+export default function LogWorkout() {
+  const { dayId, tarih } = useLocalSearchParams<{ dayId: string; tarih?: string }>()
+  const today = todayIso()
+  const [date, setDate] = useState(tarih && tarih <= today ? tarih : today)
+  const training = useTrainingPlan()
+  const logs = useWorkoutLogs()
+  const day = training.data?.days.find((candidate) => candidate.id === dayId)
+  const existing = logs.data?.find((log) => log.dayId === dayId && log.performedOn === date)
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <Stack.Screen options={{ title: day ? `${day.name} · kayıt` : 'Antrenman kaydı' }} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.dateRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Önceki gün" onPress={() => setDate(shiftDay(date, -1))} style={styles.dateArrow}>
+            <Text style={styles.arrow}>‹</Text>
+          </Pressable>
+          <View style={{ alignItems: 'center', flex: 1 }}>
+            <Text style={styles.dateEyebrow}>{upper('Tarih')}</Text>
+            <Text style={styles.date}>{dateLabel(date, today)}</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sonraki gün"
+            accessibilityState={{ disabled: date >= today }}
+            disabled={date >= today}
+            onPress={() => setDate(shiftDay(date, 1))}
+            style={[styles.dateArrow, date >= today && { opacity: 0.3 }]}
+          >
+            <Text style={styles.arrow}>›</Text>
+          </Pressable>
+        </View>
+
+        {training.isLoading || logs.isLoading ? <Loading /> : null}
+        {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
+        {logs.isError ? <ErrorText>{logs.error.message}</ErrorText> : null}
+        {!training.isLoading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
+        {day && logs.data ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={logs.data} /> : null}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  )
+}
+
+function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; existing?: WorkoutLog; logs: WorkoutLog[] }) {
+  const save = useSaveWorkout()
+  const [cells, setCells] = useState<Record<string, Cell[]>>(() => seedCells(day, existing))
+  const [note, setNote] = useState(existing?.note ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const items = useMemo(() => exercisesOf(day), [day])
+
+  if (items.length === 0) return <Empty title="Bu güne henüz hareket eklenmedi" />
+
+  const change = (exerciseId: string, index: number, patch: Partial<Cell>) => {
+    // A warning about a box goes once the member starts fixing it.
+    setError(null)
+    setCells((current) => ({ ...current, [exerciseId]: current[exerciseId].map((cell, at) => (at === index ? { ...cell, ...patch } : cell)) }))
+  }
+
+  const submit = () => {
+    setError(null)
+    const result = buildWorkout(day, date, cells, note)
+    if ('error' in result) {
+      setError(result.error)
+      return
+    }
+    save.mutate(result.input, { onSuccess: () => router.replace('/uye/kayitlar') })
+  }
+
+  return (
+    <View style={{ gap: space.md }}>
+      {existing ? <Text style={styles.warning}>Bu tarihte bu gün için kaydın var; değerler onunla dolu. Kaydedersen güncellenir.</Text> : null}
+      {items.map(({ exercise, badge, sets }) => {
+        const previous = previousSets(logs, { planExerciseId: exercise.id, name: exercise.exercise.name }, date)
+        const row = cells[exercise.id] ?? []
+        return (
+          <Card key={exercise.id} style={{ gap: space.md }}>
+            <View style={styles.head}>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{badge}</Text>
+              </View>
+              <Text style={styles.name}>{exercise.exercise.name}</Text>
+            </View>
+            {previous ? (
+              <View style={styles.previous}>
+                <Text style={styles.previousText}>
+                  <Text style={{ fontWeight: '800', color: colors.textSecondary }}>Geçen sefer · {shortDate(previous.performedOn)}: </Text>
+                  {previousText(previous)}
+                </Text>
+                {previous.sets.some((set) => set.weightKg != null) ? (
+                  <Pressable accessibilityRole="button" onPress={() => setCells((current) => ({ ...current, [exercise.id]: copyWeights(current[exercise.id], previous) }))}>
+                    <Text style={styles.copy}>Kiloları aktar</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+            <View style={styles.tableHead}>
+              <Text style={[styles.colLabel, { width: 74 }]}>{upper('Set')}</Text>
+              <Text style={[styles.colLabel, styles.headCell]}>{upper('Kilo (kg)')}</Text>
+              <Text style={[styles.colLabel, styles.headCell]}>{upper('Tekrar')}</Text>
+            </View>
+            {row.map((cell, index) => {
+              const target = sets[index]
+              return (
+                <View key={index} style={styles.setRow}>
+                  <View style={{ width: 74 }}>
+                    <Text style={styles.setLabel}>{upper(`${index + 1}. set`)}</Text>
+                    {target ? <Text style={styles.target}>{target.reps.replace(' tekrar', '')}{target.kind !== 'çalışma' ? ` · ${target.kind}` : ''}</Text> : null}
+                  </View>
+                  <TextInput
+                    value={cell.weightKg}
+                    onChangeText={(text) => change(exercise.id, index, { weightKg: text.replace(/[^\d.,]/g, '') })}
+                    keyboardType="decimal-pad"
+                    placeholder={previous?.sets.find((set) => set.setNumber === index + 1)?.weightKg?.toLocaleString('tr-TR') ?? 'kg'}
+                    placeholderTextColor={colors.textMuted}
+                    accessibilityLabel={`${exercise.exercise.name} ${index + 1}. set kilo`}
+                    style={styles.input}
+                    maxLength={6}
+                  />
+                  <TextInput
+                    value={cell.reps}
+                    onChangeText={(text) => change(exercise.id, index, { reps: text.replace(/\D/g, '') })}
+                    keyboardType="number-pad"
+                    placeholder={target ? target.reps.replace(' tekrar', '') : 'tekrar'}
+                    placeholderTextColor={colors.textMuted}
+                    accessibilityLabel={`${exercise.exercise.name} ${index + 1}. set tekrar`}
+                    style={styles.input}
+                    maxLength={4}
+                  />
+                </View>
+              )
+            })}
+          </Card>
+        )
+      })}
+      <View style={{ gap: space.xs }}>
+        <Text style={styles.colLabel}>{upper('Not (isteğe bağlı)')}</Text>
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          multiline
+          maxLength={2000}
+          placeholder="Nasıl geçti? Koçun görür."
+          placeholderTextColor={colors.textMuted}
+          accessibilityLabel="Antrenman notu"
+          style={[styles.input, { flex: 0, flexBasis: 'auto', minHeight: 80, textAlignVertical: 'top', paddingTop: 12 }]}
+        />
+      </View>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      {save.isError ? <ErrorText>{save.error.message}</ErrorText> : null}
+      <Button label={existing ? 'Kaydı güncelle' : 'Antrenmanı kaydet'} onPress={submit} busy={save.isPending} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  content: { padding: space.lg, gap: space.md, paddingBottom: 120 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.sm },
+  dateArrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  arrow: { color: colors.textPrimary, fontSize: 30, fontWeight: '300' },
+  dateEyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
+  date: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  warning: { color: '#f6b63c', fontSize: 13, lineHeight: 19 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  badge: { minWidth: 34, height: 28, borderRadius: 8, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  badgeText: { color: colors.textPrimary, fontSize: 12, fontWeight: '900' },
+  name: { flex: 1, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  previous: { backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md, gap: space.sm },
+  previousText: { color: colors.textPrimary, fontSize: 13, lineHeight: 19 },
+  copy: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  tableHead: { flexDirection: 'row', gap: space.sm, marginBottom: -space.xs },
+  headCell: { flex: 1, flexBasis: 0, minWidth: 0 },
+  colLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  setLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  target: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  input: {
+    // flexBasis 0 and minWidth 0: the kg and reps boxes share the row equally instead of the first one taking it.
+    flex: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceElevated,
+    color: colors.textPrimary,
+    paddingHorizontal: space.md,
+    fontSize: 17,
+    fontWeight: '700',
+  },
+})

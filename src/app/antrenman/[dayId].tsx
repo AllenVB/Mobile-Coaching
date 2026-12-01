@@ -1,7 +1,7 @@
-import { Stack, useLocalSearchParams } from 'expo-router'
+import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
-import { Body, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { exercisesOf } from '@/lib/plan'
 import { useTrainingPlan } from '@/lib/queries'
 import { upper } from '@/lib/text'
@@ -20,6 +20,9 @@ export default function TrainingDay() {
       {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
       {!training.isLoading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
       {day?.note ? <Body muted>{day.note}</Body> : null}
+      {day && day.exercises.length > 0 ? (
+        <Button label="Antrenmanı kaydet" onPress={() => router.push({ pathname: '/kayit/[dayId]', params: { dayId: day.id } })} />
+      ) : null}
       {day
         ? exercisesOf(day).map((item) => (
             <Card key={item.exercise.id} style={[styles.card, item.inSuperset && styles.superset]}>
