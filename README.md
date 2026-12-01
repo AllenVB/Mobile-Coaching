@@ -12,10 +12,15 @@ birinde yapılan değişiklik ötekinde görünür.
   üye olma yok: öğrencinin hesabını koç açar.
 - **Öğrenci → Planlarım:** antrenman günleri, gün ayrıntısı (her set: tekrar, ağırlık yüzdesi, set türü, drop, küme,
   süper set, not), beslenme (antrenman/dinlenme günü, hedefler, öğünler), kardiyo. Aşağı çekince yenilenir.
-- **Koç → Öğrenciler:** liste ve Türkçe harf duyarlı arama.
+- **Öğrenci → Antrenman kaydı:** günün her seti için kilo ve tekrar; "Geçen sefer" satırı ve "Kiloları aktar"; bugün ya
+  da önceki bir gün; o güne kayıt varsa dolu açılır ve güncellenir.
+- **Öğrenci → Kayıtlarım:** kaydedilen antrenmanlar, koçun tepkisi ve yorumu; düzenleme ve silme.
+- **Mesajlar:** öğrenci ile koç arasında yazışma (15 saniyede bir yenilenir, "Görüldü", sekmede okunmamış sayısı).
+- **Koç → Öğrenciler:** liste ve Türkçe harf duyarlı arama; öğrenciye dokununca yazışma açılır.
+- **Koç → Mesajlar:** gelen kutusu, cevap bekleyenler önde.
 - Oturum telefonun güvenli kasasında (iOS Keychain / Android Keystore) tutulur.
 
-Sırada: antrenman kaydı, ölçümler ve fotoğraflar, mesajlar, bildirimler, Face ID; koç için öğrenci dosyası ve mesajlar.
+Sırada: ölçümler ve fotoğraflar, bildirimler, Face ID, sekme ikonları; koç için öğrenci dosyası (planlar, kayıtlar, ölçümler).
 
 ## Çalıştırma (geliştirme)
 

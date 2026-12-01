@@ -27,6 +27,7 @@ export default function RootLayout() {
           >
             <Stack.Screen name="antrenman/[dayId]" options={{ headerShown: true, title: 'Antrenman', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="kayit/[dayId]" options={{ headerShown: true, title: 'Antrenman kaydı', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />
           </Stack>
         </AuthProvider>
       </QueryClientProvider>

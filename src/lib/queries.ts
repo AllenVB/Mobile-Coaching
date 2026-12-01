@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApi, useAuth } from '@/lib/auth'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
+import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { SaveWorkoutLogInput, TrainingPlan, WorkoutLog } from '@/types/training'
 
@@ -83,5 +84,60 @@ export function useDeleteWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
     },
+  })
+}
+
+/** Where a thread lives: the member's own, or one member's thread for the coach. */
+export function threadPath(memberId?: string): string {
+  return memberId ? `/api/admin/members/${memberId}/messages` : '/api/member/messages'
+}
+
+/** The thread, checked every 15 seconds while open. Fetching it marks the other side's messages read. */
+export function useThread(memberId?: string) {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['thread', memberId ?? 'me'],
+    queryFn: async () => (await request<Message[]>(threadPath(memberId))) ?? [],
+    enabled: memberId ? session?.role === 'coach' : session?.role === 'member',
+    refetchInterval: 15_000,
+  })
+}
+
+export function useSendMessage(memberId?: string) {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: string) => request<Message>(threadPath(memberId), { method: 'POST', body: { body } }),
+    onSuccess: (sent) => {
+      queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => [...(old ?? []), sent])
+      void queryClient.invalidateQueries({ queryKey: ['coach', 'threads'] })
+      void queryClient.invalidateQueries({ queryKey: ['unread'] })
+    },
+  })
+}
+
+/** Unread messages for the tab badge: the member's from the coach, or the coach's from everyone. */
+export function useUnread() {
+  const request = useApi()
+  const { session } = useAuth()
+  const path = session?.role === 'coach' ? '/api/admin/messages/unread' : '/api/member/messages/unread'
+  return useQuery({
+    queryKey: ['unread', session?.role ?? 'none'],
+    queryFn: () => request<UnreadSummary>(path),
+    enabled: Boolean(session),
+    refetchInterval: 60_000,
+  })
+}
+
+/** The coach's inbox: every member, threads waiting for a reply first. */
+export function useConversations() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['coach', 'threads'],
+    queryFn: async () => (await request<ConversationSummary[]>('/api/admin/messages/threads')) ?? [],
+    enabled: session?.role === 'coach',
+    refetchInterval: 30_000,
   })
 }

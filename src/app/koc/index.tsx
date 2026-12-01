@@ -1,5 +1,6 @@
+import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { FlatList, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Empty, ErrorText, Eyebrow, Loading, Pill, Title } from '@/components/ui'
@@ -56,7 +57,12 @@ export default function Students() {
 function StudentRow({ member }: { member: Member }) {
   const active = member.status === 'ACTIVE'
   return (
-    <View style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${member.fullName} ile mesajlar`}
+      onPress={() => router.push({ pathname: '/sohbet/[memberId]', params: { memberId: member.id, ad: member.fullName } })}
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
+    >
       <View style={styles.avatar}>
         <Text style={styles.avatarText}>{member.fullName.trim().charAt(0).toLocaleUpperCase('tr-TR')}</Text>
       </View>
@@ -69,7 +75,7 @@ function StudentRow({ member }: { member: Member }) {
         </Text>
       </View>
       <Pill label={active ? 'Aktif' : 'Onay bekliyor'} tone={active ? 'success' : 'muted'} />
-    </View>
+    </Pressable>
   )
 }
 

@@ -1,0 +1,96 @@
+import { router } from 'expo-router'
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
+import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
+import { dayLabel, dayOf, timeText } from '@/lib/chat'
+import { useConversations } from '@/lib/queries'
+import { colors, radius, space } from '@/lib/theme'
+import { todayIso } from '@/lib/workout'
+import type { ConversationSummary } from '@/types/message'
+
+/** The coach's inbox: threads waiting for a reply first, then the rest by the last message. */
+export default function CoachInbox() {
+  const threads = useConversations()
+  const shown = (threads.data ?? []).filter((thread) => thread.lastMessageAt)
+  return (
+    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <FlatList
+        data={shown}
+        keyExtractor={(thread) => thread.memberId}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl tintColor={colors.primary} refreshing={threads.isRefetching} onRefresh={() => void threads.refetch()} />}
+        ListHeaderComponent={
+          <View style={{ gap: space.md, marginBottom: space.md }}>
+            <View style={{ gap: space.xs }}>
+              <Eyebrow>Koç</Eyebrow>
+              <Title>Mesajlar</Title>
+            </View>
+            {threads.isLoading ? <Loading /> : null}
+            {threads.isError ? <ErrorText>{threads.error.message}</ErrorText> : null}
+          </View>
+        }
+        ItemSeparatorComponent={() => <View style={{ height: space.sm }} />}
+        renderItem={({ item }) => <ThreadRow thread={item} />}
+        ListEmptyComponent={threads.data ? <Empty title="Henüz mesaj yok">Öğrenciler listesinden birine dokunup yazabilirsin.</Empty> : undefined}
+      />
+    </SafeAreaView>
+  )
+}
+
+function ThreadRow({ thread }: { thread: ConversationSummary }) {
+  const today = todayIso()
+  const when = thread.lastMessageAt
+    ? dayOf(thread.lastMessageAt) === today
+      ? timeText(thread.lastMessageAt)
+      : dayLabel(dayOf(thread.lastMessageAt), today)
+    : ''
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${thread.fullName} ile mesajlar`}
+      onPress={() => router.push({ pathname: '/sohbet/[memberId]', params: { memberId: thread.memberId, ad: thread.fullName } })}
+      style={({ pressed }) => [styles.row, thread.awaitingReply && styles.waiting, pressed && { opacity: 0.85 }]}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <View style={styles.top}>
+          <Text style={styles.name} numberOfLines={1}>
+            {thread.fullName}
+          </Text>
+          <Text style={styles.when}>{when}</Text>
+        </View>
+        <Text style={[styles.preview, thread.unreadFromMember > 0 && { color: colors.textPrimary, fontWeight: '700' }]} numberOfLines={2}>
+          {thread.lastSender === 'COACH' ? 'Sen: ' : ''}
+          {thread.lastMessagePreview ?? ''}
+        </Text>
+      </View>
+      {thread.unreadFromMember > 0 ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{thread.unreadFromMember}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  content: { padding: space.lg, paddingBottom: space.xxl },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: space.md,
+  },
+  waiting: { borderLeftColor: colors.primary, borderLeftWidth: 3 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
+  name: { flex: 1, color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+  when: { color: colors.textMuted, fontSize: 12 },
+  preview: { color: colors.textSecondary, fontSize: 14, lineHeight: 19 },
+  badge: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  badgeText: { color: colors.canvas, fontSize: 12, fontWeight: '900' },
+})
