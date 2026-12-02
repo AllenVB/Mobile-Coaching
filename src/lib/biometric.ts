@@ -62,7 +62,7 @@ export async function saveBiometricLogin(login: SavedLogin): Promise<void> {
 /** Reading the saved login is what shows the Face ID / fingerprint prompt; null when cancelled or nothing is saved. */
 export async function readBiometricLogin(): Promise<SavedLogin | null> {
   try {
-    const raw = await SecureStore.getItemAsync(CREDENTIALS_KEY, { requireAuthentication: true, authenticationPrompt: 'S2000 Fitness Coaching’e gir' })
+    const raw = await SecureStore.getItemAsync(CREDENTIALS_KEY, { requireAuthentication: true, authenticationPrompt: 'KoçHub’a gir' })
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<SavedLogin>
     if ((parsed.role === 'member' || parsed.role === 'coach') && parsed.email && parsed.password) return parsed as SavedLogin

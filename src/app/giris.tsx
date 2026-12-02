@@ -86,7 +86,8 @@ export default function SignIn() {
       <Screen>
         <View style={styles.brand}>
           <Eyebrow>Süleyman Emre Arlı</Eyebrow>
-          <Text style={styles.wordmark}>S2000 Fitness{'\n'}Coaching</Text>
+          <Text style={styles.wordmark}>KoçHub</Text>
+          <Text style={styles.tagline}>Fitness & Yaşam Koçluğu</Text>
           <Body muted>Programların, kayıtların ve koçunla yazışmaların tek yerde.</Body>
         </View>
 
@@ -251,7 +252,8 @@ function ResetForm({ email, onSignedIn, onBack }: { email: string; onSignedIn: (
 
 const styles = StyleSheet.create({
   brand: { gap: space.sm, paddingTop: space.xxl, paddingBottom: space.lg },
-  wordmark: { color: colors.textPrimary, fontSize: 38, fontWeight: '900', letterSpacing: -1, lineHeight: 42, textTransform: 'uppercase' },
+  wordmark: { color: colors.textPrimary, fontSize: 44, fontWeight: '900', letterSpacing: -1, lineHeight: 48 },
+  tagline: { color: colors.primary, fontSize: 16, fontWeight: '800', marginTop: -space.xs },
   form: { gap: space.lg },
   hint: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center' },
 })
