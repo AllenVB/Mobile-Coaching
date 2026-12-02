@@ -1,10 +1,12 @@
-import { StyleSheet, View } from 'react-native'
+import { router } from 'expo-router'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Chat } from '@/components/Chat'
 import { Eyebrow, Title } from '@/components/ui'
 import { useSendMessage, useThread } from '@/lib/queries'
-import { colors, space } from '@/lib/theme'
+import { upper } from '@/lib/text'
+import { colors, radius, space } from '@/lib/theme'
 
 /** The member's conversation with the coach. */
 export default function MemberMessages() {
@@ -13,8 +15,13 @@ export default function MemberMessages() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Eyebrow>Mesajlar</Eyebrow>
-        <Title>Koçun</Title>
+        <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+          <Eyebrow>Mesajlar</Eyebrow>
+          <Title>Koçun</Title>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Form kontrol videoları" onPress={() => router.push('/form-kontrol')} style={styles.formCheck}>
+          <Text style={styles.formCheckText}>{upper('Form kontrol')}</Text>
+        </Pressable>
       </View>
       <Chat
         messages={thread.data}
@@ -32,5 +39,16 @@ export default function MemberMessages() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
-  header: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm, gap: space.xs, borderBottomColor: colors.border, borderBottomWidth: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingTop: space.lg,
+    paddingBottom: space.sm,
+    borderBottomColor: colors.border,
+    borderBottomWidth: 1,
+  },
+  formCheck: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', marginBottom: 4 },
+  formCheckText: { color: colors.textPrimary, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
 })

@@ -25,6 +25,7 @@ export default function CoachThread() {
         sendError={send.isError ? send.error.message : null}
         emptyText="Henüz mesaj yok. İlk mesajı sen yaz."
         keyboardOffset={90}
+        memberId={memberId}
       />
     </View>
   )

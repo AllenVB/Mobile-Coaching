@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bodyOf, chatRows, dayLabel, dayOf, timeText } from '@/lib/chat'
+import { attachmentPath, attachmentUploadPath, bodyOf, captionOf, chatRows, dayLabel, dayOf, durationText, timeText, youtubeVideo } from '@/lib/chat'
 import type { Message } from '@/types/message'
 
 function message(id: string, sender: Message['sender'], createdAt: string, readAt: string | null = null, body = 'Merhaba'): Message {
@@ -38,5 +38,38 @@ describe('chat', () => {
     expect(bodyOf({ body: '', attachment: { kind: 'IMAGE', contentType: 'image/jpeg', sizeBytes: 1, durationSeconds: null } })).toBe('📷 Fotoğraf')
     expect(bodyOf({ body: ' ', attachment: { kind: 'AUDIO', contentType: 'audio/mp4', sizeBytes: 1, durationSeconds: 4 } })).toBe('🎤 Sesli mesaj')
     expect(bodyOf({ body: 'Selam' })).toBe('Selam')
+  })
+})
+
+describe('attachments and links', () => {
+  it('reads photos and voice notes through the reader’s own side', () => {
+    expect(attachmentPath('m1', 'MEMBER')).toBe('/api/member/messages/m1/attachment')
+    expect(attachmentPath('m1', 'COACH')).toBe('/api/admin/messages/m1/attachment')
+    expect(attachmentUploadPath()).toBe('/api/member/messages/attachments')
+    expect(attachmentUploadPath('u9')).toBe('/api/admin/members/u9/messages/attachments')
+  })
+
+  it('writes durations as m:ss', () => {
+    expect(durationText(7)).toBe('0:07')
+    expect(durationText(90)).toBe('1:30')
+    expect(durationText(-3)).toBe('0:00')
+  })
+
+  it('recognises YouTube links and their start time, and nothing else', () => {
+    expect(youtubeVideo('https://youtu.be/dQw4w9WgXcQ?t=42')).toEqual({ id: 'dQw4w9WgXcQ', startSeconds: 42 })
+    expect(youtubeVideo('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toEqual({ id: 'dQw4w9WgXcQ', startSeconds: 0 })
+    expect(youtubeVideo('https://youtube.com/shorts/abcDEF12345')).toEqual({ id: 'abcDEF12345', startSeconds: 0 })
+    expect(youtubeVideo('https://vimeo.com/123')).toBeNull()
+    expect(youtubeVideo('video')).toBeNull()
+  })
+})
+
+describe('captions', () => {
+  it('hides the server’s placeholder text under a photo or voice note, keeps a real caption', () => {
+    const image = { kind: 'IMAGE' as const, contentType: 'image/jpeg', sizeBytes: 1, durationSeconds: null }
+    expect(captionOf({ body: '📷 Fotoğraf', attachment: image })).toBeNull()
+    expect(captionOf({ body: 'Bugünkü pump', attachment: image })).toBe('Bugünkü pump')
+    expect(captionOf({ body: '🎤 Sesli mesaj', attachment: { ...image, kind: 'AUDIO', durationSeconds: 3 } })).toBeNull()
+    expect(captionOf({ body: 'Selam', attachment: null })).toBe('Selam')
   })
 })

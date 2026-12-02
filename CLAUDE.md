@@ -34,6 +34,10 @@ enerji/açlık/uyum/not, koç yanıtı; `src/app/takip/haftalik.tsx`), ölçüml
 fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/lib/tracking.ts`, sorgular
 `src/lib/trackingQueries.ts`, foto seçme/küçültme `src/lib/photoFile.ts`, yetkili görsel `src/components/AuthedImage.tsx`,
 onay `src/lib/confirm.ts`. `api.ts` FormData gövdesini multipart gönderir.
+Mesajlar (öğrenci ve koç, `src/components/Chat.tsx`): yazı, fotoğraf (kamera/galeri) ve sesli mesaj (expo-audio, en çok
+90 sn; `src/components/Voice.tsx`). Ekler `useSendAttachment` ile multipart gider; sunucu eksiz ekin gövdesine
+"📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Form kontrol (`src/app/form-kontrol.tsx`, Mesajlar
+başlığındaki düğme): YouTube bağlantısı + not, koç yanıtı, silme (sunucu yalnızca YouTube kabul ediyor).
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -45,7 +49,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 2. ✅ **Profil ve hesap:** profil düzenleme, şifre değiştirme, sağlık verisi açık rızası, "Verilerimi indir",
    "Hesabımı sil" (Apple zorunlu tutuyor).
 3. ✅ **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
-4. **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
+4. ✅ **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
 5. **Bildirimler ve telefon özellikleri:** bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
 6. **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).

@@ -33,6 +33,7 @@ export default function RootLayout() {
             <Stack.Screen name="takip/haftalik" options={{ headerShown: true, title: 'Haftalık takip', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/olcumler" options={{ headerShown: true, title: 'Ölçümler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/fotograflar" options={{ headerShown: true, title: 'İlerleme fotoğrafları', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="form-kontrol" options={{ headerShown: true, title: 'Form kontrol', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>
         </AuthProvider>

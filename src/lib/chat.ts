@@ -54,3 +54,57 @@ export function dayLabel(day: string, today: string): string {
 }
 
 export const MAX_MESSAGE_LENGTH = 4000
+
+/** Where a message's photo or voice note is served; the member and the coach each read through their own side. */
+export function attachmentPath(messageId: string, me: MessageSender): string {
+  return me === 'COACH' ? `/api/admin/messages/${messageId}/attachment` : `/api/member/messages/${messageId}/attachment`
+}
+
+/** Where a photo or voice note is sent: the member's own thread, or one member's thread for the coach. */
+export function attachmentUploadPath(memberId?: string): string {
+  return memberId ? `/api/admin/members/${memberId}/messages/attachments` : '/api/member/messages/attachments'
+}
+
+/** The server takes voice notes up to 90 seconds (and 3 MB). */
+export const MAX_VOICE_SECONDS = 90
+
+/** "0:07", "1:30" */
+export function durationText(seconds: number): string {
+  const whole = Math.max(0, Math.round(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+/** The id and start time of a YouTube link, as the server reads it; null for anything else. */
+export function youtubeVideo(url: string): { id: string; startSeconds: number } | null {
+  let parsed: URL
+  try {
+    parsed = new URL(url.trim())
+  } catch {
+    return null
+  }
+  const host = parsed.hostname.replace(/^www\.|^m\./, '')
+  let id: string | null = null
+  if (host === 'youtu.be') id = parsed.pathname.slice(1).split('/')[0] || null
+  else if (host === 'youtube.com' || host === 'music.youtube.com') {
+    if (parsed.pathname === '/watch') id = parsed.searchParams.get('v')
+    else {
+      const match = parsed.pathname.match(/^\/(shorts|embed|live)\/([^/]+)/)
+      id = match ? match[2] : null
+    }
+  }
+  if (!id || !/^[\w-]{6,20}$/.test(id)) return null
+  const t = parsed.searchParams.get('t') ?? parsed.searchParams.get('start') ?? '0'
+  const startSeconds = Number.parseInt(t.replace(/s$/, ''), 10)
+  return { id, startSeconds: Number.isFinite(startSeconds) ? startSeconds : 0 }
+}
+
+/**
+ * The text to show under a photo or voice note. The server fills an attachment's body with "📷 Fotoğraf" or
+ * "🎤 Sesli mesaj" when there is no caption, which the bubble already shows as a picture or a player.
+ */
+export function captionOf(message: Pick<Message, 'body' | 'attachment'>): string | null {
+  const body = message.body.trim()
+  if (!message.attachment) return body || null
+  const placeholder = message.attachment.kind === 'IMAGE' ? '📷 Fotoğraf' : '🎤 Sesli mesaj'
+  return body && body !== placeholder ? body : null
+}

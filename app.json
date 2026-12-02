@@ -36,6 +36,12 @@
         }
       ],
       [
+        "expo-audio",
+        {
+          "microphonePermission": "Koçuna sesli mesaj gönderebilmen için mikrofonuna erişim istiyoruz."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

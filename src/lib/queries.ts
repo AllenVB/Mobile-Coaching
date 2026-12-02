@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
+import { attachmentUploadPath } from '@/lib/chat'
+import { appendFile } from '@/lib/photoFile'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
 import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
@@ -139,5 +141,27 @@ export function useConversations() {
     queryFn: async () => (await request<ConversationSummary[]>('/api/admin/messages/threads')) ?? [],
     enabled: session?.role === 'coach',
     refetchInterval: 30_000,
+  })
+}
+
+/**
+ * A photo or a voice note into the thread (s2000Coaching → frontend/src/api/messageAttachmentsApi.ts). The server keeps
+ * photos as JPEG without their metadata; voice notes may be up to 90 seconds. Members need the health-data consent.
+ */
+export function useSendAttachment(memberId?: string) {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { kind: 'IMAGE' | 'AUDIO'; uri: string; name: string; type: string; durationSeconds?: number }) => {
+      const form = new FormData()
+      await appendFile(form, 'file', { uri: input.uri, name: input.name, type: input.type })
+      form.append('kind', input.kind)
+      if (input.durationSeconds !== undefined) form.append('durationSeconds', String(Math.max(1, Math.round(input.durationSeconds))))
+      return request<Message>(attachmentUploadPath(memberId), { method: 'POST', body: form })
+    },
+    onSuccess: (sent) => {
+      queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => [...(old ?? []), sent])
+      void queryClient.invalidateQueries({ queryKey: ['coach', 'threads'] })
+    },
   })
 }

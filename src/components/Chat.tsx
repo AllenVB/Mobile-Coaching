@@ -1,8 +1,13 @@
+import { Ionicons } from '@expo/vector-icons'
 import { useMemo, useState } from 'react'
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { AuthedImage } from '@/components/AuthedImage'
 import { ErrorText, Loading } from '@/components/ui'
-import { MAX_MESSAGE_LENGTH, bodyOf, chatRows, dayLabel, timeText } from '@/lib/chat'
+import { VoiceNote, VoiceRecorder } from '@/components/Voice'
+import { MAX_MESSAGE_LENGTH, attachmentPath, bodyOf, captionOf, chatRows, dayLabel, timeText } from '@/lib/chat'
+import { pickPhoto } from '@/lib/photoFile'
+import { useSendAttachment } from '@/lib/queries'
 import { colors, radius, space } from '@/lib/theme'
 import { todayIso } from '@/lib/workout'
 import type { Message, MessageSender } from '@/types/message'
@@ -21,6 +26,7 @@ export function Chat({
   sendError,
   emptyText,
   keyboardOffset = 0,
+  memberId,
 }: {
   messages: Message[] | undefined
   me: MessageSender
@@ -31,8 +37,25 @@ export function Chat({
   sendError: string | null
   emptyText: string
   keyboardOffset?: number
+  /** The member's id when the coach is writing; the member's own thread otherwise. */
+  memberId?: string
 }) {
   const [draft, setDraft] = useState('')
+  const [recording, setRecording] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [attachError, setAttachError] = useState<string | null>(null)
+  const attachment = useSendAttachment(memberId)
+
+  const sendPhoto = async (source: 'camera' | 'library') => {
+    setMenuOpen(false)
+    setAttachError(null)
+    try {
+      const photo = await pickPhoto(source, 2048, 0.85)
+      if (photo) attachment.mutate({ kind: 'IMAGE', uri: photo.uri, name: 'foto.jpg', type: 'image/jpeg' })
+    } catch (cause) {
+      setAttachError(cause instanceof Error ? cause.message : 'Fotoğraf alınamadı.')
+    }
+  }
   const today = todayIso()
   // Inverted list: the newest row first, drawn at the bottom.
   const rows = useMemo(() => chatRows(messages ?? [], me).reverse(), [messages, me])
@@ -71,7 +94,15 @@ export function Chat({
           ) : (
             <View style={[styles.bubbleRow, item.mine ? styles.right : styles.left]}>
               <View style={[styles.bubble, item.mine ? styles.mine : styles.theirs]}>
-                <Text style={[styles.body, item.mine && { color: colors.canvas }]}>{bodyOf(item.message)}</Text>
+                {item.message.attachment?.kind === 'IMAGE' ? (
+                  <AuthedImage path={attachmentPath(item.message.id, me)} style={styles.photo} />
+                ) : null}
+                {item.message.attachment?.kind === 'AUDIO' ? (
+                  <VoiceNote path={attachmentPath(item.message.id, me)} seconds={item.message.attachment.durationSeconds} mine={item.mine} />
+                ) : null}
+                {!item.message.attachment || captionOf(item.message) ? (
+                  <Text style={[styles.body, item.mine && { color: colors.canvas }]}>{captionOf(item.message) ?? bodyOf(item.message)}</Text>
+                ) : null}
                 <Text style={[styles.time, item.mine && { color: 'rgba(10, 8, 7, 0.6)' }]}>{timeText(item.message.createdAt)}</Text>
               </View>
               {item.seen ? <Text style={styles.seen}>Görüldü</Text> : null}
@@ -79,39 +110,94 @@ export function Chat({
           )
         }
       />
-      {sendError ? (
+      {sendError || attachError || attachment.isError ? (
         <View style={{ paddingHorizontal: space.lg }}>
-          <ErrorText>{sendError}</ErrorText>
+          <ErrorText>{sendError ?? attachError ?? attachment.error?.message}</ErrorText>
+        </View>
+      ) : null}
+      {menuOpen ? (
+        <View style={styles.menu}>
+          <MenuButton icon="camera-outline" label="Kamera" onPress={() => void sendPhoto('camera')} />
+          <MenuButton icon="image-outline" label="Galeri" onPress={() => void sendPhoto('library')} />
+          <MenuButton
+            icon="mic-outline"
+            label="Sesli mesaj"
+            onPress={() => {
+              setMenuOpen(false)
+              setAttachError(null)
+              setRecording(true)
+            }}
+          />
         </View>
       ) : null}
       <View style={styles.bar}>
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          placeholder="Mesaj yaz"
-          placeholderTextColor={colors.textMuted}
-          multiline
-          maxLength={MAX_MESSAGE_LENGTH}
-          accessibilityLabel="Mesaj"
-          style={styles.input}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Gönder"
-          accessibilityState={{ disabled: !canSend }}
-          disabled={!canSend}
-          onPress={send}
-          style={({ pressed }) => [styles.send, !canSend && { opacity: 0.4 }, pressed && { transform: [{ scale: 0.94 }] }]}
-        >
-          <Text style={styles.sendText}>↑</Text>
-        </Pressable>
+        {recording ? (
+          <VoiceRecorder
+            onCancel={() => setRecording(false)}
+            onError={(message) => {
+              setRecording(false)
+              setAttachError(message)
+            }}
+            onDone={(voice) => {
+              setRecording(false)
+              attachment.mutate({ kind: 'AUDIO', uri: voice.uri, name: voice.name, type: voice.type, durationSeconds: voice.seconds })
+            }}
+          />
+        ) : (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Fotoğraf ya da sesli mesaj ekle"
+              accessibilityState={{ expanded: menuOpen, busy: attachment.isPending }}
+              disabled={attachment.isPending}
+              onPress={() => setMenuOpen(!menuOpen)}
+              style={styles.attach}
+            >
+              {attachment.isPending ? <ActivityIndicator color={colors.primary} /> : <Ionicons name={menuOpen ? 'close' : 'add'} size={26} color={colors.textPrimary} />}
+            </Pressable>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder="Mesaj yaz"
+              placeholderTextColor={colors.textMuted}
+              multiline
+              maxLength={MAX_MESSAGE_LENGTH}
+              accessibilityLabel="Mesaj"
+              style={styles.input}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Gönder"
+              accessibilityState={{ disabled: !canSend }}
+              disabled={!canSend}
+              onPress={send}
+              style={({ pressed }) => [styles.send, !canSend && { opacity: 0.4 }, pressed && { transform: [{ scale: 0.94 }] }]}
+            >
+              <Text style={styles.sendText}>↑</Text>
+            </Pressable>
+          </>
+        )}
       </View>
     </KeyboardAvoidingView>
   )
 }
 
+function MenuButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.menuButton}>
+      <Ionicons name={icon} size={22} color={colors.primary} />
+      <Text style={styles.menuLabel}>{label}</Text>
+    </Pressable>
+  )
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  photo: { width: 220, maxWidth: '100%', aspectRatio: 3 / 4, borderRadius: 12, marginBottom: 4 },
+  attach: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  menu: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.md, paddingTop: space.sm, borderTopColor: colors.border, borderTopWidth: 1 },
+  menuButton: { flex: 1, flexBasis: 0, minWidth: 0, alignItems: 'center', gap: 4, paddingVertical: space.sm, borderRadius: radius.md, backgroundColor: colors.surface },
+  menuLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   list: { padding: space.lg, gap: space.sm },
   empty: { padding: space.xl, transform: [{ scaleY: -1 }] },
   emptyText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center', lineHeight: 20 },

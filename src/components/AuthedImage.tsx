@@ -30,7 +30,8 @@ export function AuthedImage({ path, style, contentFit = 'cover' }: { path: strin
   )
 }
 
-function useWebBlob(url: string | null, token: string): string | null {
+/** On the web preview, the bytes of a token-protected file as a blob: address; null until read (and on the phone). */
+export function useWebBlob(url: string | null, token: string): string | null {
   const [uri, setUri] = useState<string | null>(null)
   useEffect(() => {
     if (!url) return
