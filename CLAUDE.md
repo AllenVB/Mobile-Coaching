@@ -59,6 +59,9 @@ Bir madde bitince bu listeyi ve "Şu an olanlar" bölümünü güncelle.
   görüntülerine bak. Satır içi kutularda `flex: 1` yanında `flexBasis: 0, minWidth: 0` kullan (web'de taşmayı önler).
 - Yerel test için s2000Coaching'deki backend'i yerel Postgres ile çalıştır (`CORS_ALLOWED_ORIGINS`'e web çıktısını
   sunduğun adresi ekle). Canlı sunucuya test verisi yazma.
+- Commit: her yapılacaklar maddesi (ya da anlamlı bir parçası) bitip typecheck, lint ve test yeşil olunca kullanıcıya
+  sormadan `main`'e commit at (yalnızca ilgili dosyaları ekle, conventional commit mesajı). `git push`, `git pull`,
+  merge, rebase ve amend'i kendin çalıştırma; push/merge için komutu kullanıcıya ver ve onun çalıştırmasını bekle.
 - Commit mesajlarında model adı yazma. Sır (anahtar, şifre, .p8, keystore, google-services.json) asla repoya ya da
   sohbete girmesin; bunlar Codemagic/EAS ayarlarına kullanıcı tarafından girilir.
 - Kullanıcının e-postası ve kişisel bilgileri dış servislere gönderilmesin.
