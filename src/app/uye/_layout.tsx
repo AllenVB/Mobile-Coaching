@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router'
 import { Tabs } from 'expo-router/tabs'
 
-import { tabScreenOptions } from '@/components/tabs'
+import { tabIcon, tabScreenOptions } from '@/components/tabs'
 import { useAuth } from '@/lib/auth'
 import { useUnread } from '@/lib/queries'
 import { homeOf } from '@/lib/session'
@@ -14,10 +14,10 @@ export default function MemberLayout() {
   if (session?.role !== 'member') return <Redirect href={homeOf(session)} />
   return (
     <Tabs screenOptions={tabScreenOptions}>
-      <Tabs.Screen name="index" options={{ title: 'Planlarım' }} />
-      <Tabs.Screen name="kayitlar" options={{ title: 'Kayıtlarım' }} />
-      <Tabs.Screen name="mesajlar" options={{ title: 'Mesajlar', tabBarBadge: unread > 0 ? unread : undefined }} />
-      <Tabs.Screen name="profil" options={{ title: 'Profil' }} />
+      <Tabs.Screen name="index" options={{ title: 'Planlarım', tabBarIcon: tabIcon('barbell', 'barbell-outline') }} />
+      <Tabs.Screen name="kayitlar" options={{ title: 'Kayıtlarım', tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline') }} />
+      <Tabs.Screen name="mesajlar" options={{ title: 'Mesajlar', tabBarIcon: tabIcon('chatbubbles', 'chatbubbles-outline'), tabBarBadge: unread > 0 ? unread : undefined }} />
+      <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: tabIcon('person', 'person-outline') }} />
     </Tabs>
   )
 }
