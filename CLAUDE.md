@@ -39,6 +39,9 @@ Mesajlar (öğrenci ve koç, `src/components/Chat.tsx`): yazı, fotoğraf (kamer
 90 sn; `src/components/Voice.tsx`). Ekler `useSendAttachment` ile multipart gider; sunucu eksiz ekin gövdesine
 "📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Form kontrol (`src/app/form-kontrol.tsx`, Mesajlar
 başlığındaki düğme): YouTube bağlantısı + not, koç yanıtı, silme (sunucu yalnızca YouTube kabul ediyor).
+Plan PDF'i: Planlarım'da açık sekmenin planı "PDF olarak paylaş" (`src/components/PdfButton.tsx`); sayfa telefonda
+`src/lib/planHtml.ts` ile HTML olarak çizilir (sitedeki `lib/pdf/planPdf.ts` düzeni), `expo-print` ile PDF olur ve
+paylaşılır (`src/lib/sharePlan.ts`); web önizlemede yazdırma penceresi açılır.
 Bildirimler: Planlarım başlığında zil + rozet, liste (`src/app/bildirimler.tsx`; açılınca okundu, sil/temizle).
 Sunucunun web yolları (`linkPath`, push'taki `url`) `src/lib/notificationLinks.ts` ile uygulama ekranına çevrilir.
 "Bu telefonda" (`src/app/hesap/telefon.tsx`, `src/lib/phone.ts`): telefon bildirimi (ham APNs/FCM token →
@@ -63,7 +66,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 4. ✅ **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
 5. 🟡 **Bildirimler ve telefon özellikleri** (koç push'u sunucu deploy'unu bekliyor): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
-6. **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
+6. ✅ **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
 7. **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder
    (sitede `frontend/src/lib/offline.ts`).
 8. **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).

@@ -1,0 +1,71 @@
+import { Ionicons } from '@expo/vector-icons'
+import { useState } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+
+import { ErrorText } from '@/components/ui'
+import { pdfFileName } from '@/lib/planHtml'
+import { sharePlanPdf } from '@/lib/sharePlan'
+import { upper } from '@/lib/text'
+import { colors, radius, space } from '@/lib/theme'
+import type { CardioPlan } from '@/types/cardio'
+import type { NutritionPlan } from '@/types/nutrition'
+import type { TrainingPlan } from '@/types/training'
+
+type Tab = 'antrenman' | 'beslenme' | 'kardiyo'
+
+const LABELS: Record<Tab, string> = { antrenman: 'Antrenman', beslenme: 'Beslenme', kardiyo: 'Kardiyo' }
+
+/** "PDF olarak paylaş" for the plan on the open tab; hidden while that plan is not assigned. */
+export function PdfButton({ tab, memberName, training, nutrition, cardio }: {
+  tab: Tab
+  memberName: string
+  training: TrainingPlan | null
+  nutrition: NutritionPlan | null
+  cardio: CardioPlan | null
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const plan = tab === 'antrenman' ? training : tab === 'beslenme' ? nutrition : cardio
+  if (!plan) return null
+
+  const share = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await sharePlanPdf(
+        {
+          memberName,
+          training: tab === 'antrenman' ? training : null,
+          nutrition: tab === 'beslenme' ? nutrition : null,
+          cardio: tab === 'kardiyo' ? cardio : null,
+        },
+        pdfFileName(LABELS[tab], memberName),
+      )
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'PDF hazırlanamadı.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <View style={{ gap: space.sm }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${LABELS[tab]} programını PDF olarak paylaş`}
+        disabled={busy}
+        onPress={() => void share()}
+        style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}
+      >
+        {busy ? <ActivityIndicator color={colors.primary} /> : <Ionicons name="document-text-outline" size={18} color={colors.primary} />}
+        <Text style={styles.label}>{upper('PDF olarak paylaş')}</Text>
+      </Pressable>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 42, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
+  label: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+})

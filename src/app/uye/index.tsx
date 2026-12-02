@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { NotificationBell } from '@/components/NotificationBell'
+import { PdfButton } from '@/components/PdfButton'
 import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { daySummary } from '@/lib/plan'
@@ -56,6 +57,13 @@ export default function MyPlans() {
           ]}
           value={tab}
           onChange={setTab}
+        />
+        <PdfButton
+          tab={tab}
+          memberName={session?.member.fullName ?? ''}
+          training={training.data ?? null}
+          nutrition={nutrition.data ?? null}
+          cardio={cardio.data ?? null}
         />
         {tab === 'antrenman' ? <TrainingTab query={training} /> : null}
         {tab === 'beslenme' ? <NutritionTab query={nutrition} /> : null}
