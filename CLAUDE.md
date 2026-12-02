@@ -42,9 +42,11 @@ Bildirimler: Planlarım başlığında zil + rozet, liste (`src/app/bildirimler.
 Sunucunun web yolları (`linkPath`, push'taki `url`) `src/lib/notificationLinks.ts` ile uygulama ekranına çevrilir.
 "Bu telefonda" (`src/app/hesap/telefon.tsx`, `src/lib/phone.ts`): telefon bildirimi (ham APNs/FCM token →
 `/api/member/push/devices`; `/push/config` kapalıysa kapalı), yerel hatırlatmalar (`src/lib/reminders.ts`), Face ID
-ile girişi kapatma. Face ID (`src/lib/biometric.ts`): şifreli girişten sonra bir kez sorulur, giriş bilgisi SecureStore'da
+ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-healthkit` / Health Connect
+`react-native-health-connect`; yalnızca günlük adım, son 7 gün, yarım saatte bir, uygulama açılınca; `src/lib/steps.ts`,
+`src/lib/stepsSync.ts`; gerçek cihazda doğrulanmadı). Face ID (`src/lib/biometric.ts`): şifreli girişten sonra bir kez sorulur, giriş bilgisi SecureStore'da
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
-iptal edilir (`forgetPhoneSession`). Adım aktarımı ve koçun telefon bildirimi henüz yok.
+iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi henüz yok (sunucuda uç gerekiyor).
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -57,7 +59,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
    "Hesabımı sil" (Apple zorunlu tutuyor).
 3. ✅ **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
 4. ✅ **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
-5. 🟡 **Bildirimler ve telefon özellikleri** (adım aktarımı ve koç push'u kaldı): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
+5. 🟡 **Bildirimler ve telefon özellikleri** (koç push'u kaldı): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
 6. **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
 7. **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder

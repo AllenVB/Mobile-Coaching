@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
 import { useApi, useMemberSession } from '@/lib/auth'
 import { biometricEnabled, biometricName, forgetBiometricLogin } from '@/lib/biometric'
 import { api } from '@/lib/client'
 import { applyReminders, phoneFeaturesAvailable, pushSupported, pushTokenOnThisPhone, readReminderSettings, turnOffPush, turnOnPush } from '@/lib/phone'
+import { readStepsSetting, requestStepsAccess, setStepsEnabled, stepsAvailable, syncSteps } from '@/lib/stepsSync'
 import { DEFAULT_REMINDERS, WEEKDAYS, isTime, type ReminderSettings } from '@/lib/reminders'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
@@ -21,7 +22,7 @@ export default function ThisPhone() {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Card>
-          <Body muted>Bildirimler, Face ID ve hatırlatmalar yalnızca telefondaki uygulamada çalışır.</Body>
+          <Body muted>Bildirimler, adım aktarımı, Face ID ve hatırlatmalar yalnızca telefondaki uygulamada çalışır.</Body>
         </Card>
       </ScrollView>
     )
@@ -29,6 +30,7 @@ export default function ThisPhone() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <PushCard token={session.token} />
+      <StepsCard token={session.token} />
       <BiometricCard />
       <RemindersCard />
     </ScrollView>
@@ -88,6 +90,56 @@ function PushCard({ token }: { token: string }) {
         disabled={busy || supported !== true}
         onChange={(next) => void toggle(next)}
       />
+      {error ? <ErrorText>{error}</ErrorText> : null}
+    </Card>
+  )
+}
+
+function StepsCard({ token }: { token: string }) {
+  const request = useApi()
+  const [on, setOn] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    readStepsSetting().then((setting) => setOn(setting.enabled)).catch(() => undefined)
+  }, [])
+
+  const toggle = async (next: boolean) => {
+    setBusy(true)
+    setError(null)
+    setNote(null)
+    try {
+      if (!next) {
+        await setStepsEnabled(false)
+        setOn(false)
+        return
+      }
+      const { available, reason } = await stepsAvailable()
+      if (!available) throw new Error(reason)
+      if (!(await requestStepsAccess())) throw new Error('Adımlarını okumak için izin verilmedi.')
+      await setStepsEnabled(true)
+      setOn(true)
+      const changed = await syncSteps(request, token, true)
+      setNote(changed === null ? null : `Son 7 günün adımları aktarıldı (${changed} gün güncellendi).`)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Adımlar okunamadı.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card style={{ gap: space.md }}>
+      <ToggleRow
+        title="Adımlarımı telefondan al"
+        text={`${Platform.OS === 'ios' ? 'Apple Sağlık' : 'Health Connect'}'ten yalnızca günlük adım sayın okunur; uygulama her açıldığında (en fazla yarım saatte bir) son 7 gün kaydına yazılır. Elle yazdığın kardiyo dakikalarına dokunulmaz.`}
+        value={on}
+        disabled={busy}
+        onChange={(next) => void toggle(next)}
+      />
+      {note ? <Text style={styles.success}>{note}</Text> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
     </Card>
   )

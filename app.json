@@ -14,6 +14,8 @@
     },
     "android": {
       "package": "me.s2000coaching.app",
+      "permissions": ["android.permission.health.READ_STEPS"],
+      "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ff6b2c"
@@ -32,13 +34,14 @@
         {
           "photosPermission": "İlerleme ve öğün fotoğraflarını koçunla paylaşmak için fotoğraflarına erişim istiyoruz.",
           "cameraPermission": "İlerleme ve öğün fotoğraflarını çekmek için kamerana erişim istiyoruz.",
-          "microphonePermission": false
+          "microphonePermission": "Koçuna sesli mesaj gönderebilmen için mikrofonuna erişim istiyoruz."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Koçuna sesli mesaj gönderebilmen için mikrofonuna erişim istiyoruz."
+          "microphonePermission": "Koçuna sesli mesaj gönderebilmen için mikrofonuna erişim istiyoruz.",
+          "enableBackgroundPlayback": false
         }
       ],
       [
@@ -51,6 +54,23 @@
         "expo-local-authentication",
         {
           "faceIDPermission": "Şifre yazmadan Face ID ile girebilmen için kullanılır."
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Günlük adım sayını koçunla paylaşmak için Apple Sağlık'tan yalnızca adımlarını okuruz.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ],
       [
