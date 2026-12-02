@@ -59,8 +59,8 @@ function StudentRow({ member }: { member: Member }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${member.fullName} ile mesajlar`}
-      onPress={() => router.push({ pathname: '/sohbet/[memberId]', params: { memberId: member.id, ad: member.fullName } })}
+      accessibilityLabel={`${member.fullName} dosyasını aç`}
+      onPress={() => router.push({ pathname: '/ogrenci/[memberId]', params: { memberId: member.id } })}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
     >
       <View style={styles.avatar}>

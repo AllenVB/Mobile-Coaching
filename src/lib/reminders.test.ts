@@ -17,6 +17,8 @@ describe('notification links', () => {
     expect(appRouteFor('/yonetim/mesajlar?uye=abc-123')).toBe('/sohbet/abc-123')
     expect(appRouteFor('/yonetim/mesajlar')).toBe('/koc/mesajlar')
     expect(appRouteFor('/yonetim/randevular')).toBe('/koc')
+    expect(appRouteFor('/yonetim/ogrenciler/u7/haftalik')).toBe('/ogrenci/u7?sekme=haftalik')
+    expect(appRouteFor('/yonetim/ogrenciler/u7')).toBe('/ogrenci/u7')
   })
 
   it('falls back to home for anything unknown or missing', () => {

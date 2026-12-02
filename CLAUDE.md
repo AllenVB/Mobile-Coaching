@@ -56,6 +56,11 @@ ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
 iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçta da var (`/api/admin/push/devices`; sunucu tarafı s2000Coaching
 `feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
+Koç Panel sekmesi (`src/app/koc/panel.tsx`): sayılar, hesap silme talepleri, "Dikkat" listesi (neden etiketleri
+ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
+Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden): Özet (aktif planlar, son durum), Antrenman,
+Haftalık (koç yanıtı), Ölçüm (+aylık), Fotoğraf (ilerleme + öğün), Form (koç yanıtı), Bilgiler (düzenleme + koç notları).
+Sorgular `src/lib/coachQueries.ts`. Plan düzenleme, hesap onayı/şifre/silme henüz sitede.
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -73,7 +78,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 6. ✅ **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
 7. ✅ **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder
    (sitede `frontend/src/lib/offline.ts`).
-8. **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).
+8. ✅ **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).
 9. **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme, ağırlık
    yüzdesi) ve şablonlar.
 10. **Koç iletişim araçları:** antrenmana tepki ve yorum, toplu duyuru, zamanlı mesaj, hazır cevaplar.

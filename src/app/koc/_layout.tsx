@@ -14,6 +14,7 @@ export default function CoachLayout() {
   if (session?.role !== 'coach') return <Redirect href={homeOf(session)} />
   return (
     <Tabs screenOptions={tabScreenOptions}>
+      <Tabs.Screen name="panel" options={{ title: 'Panel', tabBarIcon: tabIcon('grid', 'grid-outline') }} />
       <Tabs.Screen name="index" options={{ title: 'Öğrenciler', tabBarIcon: tabIcon('people', 'people-outline') }} />
       <Tabs.Screen name="mesajlar" options={{ title: 'Mesajlar', tabBarIcon: tabIcon('chatbubbles', 'chatbubbles-outline'), tabBarBadge: unread > 0 ? unread : undefined }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: tabIcon('person', 'person-outline') }} />

@@ -1,0 +1,425 @@
+import { Stack, router, useLocalSearchParams } from 'expo-router'
+import * as WebBrowser from 'expo-web-browser'
+import { useState } from 'react'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+
+import { AuthedImage } from '@/components/AuthedImage'
+import { Chips } from '@/components/form'
+import { Muted, ReplyBox, Section, workoutSummary } from '@/components/student/parts'
+import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row } from '@/components/ui'
+import type { StudentTab } from '@/lib/attentionLinks'
+import {
+  useAddNote,
+  useDeleteNote,
+  useReply,
+  useStudent,
+  useStudentCardioPlans,
+  useStudentCheckIns,
+  useStudentFormChecks,
+  useStudentMealPhotos,
+  useStudentMeasurements,
+  useStudentMonthly,
+  useStudentNotes,
+  useStudentNutritionPlans,
+  useStudentPhotos,
+  useStudentTrainingPlans,
+  useStudentWorkouts,
+  useUpdateStudent,
+} from '@/lib/coachQueries'
+import { confirmAction } from '@/lib/confirm'
+import { longDate, parseDecimal } from '@/lib/profileForm'
+import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
+import { colors, radius, space } from '@/lib/theme'
+import { dateLabel, shortDate, todayIso } from '@/lib/workout'
+import { CHECK_IN_SCALES } from '@/types/checkIn'
+import { slotLabel } from '@/types/mealPhoto'
+import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type Member, type MemberGender } from '@/types/member'
+import { FIGURES } from '@/types/monthlyRecord'
+
+const TABS: { value: StudentTab; label: string }[] = [
+  { value: 'ozet', label: 'Özet' },
+  { value: 'antrenman', label: 'Antrenman' },
+  { value: 'haftalik', label: 'Haftalık' },
+  { value: 'olcum', label: 'Ölçüm' },
+  { value: 'foto', label: 'Fotoğraf' },
+  { value: 'form', label: 'Form' },
+  { value: 'bilgiler', label: 'Bilgiler' },
+]
+
+/**
+ * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>: the overview, then their workouts,
+ * weekly check-ins (with the coach's answer), measurements, photos, form videos and their details with the coach's notes.
+ * Plans are built on the website for now; here they are listed.
+ */
+export default function StudentFile() {
+  const { memberId, sekme } = useLocalSearchParams<{ memberId: string; sekme?: string }>()
+  const [tab, setTab] = useState<StudentTab>(() => (TABS.some((entry) => entry.value === sekme) ? (sekme as StudentTab) : 'ozet'))
+  const student = useStudent(memberId)
+
+  return (
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <Stack.Screen options={{ title: student.data?.fullName ?? 'Öğrenci' }} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {student.isLoading ? <Loading /> : null}
+        {student.isError ? <ErrorText>{student.error.message}</ErrorText> : null}
+        {student.data ? (
+          <>
+            <View style={styles.header}>
+              <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
+                <Text style={styles.name}>{student.data.fullName}</Text>
+                <Muted>
+                  {formatMemberNumber(student.data.memberNumber)} · {student.data.email}
+                </Muted>
+              </View>
+              <Button label="Mesaj" variant="secondary" onPress={() => router.push({ pathname: '/sohbet/[memberId]', params: { memberId, ad: student.data!.fullName } })} />
+            </View>
+            {student.data.deletionRequestedAt ? (
+              <ErrorText>{longDate(student.data.deletionRequestedAt)} tarihinde hesabının silinmesini istedi. Silme işlemi sitede, Bilgiler sekmesinde.</ErrorText>
+            ) : null}
+            <Chips label="Bölüm" options={TABS} value={tab} onChange={setTab} />
+            {tab === 'ozet' ? <Overview member={student.data} /> : null}
+            {tab === 'antrenman' ? <Workouts memberId={memberId} /> : null}
+            {tab === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
+            {tab === 'olcum' ? <Measurements memberId={memberId} /> : null}
+            {tab === 'foto' ? <Photos memberId={memberId} /> : null}
+            {tab === 'form' ? <FormChecks memberId={memberId} /> : null}
+            {tab === 'bilgiler' ? <Details member={student.data} /> : null}
+          </>
+        ) : null}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  )
+}
+
+function Overview({ member }: { member: Member }) {
+  const training = useStudentTrainingPlans(member.id)
+  const nutrition = useStudentNutritionPlans(member.id)
+  const cardio = useStudentCardioPlans(member.id)
+  const workouts = useStudentWorkouts(member.id)
+  const checkIns = useStudentCheckIns(member.id)
+  const measurements = useStudentMeasurements(member.id)
+  const today = todayIso()
+  const active = [
+    ...(training.data ?? []).filter((plan) => plan.active).map((plan) => ({ kind: 'Antrenman', name: plan.name, detail: `${plan.days.length} gün` })),
+    ...(nutrition.data ?? []).filter((plan) => plan.active).map((plan) => ({ kind: 'Beslenme', name: plan.name, detail: plan.targetCalories ? `${plan.targetCalories} kcal` : '' })),
+    ...(cardio.data ?? []).filter((plan) => plan.active).map((plan) => ({ kind: 'Kardiyo', name: plan.name, detail: `${plan.sessions.length} seans` })),
+  ]
+  const lastWorkout = [...(workouts.data ?? [])].sort((a, b) => b.performedOn.localeCompare(a.performedOn))[0]
+  const lastCheckIn = [...(checkIns.data ?? [])].sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0]
+  const lastMeasurement = [...(measurements.data ?? [])].sort((a, b) => b.measuredOn.localeCompare(a.measuredOn))[0]
+
+  return (
+    <>
+      <Section title="Aktif planlar">
+        {training.isLoading || nutrition.isLoading || cardio.isLoading ? <Loading /> : null}
+        {active.length === 0 && !training.isLoading ? <Muted>Aktif plan yok. Planlar şimdilik sitedeki panelden hazırlanıyor.</Muted> : null}
+        {active.map((plan) => (
+          <Row key={`${plan.kind}-${plan.name}`} label={plan.kind} value={[plan.name, plan.detail].filter(Boolean).join(' · ')} />
+        ))}
+      </Section>
+      <Section title="Son durum">
+        <Row label="Son antrenman" value={lastWorkout ? `${dateLabel(lastWorkout.performedOn, today)} · ${lastWorkout.dayName}` : '—'} />
+        <Row label="Son haftalık takip" value={lastCheckIn ? formatWeek({ start: lastCheckIn.weekStart, end: weekEnd(lastCheckIn.weekStart) }) : '—'} />
+        <Row label="Son ölçüm" value={lastMeasurement ? `${shortDate(lastMeasurement.measuredOn)} · ${decimalText(lastMeasurement.weightKg)} kg` : '—'} />
+        <Row label="Sağlık verisi rızası" value={member.healthDataConsentAt ? longDate(member.healthDataConsentAt) : 'Verilmedi'} />
+      </Section>
+    </>
+  )
+}
+
+function Workouts({ memberId }: { memberId: string }) {
+  const workouts = useStudentWorkouts(memberId)
+  const today = todayIso()
+  if (workouts.isLoading) return <Loading />
+  if (workouts.isError) return <ErrorText>{workouts.error.message}</ErrorText>
+  const list = [...(workouts.data ?? [])].sort((a, b) => b.performedOn.localeCompare(a.performedOn))
+  if (list.length === 0) return <Empty title="Henüz antrenman kaydı yok" />
+  return (
+    <>
+      {list.map((log) => (
+        <Card key={log.id} style={{ gap: space.xs }}>
+          <Text style={styles.date}>{dateLabel(log.performedOn, today)}</Text>
+          <Text style={styles.title}>{log.dayName}</Text>
+          <Muted>{workoutSummary(log)}</Muted>
+          {log.note ? <Muted>“{log.note}”</Muted> : null}
+          {log.coachReaction || log.coachComment ? <Pill label={`${log.coachReaction ?? ''} ${log.coachComment ?? ''}`.trim()} tone="primary" /> : null}
+        </Card>
+      ))}
+    </>
+  )
+}
+
+function CheckIns({ memberId }: { memberId: string }) {
+  const checkIns = useStudentCheckIns(memberId)
+  const reply = useReply(memberId, 'check-ins')
+  const [answering, setAnswering] = useState<string | null>(null)
+  if (checkIns.isLoading) return <Loading />
+  if (checkIns.isError) return <ErrorText>{checkIns.error.message}</ErrorText>
+  const list = [...(checkIns.data ?? [])].sort((a, b) => b.weekStart.localeCompare(a.weekStart))
+  if (list.length === 0) return <Empty title="Henüz haftalık takip yok" />
+  return (
+    <>
+      {list.map((checkIn) => (
+        <Card key={checkIn.id} style={{ gap: space.sm }}>
+          <Text style={styles.title}>{formatWeek({ start: checkIn.weekStart, end: weekEnd(checkIn.weekStart) })}</Text>
+          <View style={styles.wrap}>
+            {CHECK_IN_SCALES.map((scale) => (
+              <Pill key={scale.key} label={`${scale.label} ${checkIn[scale.key]}/5`} />
+            ))}
+            {checkIn.dietAdherencePercent !== null ? <Pill label={`Uyum %${checkIn.dietAdherencePercent}`} /> : null}
+          </View>
+          {checkIn.note ? <Body muted>İstek / şikayet: {checkIn.note}</Body> : null}
+          <ReplyBox
+            reply={checkIn.coachReply}
+            busy={reply.isPending && answering === checkIn.id}
+            error={reply.isError && answering === checkIn.id ? reply.error.message : null}
+            onSend={(text, done) => {
+              setAnswering(checkIn.id)
+              reply.mutate({ id: checkIn.id, reply: text }, { onSuccess: done })
+            }}
+          />
+        </Card>
+      ))}
+    </>
+  )
+}
+
+function Measurements({ memberId }: { memberId: string }) {
+  const measurements = useStudentMeasurements(memberId)
+  const monthly = useStudentMonthly(memberId)
+  return (
+    <>
+      <Section title="Ölçümler">
+        {measurements.isLoading ? <Loading /> : null}
+        {measurements.data?.length === 0 ? <Muted>Henüz ölçüm yok.</Muted> : null}
+        {[...(measurements.data ?? [])]
+          .sort((a, b) => b.measuredOn.localeCompare(a.measuredOn))
+          .slice(0, 20)
+          .map((row) => {
+            const extras = (['waistCm', 'chestCm', 'hipCm', 'armCm', 'thighCm'] as const).filter((key) => row[key] !== null).map((key) => decimalText(row[key] as number))
+            return <Row key={row.id} label={shortDate(row.measuredOn)} value={`${decimalText(row.weightKg)} kg${extras.length ? ` · ${extras.join(' / ')} cm` : ''}`} />
+          })}
+      </Section>
+      <Section title="Aylık tablolar">
+        {monthly.isLoading ? <Loading /> : null}
+        {monthly.data?.length === 0 ? <Muted>Henüz aylık tablo yok.</Muted> : null}
+        {[...(monthly.data ?? [])]
+          .sort((a, b) => b.period.localeCompare(a.period))
+          .map((record) => (
+            <View key={record.id} style={{ gap: space.xs }}>
+              <Text style={styles.title}>{monthLabel(record.period)}</Text>
+              {FIGURES.filter((figure) => record[figure.key] !== null).map((figure) => (
+                <Row key={figure.key} label={figure.label} value={`${decimalText(record[figure.key] as number)} ${figure.unit}`} />
+              ))}
+            </View>
+          ))}
+        <Muted>Aylık tablodaki bir yanlışı şimdilik sitedeki panelden düzeltebilirsin.</Muted>
+      </Section>
+    </>
+  )
+}
+
+function Photos({ memberId }: { memberId: string }) {
+  const photos = useStudentPhotos(memberId)
+  const meals = useStudentMealPhotos(memberId)
+  const today = todayIso()
+  return (
+    <>
+      <Section title="İlerleme fotoğrafları">
+        {photos.isLoading ? <Loading /> : null}
+        {photos.data?.length === 0 ? <Muted>Henüz fotoğraf yok.</Muted> : null}
+        {photosByMonth(photos.data ?? []).map((group) => (
+          <View key={group.month} style={{ gap: space.sm }}>
+            <Text style={styles.title}>{monthLabel(group.month)}</Text>
+            <View style={styles.gallery}>
+              {group.photos.map((photo) => (
+                <View key={photo.id} style={styles.galleryItem}>
+                  <AuthedImage path={`/api/admin/photos/${photo.id}/content`} style={styles.galleryImage} />
+                  <Text style={styles.caption} numberOfLines={1}>
+                    {PHOTO_POSES.find((pose) => pose.value === photo.pose)?.label ?? photo.pose}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ))}
+      </Section>
+      <Section title="Öğün fotoğrafları">
+        {meals.isLoading ? <Loading /> : null}
+        {meals.data?.length === 0 ? <Muted>Henüz öğün fotoğrafı yok.</Muted> : null}
+        <View style={styles.gallery}>
+          {[...(meals.data ?? [])]
+            .sort((a, b) => b.eatenOn.localeCompare(a.eatenOn))
+            .slice(0, 30)
+            .map((meal) => (
+              <View key={meal.id} style={styles.galleryItem}>
+                <AuthedImage path={`/api/admin/meal-photos/${meal.id}/content?thumb=true`} style={[styles.galleryImage, { aspectRatio: 1 }]} />
+                <Text style={styles.caption} numberOfLines={1}>
+                  {dateLabel(meal.eatenOn, today)} · {slotLabel(meal.slot)}
+                </Text>
+              </View>
+            ))}
+        </View>
+      </Section>
+    </>
+  )
+}
+
+function FormChecks({ memberId }: { memberId: string }) {
+  const checks = useStudentFormChecks(memberId)
+  const reply = useReply(memberId, 'form-checks')
+  const [answering, setAnswering] = useState<string | null>(null)
+  if (checks.isLoading) return <Loading />
+  if (checks.isError) return <ErrorText>{checks.error.message}</ErrorText>
+  if ((checks.data ?? []).length === 0) return <Empty title="Henüz form videosu yok" />
+  return (
+    <>
+      {checks.data!.map((check) => (
+        <Card key={check.id} style={{ gap: space.sm }}>
+          <Text style={styles.title}>{check.exerciseName}</Text>
+          <Muted>{shortDate(check.createdAt.slice(0, 10))}</Muted>
+          {check.video ? (
+            <Button
+              label="Videoyu aç"
+              variant="secondary"
+              onPress={() => void WebBrowser.openBrowserAsync(`https://www.youtube.com/watch?v=${check.video!.id}${check.video!.startSeconds ? `&t=${check.video!.startSeconds}s` : ''}`)}
+            />
+          ) : null}
+          {check.note ? <Body muted>{check.note}</Body> : null}
+          <ReplyBox
+            reply={check.coachReply}
+            busy={reply.isPending && answering === check.id}
+            error={reply.isError && answering === check.id ? reply.error.message : null}
+            onSend={(text, done) => {
+              setAnswering(check.id)
+              reply.mutate({ id: check.id, reply: text }, { onSuccess: done })
+            }}
+          />
+        </Card>
+      ))}
+    </>
+  )
+}
+
+function Details({ member }: { member: Member }) {
+  const update = useUpdateStudent(member.id)
+  const notes = useStudentNotes(member.id)
+  const addNote = useAddNote(member.id)
+  const deleteNote = useDeleteNote(member.id)
+  const [editing, setEditing] = useState(false)
+  const [note, setNote] = useState('')
+  const [draft, setDraft] = useState({
+    fullName: member.fullName,
+    email: member.email,
+    phone: member.phone ?? '',
+    age: member.age === null ? '' : String(member.age),
+    gender: member.gender,
+    heightCm: String(member.heightCm),
+    weightKg: decimalText(member.weightKg),
+    sportsBackground: member.sportsBackground ?? '',
+  })
+  const [error, setError] = useState<string | null>(null)
+
+  const save = () => {
+    const age = draft.age.trim() ? Number(draft.age) : null
+    const heightCm = Number(draft.heightCm)
+    const weightKg = parseDecimal(draft.weightKg)
+    if (!draft.fullName.trim() || !draft.email.trim()) return setError('Ad ve e-posta boş olamaz.')
+    if (age !== null && !(Number.isInteger(age) && age >= 14 && age <= 100)) return setError('Yaş 14 ile 100 arasında olmalı.')
+    if (!(Number.isInteger(heightCm) && heightCm >= 100 && heightCm <= 250)) return setError('Boy 100 ile 250 cm arasında olmalı.')
+    if (!(weightKg >= 30 && weightKg <= 300)) return setError('Kilo 30 ile 300 kg arasında olmalı.')
+    setError(null)
+    update.mutate(
+      {
+        fullName: draft.fullName.trim(),
+        email: draft.email.trim(),
+        phone: draft.phone.trim(),
+        age,
+        gender: draft.gender,
+        heightCm,
+        weightKg,
+        sportsBackground: draft.sportsBackground.trim(),
+      },
+      { onSuccess: () => setEditing(false) },
+    )
+  }
+
+  return (
+    <>
+      <Section title="Bilgiler">
+        {editing ? (
+          <>
+            <Field label="Ad soyad" value={draft.fullName} onChangeText={(fullName) => setDraft({ ...draft, fullName })} />
+            <Field label="E-posta" autoCapitalize="none" keyboardType="email-address" value={draft.email} onChangeText={(email) => setDraft({ ...draft, email })} />
+            <Field label="Telefon" keyboardType="phone-pad" value={draft.phone} onChangeText={(phone) => setDraft({ ...draft, phone })} />
+            <Chips label="Cinsiyet" options={GENDERS} value={draft.gender ?? ('' as MemberGender)} onChange={(gender) => setDraft({ ...draft, gender })} />
+            <View style={styles.pair}>
+              <View style={styles.half}>
+                <Field label="Yaş" keyboardType="number-pad" value={draft.age} onChangeText={(age) => setDraft({ ...draft, age })} />
+              </View>
+              <View style={styles.half}>
+                <Field label="Boy (cm)" keyboardType="number-pad" value={draft.heightCm} onChangeText={(heightCm) => setDraft({ ...draft, heightCm })} />
+              </View>
+            </View>
+            <Field label="Kilo (kg)" keyboardType="decimal-pad" value={draft.weightKg} onChangeText={(weightKg) => setDraft({ ...draft, weightKg })} />
+            <Field label="Spor geçmişi" multiline value={draft.sportsBackground} onChangeText={(sportsBackground) => setDraft({ ...draft, sportsBackground })} style={{ minHeight: 90, textAlignVertical: 'top', paddingTop: space.md }} />
+            {error ? <ErrorText>{error}</ErrorText> : null}
+            {update.isError ? <ErrorText>{update.error.message}</ErrorText> : null}
+            <Button label="Kaydet" busy={update.isPending} onPress={save} />
+            <Button label="Vazgeç" variant="ghost" onPress={() => setEditing(false)} />
+          </>
+        ) : (
+          <>
+            <Row label="Telefon" value={member.phone || '—'} />
+            <Row label="Cinsiyet" value={genderLabel(member.gender)} />
+            <Row label="Yaş" value={member.age === null ? '—' : String(member.age)} />
+            <Row label="Boy" value={`${member.heightCm} cm`} />
+            <Row label="Kilo" value={`${decimalText(member.weightKg)} kg`} />
+            <Row label="Durum" value={member.status === 'ACTIVE' ? 'Aktif' : 'Onay bekliyor'} />
+            <Row label="Kayıt" value={longDate(member.createdAt)} />
+            {member.sportsBackground ? <Body muted>{member.sportsBackground}</Body> : null}
+            <Button label="Düzenle" variant="secondary" onPress={() => setEditing(true)} />
+          </>
+        )}
+      </Section>
+
+      <Section title="Notların (yalnızca sen görürsün)">
+        {notes.isLoading ? <Loading /> : null}
+        {(notes.data ?? []).map((entry) => (
+          <View key={entry.id} style={styles.note}>
+            <Body>{entry.body}</Body>
+            <View style={styles.noteFoot}>
+              <Muted>{shortDate(entry.createdAt.slice(0, 10))}</Muted>
+              <Pressable accessibilityRole="button" accessibilityLabel="Notu sil" onPress={() => confirmAction('Not silinsin mi?', entry.body.slice(0, 80), 'Sil', () => deleteNote.mutate(entry.id))}>
+                <Text style={styles.delete}>Sil</Text>
+              </Pressable>
+            </View>
+          </View>
+        ))}
+        <Field label="Yeni not" multiline maxLength={5000} value={note} onChangeText={setNote} style={{ minHeight: 70, textAlignVertical: 'top', paddingTop: space.md }} />
+        {addNote.isError ? <ErrorText>{addNote.error.message}</ErrorText> : null}
+        <Button label="Not ekle" variant="secondary" disabled={!note.trim()} busy={addNote.isPending} onPress={() => addNote.mutate(note.trim(), { onSuccess: () => setNote('') })} />
+      </Section>
+      <Muted>Hesap işlemleri (onay, şifre, silme) şimdilik sitedeki panelde.</Muted>
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  name: { color: colors.textPrimary, fontSize: 22, fontWeight: '900' },
+  date: { color: colors.primary, fontSize: 12, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  gallery: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  galleryItem: { width: '31%', gap: 4 },
+  galleryImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.sm },
+  caption: { color: colors.textMuted, fontSize: 11 },
+  pair: { flexDirection: 'row', gap: space.md },
+  half: { flex: 1, flexBasis: 0, minWidth: 0 },
+  note: { gap: space.xs, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: space.sm },
+  noteFoot: { flexDirection: 'row', justifyContent: 'space-between' },
+  delete: { color: colors.error, fontSize: 13, fontWeight: '700' },
+})

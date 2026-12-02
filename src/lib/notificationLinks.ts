@@ -34,6 +34,14 @@ export function appRouteFor(linkPath: string | null | undefined): string {
 /** The coach's notifications point at the website's panel ("/yonetim/mesajlar?uye=…"). */
 function coachRouteFor(path: string, params: URLSearchParams): string {
   const member = params.get('uye')
-  if (path.replace(/\/+$/, '') === '/yonetim/mesajlar') return member ? `/sohbet/${member}` : '/koc/mesajlar'
+  const clean = path.replace(/\/+$/, '')
+  if (clean === '/yonetim/mesajlar') return member ? `/sohbet/${member}` : '/koc/mesajlar'
+  // "/yonetim/ogrenciler/<id>/haftalik": the student's file, on the matching tab where there is one.
+  const student = clean.match(/^\/yonetim\/ogrenciler\/([^/]+)(?:\/([^/]+))?/)
+  if (student) {
+    const tabs: Record<string, string> = { haftalik: 'haftalik', 'form-kontrol': 'form', antrenmanlar: 'antrenman', olcumler: 'olcum', bilgiler: 'bilgiler' }
+    const tab = student[2] ? tabs[student[2]] : undefined
+    return tab ? `/ogrenci/${student[1]}?sekme=${tab}` : `/ogrenci/${student[1]}`
+  }
   return '/koc'
 }
