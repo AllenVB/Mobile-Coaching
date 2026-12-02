@@ -13,6 +13,12 @@ describe('notification links', () => {
     expect(appRouteFor('/uye/gunluk')).toBe('/takip/ogunler')
   })
 
+  it('opens the coach’s screens for the panel’s paths', () => {
+    expect(appRouteFor('/yonetim/mesajlar?uye=abc-123')).toBe('/sohbet/abc-123')
+    expect(appRouteFor('/yonetim/mesajlar')).toBe('/koc/mesajlar')
+    expect(appRouteFor('/yonetim/randevular')).toBe('/koc')
+  })
+
   it('falls back to home for anything unknown or missing', () => {
     expect(appRouteFor('/sepet')).toBe('/uye')
     expect(appRouteFor(null)).toBe('/uye')

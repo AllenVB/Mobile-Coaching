@@ -47,7 +47,8 @@ ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-
 `react-native-health-connect`; yalnızca günlük adım, son 7 gün, yarım saatte bir, uygulama açılınca; `src/lib/steps.ts`,
 `src/lib/stepsSync.ts`; gerçek cihazda doğrulanmadı). Face ID (`src/lib/biometric.ts`): şifreli girişten sonra bir kez sorulur, giriş bilgisi SecureStore'da
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
-iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi henüz yok (sunucuda uç gerekiyor).
+iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçta da var (`/api/admin/push/devices`; sunucu tarafı s2000Coaching
+`feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -60,7 +61,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
    "Hesabımı sil" (Apple zorunlu tutuyor).
 3. ✅ **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
 4. ✅ **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
-5. 🟡 **Bildirimler ve telefon özellikleri** (koç push'u kaldı): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
+5. 🟡 **Bildirimler ve telefon özellikleri** (koç push'u sunucu deploy'unu bekliyor): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
 6. **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
 7. **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder

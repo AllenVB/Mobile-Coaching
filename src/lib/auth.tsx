@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async (manual = false) => {
     const current = session
     // While the token still works: stop this phone's notifications and reminders for the person leaving.
-    if (current?.role === 'member') await forgetPhoneSession(api, current.token).catch(() => undefined)
+    if (current) await forgetPhoneSession(api, current.token, current.role).catch(() => undefined)
     if (manual) await markManualSignOut(true).catch(() => undefined)
     setSession(null)
     queryClient.clear()

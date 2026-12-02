@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
-import { useApi, useMemberSession } from '@/lib/auth'
+import { useApi, useAuth } from '@/lib/auth'
 import { biometricEnabled, biometricName, forgetBiometricLogin } from '@/lib/biometric'
 import { api } from '@/lib/client'
 import { applyReminders, phoneFeaturesAvailable, pushSupported, pushTokenOnThisPhone, readReminderSettings, turnOffPush, turnOnPush } from '@/lib/phone'
@@ -16,8 +16,9 @@ import { colors, radius, space } from '@/lib/theme'
  * fingerprint sign-in and the reminders the phone gives by itself.
  */
 export default function ThisPhone() {
-  const session = useMemberSession()
+  const { session } = useAuth()
   if (!session) return null
+  const isMember = session.role === 'member'
   if (!phoneFeaturesAvailable) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -29,10 +30,10 @@ export default function ThisPhone() {
   }
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <PushCard token={session.token} />
-      <StepsCard token={session.token} />
+      <PushCard token={session.token} role={session.role} />
+      {isMember ? <StepsCard token={session.token} /> : null}
       <BiometricCard />
-      <RemindersCard />
+      {isMember ? <RemindersCard /> : null}
     </ScrollView>
   )
 }
@@ -53,7 +54,7 @@ function ToggleRow({ title, text, value, onChange, disabled }: { title: string; 
   )
 }
 
-function PushCard({ token }: { token: string }) {
+function PushCard({ token, role }: { token: string; role: 'member' | 'coach' }) {
   const request = useApi()
   const [supported, setSupported] = useState<boolean | null>(null)
   const [on, setOn] = useState(false)
@@ -61,18 +62,18 @@ function PushCard({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    pushSupported(api, token)
+    pushSupported(api, token, role)
       .then(setSupported)
       .catch(() => setSupported(false))
     pushTokenOnThisPhone().then((saved) => setOn(Boolean(saved)))
-  }, [token])
+  }, [token, role])
 
   const toggle = async (next: boolean) => {
     setBusy(true)
     setError(null)
     try {
-      if (next) await turnOnPush(request, token)
-      else await turnOffPush(request, token)
+      if (next) await turnOnPush(request, token, role)
+      else await turnOffPush(request, token, role)
       setOn(next)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Ayar değiştirilemedi.')
@@ -85,7 +86,13 @@ function PushCard({ token }: { token: string }) {
     <Card style={{ gap: space.md }}>
       <ToggleRow
         title="Bildirimler"
-        text={supported === false ? 'Bu telefon için bildirimler henüz açılmadı.' : 'Koçun yazınca, programın gelince ve takip yanıtlanınca telefonuna bildirim gelir.'}
+        text={
+          supported === false
+            ? 'Bu telefon için bildirimler henüz açılmadı.'
+            : role === 'coach'
+              ? 'Öğrenci yazınca, takip gönderince, form videosu yollayınca ya da randevu alınca telefonuna bildirim gelir.'
+              : 'Koçun yazınca, programın gelince ve takip yanıtlanınca telefonuna bildirim gelir.'
+        }
         value={on}
         disabled={busy || supported !== true}
         onChange={(next) => void toggle(next)}

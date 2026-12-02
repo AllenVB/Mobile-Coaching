@@ -19,6 +19,7 @@ export default function CoachProfile() {
       <Card>
         <Body muted>Plan hazırlama ve satış ayarları şimdilik sitedeki yönetim panelinde. Uygulamaya adım adım ekleniyor.</Body>
       </Card>
+      <Button label="Bu telefonda" variant="secondary" onPress={() => router.push('/hesap/telefon')} />
       <Button label="Şifreyi değiştir" variant="secondary" onPress={() => router.push('/hesap/sifre')} />
       <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut(true)} />
     </Screen>

@@ -5,7 +5,9 @@
 export function appRouteFor(linkPath: string | null | undefined): string {
   if (!linkPath) return '/uye'
   const [path, query = ''] = linkPath.split('?')
-  const tab = new URLSearchParams(query).get('sekme')
+  const params = new URLSearchParams(query)
+  if (path.startsWith('/yonetim')) return coachRouteFor(path, params)
+  const tab = params.get('sekme')
   switch (path.replace(/\/+$/, '')) {
     case '/uye/olcumlerim':
       if (tab === 'haftalik') return '/takip/haftalik'
@@ -27,4 +29,11 @@ export function appRouteFor(linkPath: string | null | undefined): string {
     default:
       return '/uye'
   }
+}
+
+/** The coach's notifications point at the website's panel ("/yonetim/mesajlar?uye=…"). */
+function coachRouteFor(path: string, params: URLSearchParams): string {
+  const member = params.get('uye')
+  if (path.replace(/\/+$/, '') === '/yonetim/mesajlar') return member ? `/sohbet/${member}` : '/koc/mesajlar'
+  return '/koc'
 }
