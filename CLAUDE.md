@@ -28,6 +28,12 @@ Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth
 "Verilerimi indir" (zip, paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
+Öğrenci Takibim sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
+enerji/açlık/uyum/not, koç yanıtı; `src/app/takip/haftalik.tsx`), ölçümler (günlük + değiştirilemez aylık tablo;
+`takip/olcumler.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `takip/fotograflar.tsx`), öğün
+fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/lib/tracking.ts`, sorgular
+`src/lib/trackingQueries.ts`, foto seçme/küçültme `src/lib/photoFile.ts`, yetkili görsel `src/components/AuthedImage.tsx`,
+onay `src/lib/confirm.ts`. `api.ts` FormData gövdesini multipart gönderir.
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -38,7 +44,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 1. ✅ **Görünüm:** sekme ikonları, uygulama ikonu ve açılış ekranı (siteyle aynı koyu tema ve turuncu marka rengi).
 2. ✅ **Profil ve hesap:** profil düzenleme, şifre değiştirme, sağlık verisi açık rızası, "Verilerimi indir",
    "Hesabımı sil" (Apple zorunlu tutuyor).
-3. **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
+3. ✅ **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
 4. **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
 5. **Bildirimler ve telefon özellikleri:** bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).

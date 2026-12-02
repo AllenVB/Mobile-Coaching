@@ -30,6 +30,10 @@ export default function RootLayout() {
             <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/sifre" options={{ headerShown: true, title: 'Şifre', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="takip/haftalik" options={{ headerShown: true, title: 'Haftalık takip', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="takip/olcumler" options={{ headerShown: true, title: 'Ölçümler', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="takip/fotograflar" options={{ headerShown: true, title: 'İlerleme fotoğrafları', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>
         </AuthProvider>
       </QueryClientProvider>

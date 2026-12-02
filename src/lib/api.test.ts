@@ -18,6 +18,19 @@ describe('api client', () => {
     })
   })
 
+  it('sends a form as it is, leaving the multipart Content-Type to the platform', async () => {
+    const fetchImpl = respond(200, { id: 'p1' })
+    const api = createApi({ baseUrl: '', fetchImpl })
+    const form = new FormData()
+    form.append('pose', 'ON')
+    await api('/api/member/photos', { token: 't', method: 'POST', body: form })
+    expect(fetchImpl).toHaveBeenCalledWith('/api/member/photos', {
+      method: 'POST',
+      headers: { Accept: 'application/json', Authorization: 'Bearer t' },
+      body: form,
+    })
+  })
+
   it('reads "nothing assigned" (204) as null', async () => {
     const api = createApi({ baseUrl: '', fetchImpl: respond(204) })
     await expect(api('/api/member/training-plan')).resolves.toBeNull()

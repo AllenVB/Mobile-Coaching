@@ -15,6 +15,7 @@ export default function MemberLayout() {
   return (
     <Tabs screenOptions={tabScreenOptions}>
       <Tabs.Screen name="index" options={{ title: 'Planlarım', tabBarIcon: tabIcon('barbell', 'barbell-outline') }} />
+      <Tabs.Screen name="takip" options={{ title: 'Takibim', tabBarIcon: tabIcon('pulse', 'pulse-outline') }} />
       <Tabs.Screen name="kayitlar" options={{ title: 'Kayıtlarım', tabBarIcon: tabIcon('stats-chart', 'stats-chart-outline') }} />
       <Tabs.Screen name="mesajlar" options={{ title: 'Mesajlar', tabBarIcon: tabIcon('chatbubbles', 'chatbubbles-outline'), tabBarBadge: unread > 0 ? unread : undefined }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: tabIcon('person', 'person-outline') }} />
