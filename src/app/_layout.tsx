@@ -1,13 +1,41 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Stack } from 'expo-router'
+import * as Notifications from 'expo-notifications'
+import { Stack, router } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AuthProvider } from '@/lib/auth'
+import { appRouteFor } from '@/lib/notificationLinks'
+import { phoneFeaturesAvailable, showNotificationsInForeground } from '@/lib/phone'
 import { colors } from '@/lib/theme'
 
+showNotificationsInForeground()
+
+/** A tapped notification opens its screen: a reminder carries the app route, the coach's notifications a website path. */
+function routeOf(response: Notifications.NotificationResponse): string {
+  const data = response.notification.request.content.data as { route?: unknown; url?: unknown } | undefined
+  if (typeof data?.route === 'string') return data.route
+  return appRouteFor(typeof data?.url === 'string' ? data.url : null)
+}
+
+function useNotificationTaps() {
+  useEffect(() => {
+    if (!phoneFeaturesAvailable) return
+    // The tap that opened the app from closed, then every later one.
+    // Waits a tick so the navigator is mounted before the first push.
+    const first = Notifications.getLastNotificationResponse()
+    const timer = first ? setTimeout(() => router.push(routeOf(first)), 0) : null
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => router.push(routeOf(response)))
+    return () => {
+      if (timer) clearTimeout(timer)
+      subscription.remove()
+    }
+  }, [])
+}
+
 export default function RootLayout() {
+  useNotificationTaps()
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
   )
@@ -33,6 +61,8 @@ export default function RootLayout() {
             <Stack.Screen name="takip/haftalik" options={{ headerShown: true, title: 'Haftalık takip', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/olcumler" options={{ headerShown: true, title: 'Ölçümler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/fotograflar" options={{ headerShown: true, title: 'İlerleme fotoğrafları', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="hesap/telefon" options={{ headerShown: true, title: 'Bu telefonda', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="form-kontrol" options={{ headerShown: true, title: 'Form kontrol', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>

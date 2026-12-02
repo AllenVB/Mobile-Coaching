@@ -2,7 +2,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { ApiError } from '@/lib/api'
+import { markManualSignOut } from '@/lib/biometric'
 import { api } from '@/lib/client'
+import { forgetPhoneSession } from '@/lib/phone'
 import type { Session } from '@/lib/session'
 import type { Member } from '@/types/member'
 import { loadSession, saveSession } from '@/lib/sessionStore'
@@ -11,7 +13,8 @@ interface AuthState {
   /** Undefined while the stored session is still being read at start-up. */
   session: Session | null | undefined
   signIn: (session: Session) => Promise<void>
-  signOut: () => Promise<void>
+  /** `manual` for the member's own "Çıkış yap": Face ID is then not asked for by itself on the sign-in screen. */
+  signOut: (manual?: boolean) => Promise<void>
   /** Keeps the stored member up to date after the server returns a changed one (profile, consent, deletion request). */
   updateMember: (member: Member) => Promise<void>
 }
@@ -32,10 +35,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear()
     await saveSession(next)
     setSession(next)
+    await markManualSignOut(false).catch(() => undefined)
   }, [queryClient])
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (manual = false) => {
     const current = session
+    // While the token still works: stop this phone's notifications and reminders for the person leaving.
+    if (current?.role === 'member') await forgetPhoneSession(api, current.token).catch(() => undefined)
+    if (manual) await markManualSignOut(true).catch(() => undefined)
     setSession(null)
     queryClient.clear()
     await saveSession(null)

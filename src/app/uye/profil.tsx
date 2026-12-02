@@ -59,11 +59,17 @@ export default function MemberProfile() {
         <HealthConsent />
       )}
 
+      <Card style={{ gap: space.md }}>
+        <Heading>Bu telefonda</Heading>
+        <Body muted>Bildirimler, Face ID ile giriş ve antrenman, öğün, su hatırlatmaları.</Body>
+        <Button label="Ayarlar" variant="secondary" onPress={() => router.push('/hesap/telefon')} />
+      </Card>
+
       <Reminders member={member} />
       <DataExport token={session.token} />
       <AccountDeletion member={member} />
 
-      <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut()} />
+      <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut(true)} />
     </Screen>
   )
 }

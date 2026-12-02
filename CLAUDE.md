@@ -38,6 +38,13 @@ Mesajlar (öğrenci ve koç, `src/components/Chat.tsx`): yazı, fotoğraf (kamer
 90 sn; `src/components/Voice.tsx`). Ekler `useSendAttachment` ile multipart gider; sunucu eksiz ekin gövdesine
 "📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Form kontrol (`src/app/form-kontrol.tsx`, Mesajlar
 başlığındaki düğme): YouTube bağlantısı + not, koç yanıtı, silme (sunucu yalnızca YouTube kabul ediyor).
+Bildirimler: Planlarım başlığında zil + rozet, liste (`src/app/bildirimler.tsx`; açılınca okundu, sil/temizle).
+Sunucunun web yolları (`linkPath`, push'taki `url`) `src/lib/notificationLinks.ts` ile uygulama ekranına çevrilir.
+"Bu telefonda" (`src/app/hesap/telefon.tsx`, `src/lib/phone.ts`): telefon bildirimi (ham APNs/FCM token →
+`/api/member/push/devices`; `/push/config` kapalıysa kapalı), yerel hatırlatmalar (`src/lib/reminders.ts`), Face ID
+ile girişi kapatma. Face ID (`src/lib/biometric.ts`): şifreli girişten sonra bir kez sorulur, giriş bilgisi SecureStore'da
+biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
+iptal edilir (`forgetPhoneSession`). Adım aktarımı ve koçun telefon bildirimi henüz yok.
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -50,7 +57,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
    "Hesabımı sil" (Apple zorunlu tutuyor).
 3. ✅ **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
 4. ✅ **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
-5. **Bildirimler ve telefon özellikleri:** bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
+5. 🟡 **Bildirimler ve telefon özellikleri** (adım aktarımı ve koç push'u kaldı): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
 6. **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
 7. **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder

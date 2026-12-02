@@ -1,0 +1,103 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import * as Device from 'expo-device'
+import * as Notifications from 'expo-notifications'
+import { Platform } from 'react-native'
+
+import type { ApiRequest } from '@/lib/api'
+import { REMINDER_IDENTIFIERS, parseReminderSettings, scheduledReminders, type ReminderSettings } from '@/lib/reminders'
+
+/**
+ * What the phone itself does for the member: notifications from the coach (APNs on iPhone, FCM on Android, through the
+ * server's /api/member/push/devices), and reminders it schedules on its own. The web preview has neither.
+ */
+
+const PUSH_TOKEN_KEY = 's2000.pushToken'
+const REMINDERS_KEY = 's2000.reminders'
+
+export const phoneFeaturesAvailable = Platform.OS !== 'web'
+
+/** Notifications that arrive while the app is open still show as a banner. */
+export function showNotificationsInForeground(): void {
+  if (!phoneFeaturesAvailable) return
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: true }),
+  })
+}
+
+interface PushConfig {
+  nativeEnabled: boolean
+  androidEnabled: boolean
+}
+
+/** Whether the server can reach this kind of phone; Android without Firebase set up must not register (it crashes). */
+export async function pushSupported(request: ApiRequest, token: string): Promise<boolean> {
+  if (!phoneFeaturesAvailable || !Device.isDevice) return false
+  const config = await request<PushConfig>('/api/member/push/config', { token })
+  return Platform.OS === 'ios' ? config.nativeEnabled : config.androidEnabled
+}
+
+export async function pushTokenOnThisPhone(): Promise<string | null> {
+  return AsyncStorage.getItem(PUSH_TOKEN_KEY)
+}
+
+export class PushPermissionError extends Error {}
+
+/** Asks for permission, takes the phone's own APNs/FCM token and gives it to the server. */
+export async function turnOnPush(request: ApiRequest, token: string): Promise<void> {
+  const permission = await Notifications.requestPermissionsAsync()
+  if (!permission.granted) throw new PushPermissionError('Bildirim izni verilmedi. Telefonun Ayarlar bölümünden açabilirsin.')
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', { name: 'Koçundan', importance: Notifications.AndroidImportance.HIGH })
+  }
+  const device = await Notifications.getDevicePushTokenAsync()
+  await request<void>('/api/member/push/devices', {
+    method: 'POST',
+    token,
+    body: { token: String(device.data), platform: Platform.OS === 'ios' ? 'IOS' : 'ANDROID', badge: true },
+  })
+  await AsyncStorage.setItem(PUSH_TOKEN_KEY, String(device.data))
+}
+
+/** Stops notifications to this phone; also done on sign-out, so the next person on the phone gets none of them. */
+export async function turnOffPush(request: ApiRequest, token: string): Promise<void> {
+  const deviceToken = await AsyncStorage.getItem(PUSH_TOKEN_KEY)
+  if (!deviceToken) return
+  await request<void>('/api/member/push/devices', { method: 'DELETE', token, body: { token: deviceToken } }).catch(() => undefined)
+  await AsyncStorage.removeItem(PUSH_TOKEN_KEY)
+}
+
+export async function readReminderSettings(): Promise<ReminderSettings> {
+  return parseReminderSettings(await AsyncStorage.getItem(REMINDERS_KEY))
+}
+
+export class ReminderPermissionError extends Error {}
+
+/** Saves the settings and replaces whatever was scheduled before with what they call for. */
+export async function applyReminders(settings: ReminderSettings): Promise<void> {
+  const wanted = scheduledReminders(settings)
+  if (wanted.length > 0) {
+    const permission = await Notifications.requestPermissionsAsync()
+    if (!permission.granted) throw new ReminderPermissionError('Hatırlatmalar için bildirim izni gerekiyor. Telefonun Ayarlar bölümünden açabilirsin.')
+  }
+  await Promise.all(REMINDER_IDENTIFIERS.map((identifier) => Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined)))
+  for (const item of wanted) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: item.identifier,
+      content: { title: item.title, body: item.body, data: { route: item.route } },
+      trigger:
+        item.weekday === undefined
+          ? { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: item.hour, minute: item.minute }
+          : { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: item.weekday, hour: item.hour, minute: item.minute },
+    })
+  }
+  await AsyncStorage.setItem(REMINDERS_KEY, JSON.stringify(settings))
+}
+
+/** On sign-out: no reminders, no badge, no notifications for the person who left. */
+export async function forgetPhoneSession(request: ApiRequest, token: string): Promise<void> {
+  if (!phoneFeaturesAvailable) return
+  await turnOffPush(request, token).catch(() => undefined)
+  await Promise.all(REMINDER_IDENTIFIERS.map((identifier) => Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined)))
+  await AsyncStorage.removeItem(REMINDERS_KEY)
+  await Notifications.setBadgeCountAsync(0).catch(() => undefined)
+}

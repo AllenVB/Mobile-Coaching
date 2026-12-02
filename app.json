@@ -42,6 +42,18 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "color": "#ff6b2c"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Şifre yazmadan Face ID ile girebilmen için kullanılır."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

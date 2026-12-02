@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+
+import { appRouteFor } from '@/lib/notificationLinks'
+import { DEFAULT_REMINDERS, parseReminderSettings, phoneWeekday, scheduledReminders } from '@/lib/reminders'
+
+describe('notification links', () => {
+  it('opens the screen that matches the website path', () => {
+    expect(appRouteFor('/uye/olcumlerim?sekme=haftalik')).toBe('/takip/haftalik')
+    expect(appRouteFor('/uye/olcumlerim?sekme=aylik')).toBe('/takip/olcumler')
+    expect(appRouteFor('/uye/mesajlar?sekme=form')).toBe('/form-kontrol')
+    expect(appRouteFor('/uye/mesajlar?sekme=randevu')).toBe('/uye/mesajlar')
+    expect(appRouteFor('/uye/planlarim')).toBe('/uye')
+    expect(appRouteFor('/uye/gunluk')).toBe('/takip/ogunler')
+  })
+
+  it('falls back to home for anything unknown or missing', () => {
+    expect(appRouteFor('/sepet')).toBe('/uye')
+    expect(appRouteFor(null)).toBe('/uye')
+  })
+})
+
+describe('reminders', () => {
+  it('reads stored settings and refuses anything malformed', () => {
+    expect(parseReminderSettings(null)).toEqual(DEFAULT_REMINDERS)
+    expect(parseReminderSettings('{bozuk')).toEqual(DEFAULT_REMINDERS)
+    const parsed = parseReminderSettings(JSON.stringify({ workout: { enabled: true, time: '25:00', days: [5, 1, 1, 9] }, meal: { enabled: true, time: '20:30' } }))
+    expect(parsed.workout).toEqual({ enabled: true, time: '18:00', days: [1, 5] })
+    expect(parsed.meal).toEqual({ enabled: true, time: '20:30' })
+    expect(parsed.water.enabled).toBe(false)
+  })
+
+  it('turns Monday-first days into the phone’s Sunday-first ones', () => {
+    expect(phoneWeekday(1)).toBe(2) // Monday
+    expect(phoneWeekday(7)).toBe(1) // Sunday
+  })
+
+  it('schedules one reminder per training day plus the daily ones that are on', () => {
+    const list = scheduledReminders({
+      workout: { enabled: true, time: '07:30', days: [1, 7] },
+      meal: { enabled: false, time: '21:00' },
+      water: { enabled: true, time: '14:00' },
+    })
+    expect(list.map((item) => [item.identifier, item.weekday, item.hour, item.minute])).toEqual([
+      ['workout-1', 2, 7, 30],
+      ['workout-7', 1, 7, 30],
+      ['water', undefined, 14, 0],
+    ])
+    expect(scheduledReminders(DEFAULT_REMINDERS)).toEqual([])
+  })
+})

@@ -1,0 +1,222 @@
+import { useEffect, useState } from 'react'
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+
+import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
+import { useApi, useMemberSession } from '@/lib/auth'
+import { biometricEnabled, biometricName, forgetBiometricLogin } from '@/lib/biometric'
+import { api } from '@/lib/client'
+import { applyReminders, phoneFeaturesAvailable, pushSupported, pushTokenOnThisPhone, readReminderSettings, turnOffPush, turnOnPush } from '@/lib/phone'
+import { DEFAULT_REMINDERS, WEEKDAYS, isTime, type ReminderSettings } from '@/lib/reminders'
+import { upper } from '@/lib/text'
+import { colors, radius, space } from '@/lib/theme'
+
+/**
+ * "Bu telefonda": settings that belong to this phone only, all optional — the coach's notifications, Face ID /
+ * fingerprint sign-in and the reminders the phone gives by itself.
+ */
+export default function ThisPhone() {
+  const session = useMemberSession()
+  if (!session) return null
+  if (!phoneFeaturesAvailable) {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Card>
+          <Body muted>Bildirimler, Face ID ve hatırlatmalar yalnızca telefondaki uygulamada çalışır.</Body>
+        </Card>
+      </ScrollView>
+    )
+  }
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <PushCard token={session.token} />
+      <BiometricCard />
+      <RemindersCard />
+    </ScrollView>
+  )
+}
+
+function Heading({ children }: { children: string }) {
+  return <Text style={styles.heading}>{upper(children)}</Text>
+}
+
+function ToggleRow({ title, text, value, onChange, disabled }: { title: string; text: string; value: boolean; onChange: (next: boolean) => void; disabled?: boolean }) {
+  return (
+    <View style={styles.toggleRow}>
+      <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+        <Heading>{title}</Heading>
+        <Body muted>{text}</Body>
+      </View>
+      <Switch accessibilityLabel={title} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
+    </View>
+  )
+}
+
+function PushCard({ token }: { token: string }) {
+  const request = useApi()
+  const [supported, setSupported] = useState<boolean | null>(null)
+  const [on, setOn] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    pushSupported(api, token)
+      .then(setSupported)
+      .catch(() => setSupported(false))
+    pushTokenOnThisPhone().then((saved) => setOn(Boolean(saved)))
+  }, [token])
+
+  const toggle = async (next: boolean) => {
+    setBusy(true)
+    setError(null)
+    try {
+      if (next) await turnOnPush(request, token)
+      else await turnOffPush(request, token)
+      setOn(next)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Ayar değiştirilemedi.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card style={{ gap: space.md }}>
+      <ToggleRow
+        title="Bildirimler"
+        text={supported === false ? 'Bu telefon için bildirimler henüz açılmadı.' : 'Koçun yazınca, programın gelince ve takip yanıtlanınca telefonuna bildirim gelir.'}
+        value={on}
+        disabled={busy || supported !== true}
+        onChange={(next) => void toggle(next)}
+      />
+      {error ? <ErrorText>{error}</ErrorText> : null}
+    </Card>
+  )
+}
+
+function BiometricCard() {
+  const [state, setState] = useState<{ name: string; enabled: boolean } | null>(null)
+  useEffect(() => {
+    Promise.all([biometricName(), biometricEnabled()])
+      .then(([name, enabled]) => setState({ name, enabled }))
+      .catch(() => setState(null))
+  }, [])
+  if (!state) return null
+  return (
+    <Card style={{ gap: space.md }}>
+      <Heading>{`${state.name} ile giriş`}</Heading>
+      {state.enabled ? (
+        <>
+          <Body muted>Açık. Giriş ekranında şifre yerine {state.name} istenir.</Body>
+          <Button
+            label="Kapat"
+            variant="secondary"
+            onPress={() => void forgetBiometricLogin().then(() => setState({ ...state, enabled: false }))}
+          />
+        </>
+      ) : (
+        <Body muted>Kapalı. Bir dahaki şifreli girişinde açmak isteyip istemediğin sorulur.</Body>
+      )}
+    </Card>
+  )
+}
+
+function RemindersCard() {
+  const [settings, setSettings] = useState<ReminderSettings>(DEFAULT_REMINDERS)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    readReminderSettings().then(setSettings).catch(() => undefined)
+  }, [])
+
+  const save = async () => {
+    setError(null)
+    setSaved(false)
+    if (![settings.workout.time, settings.meal.time, settings.water.time].every(isTime)) {
+      setError('Saatleri SS:DD olarak yaz (örn. 07:30).')
+      return
+    }
+    if (settings.workout.enabled && settings.workout.days.length === 0) {
+      setError('Antrenman hatırlatması için en az bir gün seç.')
+      return
+    }
+    setBusy(true)
+    try {
+      await applyReminders(settings)
+      setSaved(true)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Hatırlatmalar kaydedilemedi.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleDay = (day: number) => {
+    const days = settings.workout.days.includes(day) ? settings.workout.days.filter((d) => d !== day) : [...settings.workout.days, day].sort()
+    setSettings({ ...settings, workout: { ...settings.workout, days } })
+  }
+
+  return (
+    <Card style={{ gap: space.lg }}>
+      <Heading>Hatırlatmalar</Heading>
+      <Body muted>Bunları sunucu değil telefonun kendisi verir; dokununca ilgili sayfa açılır.</Body>
+
+      <ToggleRow title="Antrenman" text="Seçtiğin günlerde, seçtiğin saatte." value={settings.workout.enabled} onChange={(enabled) => setSettings({ ...settings, workout: { ...settings.workout, enabled } })} />
+      {settings.workout.enabled ? (
+        <View style={{ gap: space.md }}>
+          <View style={styles.days}>
+            {WEEKDAYS.map((day) => (
+              <Text
+                key={day.value}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: settings.workout.days.includes(day.value) }}
+                onPress={() => toggleDay(day.value)}
+                style={[styles.day, settings.workout.days.includes(day.value) && styles.daySelected]}
+              >
+                {day.label}
+              </Text>
+            ))}
+          </View>
+          <Field label="Saat" value={settings.workout.time} maxLength={5} keyboardType="numbers-and-punctuation" onChangeText={(time) => setSettings({ ...settings, workout: { ...settings.workout, time } })} />
+        </View>
+      ) : null}
+
+      <ToggleRow title="Öğünler" text="Her gün, öğün fotoğraflarını eklemen için." value={settings.meal.enabled} onChange={(enabled) => setSettings({ ...settings, meal: { ...settings.meal, enabled } })} />
+      {settings.meal.enabled ? (
+        <Field label="Saat" value={settings.meal.time} maxLength={5} keyboardType="numbers-and-punctuation" onChangeText={(time) => setSettings({ ...settings, meal: { ...settings.meal, time } })} />
+      ) : null}
+
+      <ToggleRow title="Su" text="Her gün, seçtiğin saatte." value={settings.water.enabled} onChange={(enabled) => setSettings({ ...settings, water: { ...settings.water, enabled } })} />
+      {settings.water.enabled ? (
+        <Field label="Saat" value={settings.water.time} maxLength={5} keyboardType="numbers-and-punctuation" onChangeText={(time) => setSettings({ ...settings, water: { ...settings.water, time } })} />
+      ) : null}
+
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      {saved ? <Text style={styles.success}>Hatırlatmalar kaydedildi.</Text> : null}
+      <Button label="Kaydet" busy={busy} onPress={() => void save()} />
+    </Card>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
+  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  day: {
+    minWidth: 44,
+    textAlign: 'center',
+    paddingVertical: 9,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '700',
+    overflow: 'hidden',
+  },
+  daySelected: { borderColor: colors.primary, color: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
+  success: { color: colors.success, fontSize: 14 },
+})

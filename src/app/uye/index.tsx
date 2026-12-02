@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { NotificationBell } from '@/components/NotificationBell'
 import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { daySummary } from '@/lib/plan'
@@ -40,9 +41,12 @@ export default function MyPlans() {
           />
         }
       >
-        <View style={{ gap: space.xs }}>
-          <Eyebrow>Planlarım</Eyebrow>
-          <Title>Merhaba {session ? firstName(session.member.fullName) : ''}</Title>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+          <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+            <Eyebrow>Planlarım</Eyebrow>
+            <Title>Merhaba {session ? firstName(session.member.fullName) : ''}</Title>
+          </View>
+          <NotificationBell />
         </View>
         <Segmented
           options={[

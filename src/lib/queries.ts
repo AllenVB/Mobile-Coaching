@@ -5,6 +5,7 @@ import { attachmentUploadPath } from '@/lib/chat'
 import { appendFile } from '@/lib/photoFile'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
+import type { MemberNotification } from '@/types/memberNotification'
 import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { SaveWorkoutLogInput, TrainingPlan, WorkoutLog } from '@/types/training'
@@ -163,5 +164,41 @@ export function useSendAttachment(memberId?: string) {
       queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => [...(old ?? []), sent])
       void queryClient.invalidateQueries({ queryKey: ['coach', 'threads'] })
     },
+  })
+}
+
+/** The member's notification channel (s2000Coaching → frontend/src/api/memberNotificationApi.ts). */
+export function useNotifications() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'notifications'],
+    queryFn: async () => (await request<MemberNotification[]>('/api/member/notifications')) ?? [],
+    enabled: session?.role === 'member',
+  })
+}
+
+/** The bell's number; reading it marks nothing. */
+export function useNotificationUnread() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'notifications', 'unread'],
+    queryFn: () => request<UnreadSummary>('/api/member/notifications/unread'),
+    enabled: session?.role === 'member',
+    refetchInterval: 60_000,
+  })
+}
+
+/** `all` marks everything read; an id deletes that one; `clear` deletes them all. */
+export function useNotificationChange() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: { kind: 'read' } | { kind: 'delete'; id: string } | { kind: 'clear' }) =>
+      change.kind === 'read'
+        ? request<unknown>('/api/member/notifications/read', { method: 'POST' })
+        : request<void>(change.kind === 'delete' ? `/api/member/notifications/${change.id}` : '/api/member/notifications', { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['member', 'notifications'] }),
   })
 }

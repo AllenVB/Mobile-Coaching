@@ -1,8 +1,20 @@
 import { Redirect, router } from 'expo-router'
-import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
 
 import { Body, Button, ErrorText, Eyebrow, Field, Screen, Segmented, Title } from '@/components/ui'
+import {
+  biometricEnabled,
+  biometricName,
+  declineBiometric,
+  forgetBiometricLogin,
+  readBiometricLogin,
+  saveBiometricLogin,
+  shouldOfferBiometric,
+  signedOutByHand,
+  type SavedLogin,
+} from '@/lib/biometric'
+import { ApiError } from '@/lib/api'
 import { api } from '@/lib/client'
 import { useAuth } from '@/lib/auth'
 import { PASSWORD_RULES_MESSAGE, isStrongPassword } from '@/lib/password'
@@ -22,13 +34,52 @@ export default function SignIn() {
   const { session, signIn } = useAuth()
   const [role, setRole] = useState<Role>('member')
   const [step, setStep] = useState<Step>({ name: 'login' })
-
-  if (session) return <Redirect href={homeOf(session)} />
+  const [biometric, setBiometric] = useState<{ name: string } | null>(null)
+  const [biometricError, setBiometricError] = useState<string | null>(null)
 
   const enter = async (next: Session) => {
     await signIn(next)
     router.replace(homeOf(next))
   }
+
+  const signInWithBiometric = async () => {
+    setBiometricError(null)
+    const saved = await readBiometricLogin()
+    if (!saved) return
+    try {
+      await enter(await loginWith(saved))
+    } catch (failure) {
+      // The password changed elsewhere: the saved one is useless now.
+      if (failure instanceof ApiError && failure.status === 401) {
+        await forgetBiometricLogin()
+        setBiometric(null)
+        setBiometricError('Şifren değişmiş; kayıtlı giriş silindi. Şifrenle gir.')
+      } else setBiometricError(failure instanceof Error ? failure.message : 'Giriş yapılamadı.')
+    }
+  }
+
+  // The opening prompt runs once; it reaches the current session and handler through this.
+  const latest = useRef({ session, signInWithBiometric })
+  useEffect(() => {
+    latest.current = { session, signInWithBiometric }
+  })
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      if (latest.current.session || !(await biometricEnabled())) return
+      const name = await biometricName()
+      if (cancelled) return
+      setBiometric({ name })
+      // Asked for by itself on opening, unless the member signed out by hand.
+      if (!(await signedOutByHand())) await latest.current.signInWithBiometric()
+    })().catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (session) return <Redirect href={homeOf(session)} />
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -49,6 +100,8 @@ export default function SignIn() {
               value={role}
               onChange={setRole}
             />
+            {biometric ? <Button label={`${biometric.name} ile gir`} variant="secondary" onPress={() => void signInWithBiometric()} /> : null}
+            {biometricError ? <ErrorText>{biometricError}</ErrorText> : null}
             <LoginForm role={role} onSignedIn={enter} onForgot={() => setStep({ name: 'forgot' })} />
           </>
         ) : null}
@@ -57,6 +110,25 @@ export default function SignIn() {
       </Screen>
     </KeyboardAvoidingView>
   )
+}
+
+function loginWith(login: SavedLogin): Promise<Session> {
+  const body = { email: login.email, password: login.password }
+  return login.role === 'member'
+    ? api<MemberSession>('/api/member/auth/login', { method: 'POST', body }).then((result) => ({ role: 'member' as const, ...result }))
+    : api<CoachSession>('/api/admin/auth/login', { method: 'POST', body }).then((result) => ({ role: 'coach' as const, ...result }))
+}
+
+/** After a sign-in with the password, asks once whether to use Face ID / fingerprint from now on. */
+async function offerBiometric(login: SavedLogin): Promise<void> {
+  if (!(await shouldOfferBiometric())) return
+  const name = await biometricName()
+  await new Promise<void>((resolve) => {
+    Alert.alert(`${name} ile giriş`, `Bir dahaki sefere şifre yazmadan ${name} ile girmek ister misin? Profil'den kapatabilirsin.`, [
+      { text: 'Şimdi değil', style: 'cancel', onPress: () => void declineBiometric().finally(resolve) },
+      { text: 'Aç', onPress: () => void saveBiometricLogin(login).catch(() => undefined).finally(resolve) },
+    ])
+  })
 }
 
 function LoginForm({ role, onSignedIn, onForgot }: { role: Role; onSignedIn: (session: Session) => Promise<void>; onForgot: () => void }) {
@@ -73,13 +145,10 @@ function LoginForm({ role, onSignedIn, onForgot }: { role: Role; onSignedIn: (se
     setBusy(true)
     setError(null)
     try {
-      if (role === 'member') {
-        const result = await api<MemberSession>('/api/member/auth/login', { method: 'POST', body: { email: email.trim(), password } })
-        await onSignedIn({ role: 'member', ...result })
-      } else {
-        const result = await api<CoachSession>('/api/admin/auth/login', { method: 'POST', body: { email: email.trim(), password } })
-        await onSignedIn({ role: 'coach', ...result })
-      }
+      const login: SavedLogin = { role, email: email.trim(), password }
+      const next = await loginWith(login)
+      await offerBiometric(login)
+      await onSignedIn(next)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Giriş yapılamadı.')
     } finally {
