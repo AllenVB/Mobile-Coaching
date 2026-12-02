@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 
 import { useApi, useAuth } from '@/lib/auth'
 import { attachmentUploadPath } from '@/lib/chat'
+import { cacheLogs, cachePlan, enqueueWorkoutLog, flushPendingLogs, isNetworkError, pendingLogsOf, readCachedLogs, readCachedPlan } from '@/lib/offline'
+import { phoneStore } from '@/lib/phoneStore'
 import { appendFile } from '@/lib/photoFile'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
@@ -10,13 +13,27 @@ import type { ConversationSummary, Message, UnreadSummary } from '@/types/messag
 import type { NutritionPlan } from '@/types/nutrition'
 import type { SaveWorkoutLogInput, TrainingPlan, WorkoutLog } from '@/types/training'
 
-/** The member's active plans; null when the coach has not assigned one yet. */
+/**
+ * The member's active plans; null when the coach has not assigned one yet. The training plan is kept on the phone, so
+ * it stays readable without a connection (a gym basement) and workouts can still be logged.
+ */
 export function useTrainingPlan() {
   const request = useApi()
   const { session } = useAuth()
+  const memberId = session?.role === 'member' ? session.member.id : null
   return useQuery({
     queryKey: ['member', 'training-plan'],
-    queryFn: async () => (await request<TrainingPlan | null>('/api/member/training-plan')) ?? null,
+    queryFn: async () => {
+      try {
+        const plan = (await request<TrainingPlan | null>('/api/member/training-plan')) ?? null
+        if (memberId) await cachePlan(phoneStore, memberId, plan)
+        return plan
+      } catch (error) {
+        const cached = memberId && isNetworkError(error) ? await readCachedPlan(phoneStore, memberId) : null
+        if (cached) return cached
+        throw error
+      }
+    },
     enabled: session?.role === 'member',
   })
 }
@@ -58,18 +75,43 @@ export function useWorkoutLogs() {
   const { session } = useAuth()
   return useQuery({
     queryKey: ['member', 'workout-logs'],
-    queryFn: async () =>
-      ((await request<WorkoutLog[]>('/api/member/workout-logs')) ?? []).sort((a, b) => b.performedOn.localeCompare(a.performedOn)),
+    queryFn: async () => {
+      const memberId = session?.role === 'member' ? session.member.id : null
+      try {
+        const logs = ((await request<WorkoutLog[]>('/api/member/workout-logs')) ?? []).sort((a, b) => b.performedOn.localeCompare(a.performedOn))
+        if (memberId) await cacheLogs(phoneStore, memberId, logs)
+        return logs
+      } catch (error) {
+        // Offline: the copy from last time, so a workout can still be logged with last time's numbers beside it.
+        const cached = memberId && isNetworkError(error) ? await readCachedLogs<WorkoutLog>(phoneStore, memberId) : null
+        if (cached) return cached
+        throw error
+      }
+    },
     enabled: session?.role === 'member',
   })
 }
 
-/** Saves a whole session; saving again for the same day and date replaces it. */
+/**
+ * Saves a whole session; saving again for the same day and date replaces it. Without a connection the workout waits on
+ * the phone (`queued: true`) and goes when the connection is back.
+ */
 export function useSaveWorkout() {
   const request = useApi()
   const queryClient = useQueryClient()
+  const { session } = useAuth()
   return useMutation({
-    mutationFn: (input: SaveWorkoutLogInput) => request<WorkoutLog>('/api/member/workout-logs', { method: 'POST', body: input }),
+    mutationFn: async (input: SaveWorkoutLogInput): Promise<{ queued: boolean }> => {
+      try {
+        await request<WorkoutLog>('/api/member/workout-logs', { method: 'POST', body: input })
+        return { queued: false }
+      } catch (error) {
+        if (!isNetworkError(error) || session?.role !== 'member') throw error
+        await enqueueWorkoutLog(phoneStore, session.member.id, input)
+        void queryClient.invalidateQueries({ queryKey: ['member', 'pending-logs'] })
+        return { queued: true }
+      }
+    },
     onSuccess: () => {
       // The plan carries "last performed", so it is refetched with the logs.
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
@@ -201,4 +243,33 @@ export function useNotificationChange() {
         : request<void>(change.kind === 'delete' ? `/api/member/notifications/${change.id}` : '/api/member/notifications', { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['member', 'notifications'] }),
   })
+}
+
+/** Workouts saved without a connection, still waiting on this phone. */
+export function usePendingLogs() {
+  const { session } = useAuth()
+  const memberId = session?.role === 'member' ? session.member.id : null
+  return useQuery({
+    queryKey: ['member', 'pending-logs', memberId],
+    queryFn: () => pendingLogsOf(phoneStore, memberId!),
+    enabled: Boolean(memberId),
+  })
+}
+
+/** Sends the waiting workouts; called when the app opens, comes back to the front, or the connection returns. */
+export function useFlushPendingLogs() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  const { session } = useAuth()
+  const memberId = session?.role === 'member' ? session.member.id : null
+  return useCallback(async () => {
+    if (!memberId) return 0
+    const sent = await flushPendingLogs(phoneStore, memberId, (input) => request<WorkoutLog>('/api/member/workout-logs', { method: 'POST', body: input }))
+    if (sent > 0) {
+      void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
+    }
+    void queryClient.invalidateQueries({ queryKey: ['member', 'pending-logs'] })
+    return sent
+  }, [memberId, request, queryClient])
 }

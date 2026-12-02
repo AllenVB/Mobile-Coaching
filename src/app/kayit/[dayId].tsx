@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { inform } from '@/lib/confirm'
+import { isNetworkError } from '@/lib/offline'
 import { exercisesOf } from '@/lib/plan'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
@@ -21,7 +23,9 @@ export default function LogWorkout() {
   const training = useTrainingPlan()
   const logs = useWorkoutLogs()
   const day = training.data?.days.find((candidate) => candidate.id === dayId)
-  const existing = logs.data?.find((log) => log.dayId === dayId && log.performedOn === date)
+  // Offline with nothing kept from before: log without last time's numbers rather than not at all.
+  const pastLogs = logs.data ?? (logs.isError && isNetworkError(logs.error) ? [] : undefined)
+  const existing = pastLogs?.find((log) => log.dayId === dayId && log.performedOn === date)
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -49,9 +53,9 @@ export default function LogWorkout() {
 
         {training.isLoading || logs.isLoading ? <Loading /> : null}
         {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
-        {logs.isError ? <ErrorText>{logs.error.message}</ErrorText> : null}
+        {logs.isError && !pastLogs ? <ErrorText>{logs.error.message}</ErrorText> : null}
         {!training.isLoading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
-        {day && logs.data ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={logs.data} /> : null}
+        {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={pastLogs} /> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   )
@@ -79,7 +83,13 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
       setError(result.error)
       return
     }
-    save.mutate(result.input, { onSuccess: () => router.replace('/uye/kayitlar') })
+    save.mutate(result.input, {
+      onSuccess: ({ queued }) => {
+        // Offline: the workout waits on the phone; Kayıtlarım says so until it has gone.
+        if (queued) inform('İnternet yok', 'Antrenmanın telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.')
+        router.replace('/uye/kayitlar')
+      },
+    })
   }
 
   return (

@@ -39,6 +39,10 @@ Mesajlar (öğrenci ve koç, `src/components/Chat.tsx`): yazı, fotoğraf (kamer
 90 sn; `src/components/Voice.tsx`). Ekler `useSendAttachment` ile multipart gider; sunucu eksiz ekin gövdesine
 "📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Form kontrol (`src/app/form-kontrol.tsx`, Mesajlar
 başlığındaki düğme): YouTube bağlantısı + not, koç yanıtı, silme (sunucu yalnızca YouTube kabul ediyor).
+Çevrimdışı (`src/lib/offline.ts`, `src/lib/phoneStore.ts`): antrenman planı ve geçmiş kayıtlar telefonda tutulur
+(bağlantı yokken okunur); bağlantı yokken kaydedilen antrenman kuyruğa girer, uygulama açılınca / öne gelince / bağlantı
+dönünce (NetInfo) gönderilir; aynı gün+tarih kuyrukta yenisiyle değişir, sunucunun reddettiği atılır. Kayıtlarım'da
+bekleyenler ve "Şimdi gönder". Çıkışta önbellek silinir, gönderilmemiş kayıtlar sahibine kalır.
 Plan PDF'i: Planlarım'da açık sekmenin planı "PDF olarak paylaş" (`src/components/PdfButton.tsx`); sayfa telefonda
 `src/lib/planHtml.ts` ile HTML olarak çizilir (sitedeki `lib/pdf/planPdf.ts` düzeni), `expo-print` ile PDF olur ve
 paylaşılır (`src/lib/sharePlan.ts`); web önizlemede yazdırma penceresi açılır.
@@ -67,7 +71,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 5. 🟡 **Bildirimler ve telefon özellikleri** (koç push'u sunucu deploy'unu bekliyor): bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
    uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
 6. ✅ **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
-7. **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder
+7. ✅ **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder
    (sitede `frontend/src/lib/offline.ts`).
 8. **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).
 9. **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme, ağırlık

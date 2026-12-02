@@ -14,3 +14,12 @@ export function confirmAction(title: string, message: string, confirmLabel: stri
     { text: confirmLabel, style: 'destructive', onPress: onConfirm },
   ])
 }
+
+/** A short notice with a single OK. */
+export function inform(title: string, message: string): void {
+  if (Platform.OS === 'web') {
+    globalThis.alert?.(`${title}\n\n${message}`)
+    return
+  }
+  Alert.alert(title, message)
+}

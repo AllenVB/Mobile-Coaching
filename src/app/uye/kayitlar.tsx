@@ -4,7 +4,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Button, Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
-import { useDeleteWorkout, useWorkoutLogs } from '@/lib/queries'
+import { useDeleteWorkout, useFlushPendingLogs, usePendingLogs, useWorkoutLogs } from '@/lib/queries'
 import { colors, radius, space } from '@/lib/theme'
 import { dateLabel, kgText, todayIso } from '@/lib/workout'
 import type { WorkoutLog } from '@/types/training'
@@ -12,6 +12,9 @@ import type { WorkoutLog } from '@/types/training'
 /** "Kayıtlarım": the workouts the member logged, newest first, with the coach's reaction. Tap to open and edit. */
 export default function MyLogs() {
   const logs = useWorkoutLogs()
+  const pending = usePendingLogs().data ?? []
+  const flush = useFlushPendingLogs()
+  const [sending, setSending] = useState(false)
   const today = todayIso()
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -26,6 +29,24 @@ export default function MyLogs() {
               <Eyebrow>Kayıtlarım</Eyebrow>
               <Title>Antrenmanlarım</Title>
             </View>
+            {pending.length > 0 ? (
+              <View style={styles.pending}>
+                <Text style={styles.pendingText}>
+                  {pending.length} antrenman internet gelince gönderilecek ({pending.map((item) => dateLabel(item.input.performedOn, today)).join(', ')}).
+                </Text>
+                <Button
+                  label="Şimdi gönder"
+                  variant="secondary"
+                  busy={sending}
+                  onPress={() => {
+                    setSending(true)
+                    void flush()
+                      .catch(() => undefined)
+                      .finally(() => setSending(false))
+                  }}
+                />
+              </View>
+            ) : null}
             {logs.isLoading ? <Loading /> : null}
             {logs.isError ? <ErrorText>{logs.error.message}</ErrorText> : null}
           </View>
@@ -94,6 +115,8 @@ function LogCard({ log, today }: { log: WorkoutLog; today: string }) {
 }
 
 const styles = StyleSheet.create({
+  pending: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(246, 182, 60, 0.45)', backgroundColor: 'rgba(246, 182, 60, 0.08)', borderRadius: radius.md, padding: space.md },
+  pendingText: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },

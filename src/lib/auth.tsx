@@ -4,7 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ApiError } from '@/lib/api'
 import { markManualSignOut } from '@/lib/biometric'
 import { api } from '@/lib/client'
+import { clearCachedPlan } from '@/lib/offline'
 import { forgetPhoneSession } from '@/lib/phone'
+import { phoneStore } from '@/lib/phoneStore'
 import type { Session } from '@/lib/session'
 import type { Member } from '@/types/member'
 import { loadSession, saveSession } from '@/lib/sessionStore'
@@ -43,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // While the token still works: stop this phone's notifications and reminders for the person leaving.
     if (current) await forgetPhoneSession(api, current.token, current.role).catch(() => undefined)
     if (manual) await markManualSignOut(true).catch(() => undefined)
+    // The plan and past workouts should not stay readable on a shared phone; unsent workouts are kept for their owner.
+    if (current?.role === 'member') await clearCachedPlan(phoneStore, current.member.id).catch(() => undefined)
     setSession(null)
     queryClient.clear()
     await saveSession(null)
