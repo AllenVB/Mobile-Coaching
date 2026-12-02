@@ -1,0 +1,66 @@
+# S2000 Fitness Coaching — mobil uygulama
+
+Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" diye hitap et.
+
+## Proje
+- **AllenVB/Mobile-Coaching** (bu repo): "S2000 Fitness Coaching" mobil uygulaması. React Native + Expo SDK 58 +
+  expo-router (`src/app`), TypeScript, @tanstack/react-query. Commit'ler doğrudan `main`'e push'lanır
+  (CI: `.github/workflows/ci.yml` → lint, typecheck, vitest, `expo export --platform ios`).
+- **AllenVB/s2000Coaching**: sunucu (Spring Boot 4, Java 21, Postgres, Liquibase) + site (React/Vite, `frontend/`).
+  Canlı: https://s2000coaching.me. Bu uygulama o sunucunun API'sini kullanır; veriler ortak. Sitenin API çağrıları
+  `frontend/src/api/*.ts`, tipleri `frontend/src/types/*.ts`, ekranları `frontend/src/pages/member` ve
+  `frontend/src/pages/admin` altında. Yeni bir mobil özellik yaparken önce sitedeki karşılığını oku, aynı endpoint'leri
+  ve iş kurallarını kullan. O repo oturuma ekli değilse kullanıcıdan eklemesini iste.
+
+## Karar verilmiş yapı
+- Site satış/tanıtım sayfası olacak. Öğrenciler yalnızca bu uygulamadan girecek (sitedeki üye alanı, uygulama App Store
+  ve Google Play'de yayınlanınca kapanacak). Koç hem siteden (/yonetim) hem uygulamadan girebilir.
+- Uygulamada üye olma ve satış/ödeme yok (Apple kuralı); satışa giden bağlantı da yok. Öğrencinin hesabını koç açar;
+  öğrenci "Şifremi unuttum" ile kod alıp şifre belirler. Satış, kupon ve site ayarları sitede kalır.
+- Uygulama kimliği `me.s2000coaching.app`: mağazadaki mevcut (Capacitor) uygulamanın yerine güncelleme olarak çıkacak.
+
+## Şu an olanlar
+Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
+Öğrenci: Planlarım (antrenman/beslenme/kardiyo), antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
+`src/lib/workout.ts`), Kayıtlarım, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
+Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`).
+Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
+değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.
+
+## Yapılacaklar (sitedeki her şey mobile taşınacak; sırayla öner, kullanıcı onaylayınca yap)
+1. **Görünüm:** sekme ikonları, uygulama ikonu ve açılış ekranı (siteyle aynı koyu tema ve turuncu marka rengi).
+2. **Profil ve hesap:** profil düzenleme, şifre değiştirme, sağlık verisi açık rızası, "Verilerimi indir",
+   "Hesabımı sil" (Apple zorunlu tutuyor).
+3. **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
+4. **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.
+5. **Bildirimler ve telefon özellikleri:** bildirim listesi, telefon bildirimleri (APNs/FCM; sunucuda device token
+   uçları var), Face ID ile giriş, hatırlatmalar (yerel bildirim), adım aktarımı (Apple Sağlık / Health Connect).
+6. **PDF:** plan PDF'ini indirme/paylaşma (Planlarım).
+7. **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder
+   (sitede `frontend/src/lib/offline.ts`).
+8. **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).
+9. **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme, ağırlık
+   yüzdesi) ve şablonlar.
+10. **Koç iletişim araçları:** antrenmana tepki ve yorum, toplu duyuru, zamanlı mesaj, hazır cevaplar.
+11. **Mağaza derlemesi:** bu uygulama için Codemagic (Mac'siz) ya da EAS derleme ayarı; TestFlight ve Google Play
+    dahili test.
+
+Bir madde bitince bu listeyi ve "Şu an olanlar" bölümünü güncelle.
+
+## Kurallar
+- npm paketleri en az 2 haftalık ve sabit sürüm (`^` ya da `~` yok). Expo modülleri SDK 58'in
+  `node_modules/expo/bundledNativeModules.json` dosyasındaki sürümlerle uyumlu olsun. `.npmrc`'de
+  `legacy-peer-deps=true` var (vitest'in eş bağımlılıkları yüzünden); vitest'in istediği `vite` ayrıca kurulu.
+- Türkçe büyük harfi `upper()` ile yap (`src/lib/text.ts`); React Native'in `textTransform: 'uppercase'`'i "GİRİŞ"
+  yerine "GIRIŞ" yazar. Düğmelerin erişilebilirlik etiketi doğal yazımla kalır.
+- Saf mantığı `src/lib` altında yaz ve yanına vitest testi ekle (React Native içermeyen dosyalar Node'da test edilir).
+- Ekranları bitirince `EXPO_PUBLIC_API_BASE_URL=http://127.0.0.1:PORT npx expo export --platform web` ile web çıktısı
+  alıp Playwright ile 390 px telefon boyutunda dene: yatay taşma olmasın, akış baştan sona çalışsın; ekran
+  görüntülerine bak. Satır içi kutularda `flex: 1` yanında `flexBasis: 0, minWidth: 0` kullan (web'de taşmayı önler).
+- Yerel test için s2000Coaching'deki backend'i yerel Postgres ile çalıştır (`CORS_ALLOWED_ORIGINS`'e web çıktısını
+  sunduğun adresi ekle). Canlı sunucuya test verisi yazma.
+- Commit mesajlarında model adı yazma. Sır (anahtar, şifre, .p8, keystore, google-services.json) asla repoya ya da
+  sohbete girmesin; bunlar Codemagic/EAS ayarlarına kullanıcı tarafından girilir.
+- Kullanıcının e-postası ve kişisel bilgileri dış servislere gönderilmesin.
+- s2000Coaching'de değişiklik gerekirse (örneğin yeni bir API ucu) orada ayrı bir branch'te yap, PR açıp CI yeşil
+  olunca merge et; canlıya alma komutunu kullanıcıya ver, deploy'u kendin yapma.
