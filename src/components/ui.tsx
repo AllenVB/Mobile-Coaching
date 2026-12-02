@@ -58,11 +58,12 @@ export function Button({
 }: {
   label: string
   onPress: () => void
-  variant?: 'primary' | 'secondary' | 'ghost'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerOutline'
   busy?: boolean
   disabled?: boolean
 }) {
   const inactive = busy || disabled
+  const filled = variant === 'primary' || variant === 'danger'
   return (
     <Pressable
       accessibilityRole="button"
@@ -75,20 +76,22 @@ export function Button({
         variant === 'primary' && styles.buttonPrimary,
         variant === 'secondary' && styles.buttonSecondary,
         variant === 'ghost' && styles.buttonGhost,
+        variant === 'danger' && styles.buttonDanger,
+        variant === 'dangerOutline' && styles.buttonDangerOutline,
         pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
         inactive && { opacity: 0.55 },
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.canvas : colors.textPrimary} />
+        <ActivityIndicator color={filled ? colors.canvas : colors.textPrimary} />
       ) : (
-        <Text style={[styles.buttonLabel, variant === 'primary' ? { color: colors.canvas } : { color: colors.textPrimary }]}>{upper(label)}</Text>
+        <Text style={[styles.buttonLabel, { color: filled ? colors.canvas : variant === 'dangerOutline' ? colors.error : colors.textPrimary }]}>{upper(label)}</Text>
       )}
     </Pressable>
   )
 }
 
-export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string | null }) {
+export function Field({ label, error, style, ...props }: TextInputProps & { label: string; error?: string | null }) {
   return (
     <View style={{ gap: space.xs }}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -97,7 +100,7 @@ export function Field({ label, error, ...props }: TextInputProps & { label: stri
         selectionColor={colors.primary}
         accessibilityLabel={label}
         {...props}
-        style={[styles.input, error ? { borderColor: colors.error } : null]}
+        style={[styles.input, style, error ? { borderColor: colors.error } : null]}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
@@ -186,6 +189,8 @@ const styles = StyleSheet.create({
   buttonPrimary: { backgroundColor: colors.primary },
   buttonSecondary: { borderWidth: 1, borderColor: colors.borderStrong },
   buttonGhost: { minHeight: 40 },
+  buttonDanger: { backgroundColor: colors.error },
+  buttonDangerOutline: { borderWidth: 1, borderColor: 'rgba(255, 90, 90, 0.5)' },
   buttonLabel: { fontSize: 14, fontWeight: '800', letterSpacing: 1 },
   fieldLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   input: {

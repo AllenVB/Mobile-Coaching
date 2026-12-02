@@ -23,13 +23,20 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
 Öğrenci: Planlarım (antrenman/beslenme/kardiyo), antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 `src/lib/workout.ts`), Kayıtlarım, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
-Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`).
+Öğrenci Profil (`src/app/uye/profil.tsx`): bilgiler, düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
+(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), e-posta hatırlatmaları,
+"Verilerimi indir" (zip, paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
+`src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
+kuralı `src/lib/password.ts` (siteden kopya).
+Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
+en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
+Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
 Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
 değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.
 
 ## Yapılacaklar (sitedeki her şey mobile taşınacak; sırayla öner, kullanıcı onaylayınca yap)
-1. **Görünüm:** sekme ikonları, uygulama ikonu ve açılış ekranı (siteyle aynı koyu tema ve turuncu marka rengi).
-2. **Profil ve hesap:** profil düzenleme, şifre değiştirme, sağlık verisi açık rızası, "Verilerimi indir",
+1. ✅ **Görünüm:** sekme ikonları, uygulama ikonu ve açılış ekranı (siteyle aynı koyu tema ve turuncu marka rengi).
+2. ✅ **Profil ve hesap:** profil düzenleme, şifre değiştirme, sağlık verisi açık rızası, "Verilerimi indir",
    "Hesabımı sil" (Apple zorunlu tutuyor).
 3. **Takip ve ölçüm:** haftalık takip, aylık ölçüm, ilerleme fotoğrafları (kamera/galeri), öğün fotoğrafları.
 4. **Mesajlar:** mesajda fotoğraf ve sesli mesaj, form kontrol videoları.

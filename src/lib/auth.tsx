@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ApiError } from '@/lib/api'
 import { api } from '@/lib/client'
 import type { Session } from '@/lib/session'
+import type { Member } from '@/types/member'
 import { loadSession, saveSession } from '@/lib/sessionStore'
 
 interface AuthState {
@@ -11,6 +12,8 @@ interface AuthState {
   session: Session | null | undefined
   signIn: (session: Session) => Promise<void>
   signOut: () => Promise<void>
+  /** Keeps the stored member up to date after the server returns a changed one (profile, consent, deletion request). */
+  updateMember: (member: Member) => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -43,7 +46,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [session, queryClient])
 
-  const value = useMemo(() => ({ session, signIn, signOut }), [session, signIn, signOut])
+  const updateMember = useCallback(async (member: Member) => {
+    if (session?.role !== 'member') return
+    const next: Session = { ...session, member }
+    setSession(next)
+    await saveSession(next)
+  }, [session])
+
+  const value = useMemo(() => ({ session, signIn, signOut, updateMember }), [session, signIn, signOut, updateMember])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
@@ -64,15 +74,19 @@ export function useCoachSession() {
   return session?.role === 'coach' ? session : null
 }
 
-/** A request with the current token; a 401 (session ended elsewhere) signs the phone out. */
+/**
+ * A request with the current token; a 401 (session ended elsewhere) signs the phone out. `keepSessionOn401` is for the
+ * few endpoints that answer 401 for a wrong field rather than an ended session (the coach's "current password").
+ */
 export function useApi() {
   const { session, signOut } = useAuth()
   return useCallback(
-    async <T,>(path: string, options: Parameters<typeof api>[1] = {}) => {
+    async <T,>(path: string, options: Parameters<typeof api>[1] & { keepSessionOn401?: boolean } = {}) => {
+      const { keepSessionOn401 = false, ...rest } = options
       try {
-        return await api<T>(path, { ...options, token: session?.token })
+        return await api<T>(path, { ...rest, token: session?.token })
       } catch (error) {
-        if (error instanceof ApiError && error.status === 401) void signOut()
+        if (error instanceof ApiError && error.status === 401 && !keepSessionOn401) void signOut()
         throw error
       }
     },

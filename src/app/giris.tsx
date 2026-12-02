@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 import { Body, Button, ErrorText, Eyebrow, Field, Screen, Segmented, Title } from '@/components/ui'
 import { api } from '@/lib/client'
 import { useAuth } from '@/lib/auth'
+import { PASSWORD_RULES_MESSAGE, isStrongPassword } from '@/lib/password'
 import { homeOf, type Session } from '@/lib/session'
 import { colors, space } from '@/lib/theme'
 import type { CoachSession } from '@/types/coach'
@@ -147,8 +148,8 @@ function ResetForm({ email, onSignedIn, onBack }: { email: string; onSignedIn: (
       setError('E-postana gelen 6 haneli kodu yaz.')
       return
     }
-    if (!password) {
-      setError('Yeni şifreni yaz.')
+    if (!isStrongPassword(password)) {
+      setError(PASSWORD_RULES_MESSAGE)
       return
     }
     setBusy(true)
@@ -171,7 +172,7 @@ function ResetForm({ email, onSignedIn, onBack }: { email: string; onSignedIn: (
       <Title>Kodu gir</Title>
       <Body muted>{email} adresine gelen 6 haneli kodu ve yeni şifreni yaz.</Body>
       <Field label="Kod" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" />
-      <Field label="Yeni şifre (büyük harf, küçük harf ve rakam)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+      <Field label="Yeni şifre (en az 8 karakter; büyük, küçük harf, rakam ve özel karakter)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
       {error ? <ErrorText>{error}</ErrorText> : null}
       <Button label="Şifreyi kaydet ve gir" onPress={() => void submit()} busy={busy} />
       <Button label="Girişe dön" variant="ghost" onPress={onBack} />

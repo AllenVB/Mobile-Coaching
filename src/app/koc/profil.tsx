@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { View } from 'react-native'
 
 import { Body, Button, Card, Eyebrow, Screen, Title } from '@/components/ui'
@@ -18,6 +19,7 @@ export default function CoachProfile() {
       <Card>
         <Body muted>Plan hazırlama ve satış ayarları şimdilik sitedeki yönetim panelinde. Uygulamaya adım adım ekleniyor.</Body>
       </Card>
+      <Button label="Şifreyi değiştir" variant="secondary" onPress={() => router.push('/hesap/sifre')} />
       <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut()} />
     </Screen>
   )
