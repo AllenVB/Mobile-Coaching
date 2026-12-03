@@ -8,8 +8,8 @@ import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
 import { Muted, ReplyBox, Section } from '@/components/student/parts'
-import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row } from '@/components/ui'
-import type { StudentTab } from '@/lib/attentionLinks'
+import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row, Segmented } from '@/components/ui'
+import { studentSectionOf, type StudentSection, type TrackingPart } from '@/lib/attentionLinks'
 import {
   useAddNote,
   useDeleteNote,
@@ -39,25 +39,31 @@ import { slotLabel } from '@/types/mealPhoto'
 import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type Member, type MemberGender } from '@/types/member'
 import { FIGURES } from '@/types/monthlyRecord'
 
-const TABS: { value: StudentTab; label: string }[] = [
+const SECTIONS: { value: StudentSection; label: string }[] = [
   { value: 'ozet', label: 'Özet' },
   { value: 'planlar', label: 'Planlar' },
+  { value: 'takip', label: 'Takip' },
+  { value: 'bilgiler', label: 'Bilgiler' },
+]
+
+const PARTS: { value: TrackingPart; label: string }[] = [
   { value: 'antrenman', label: 'Antrenman' },
   { value: 'haftalik', label: 'Haftalık' },
   { value: 'olcum', label: 'Ölçüm' },
   { value: 'foto', label: 'Fotoğraf' },
   { value: 'form', label: 'Form' },
-  { value: 'bilgiler', label: 'Bilgiler' },
 ]
 
 /**
- * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>: the overview, then their workouts,
- * weekly check-ins (with the coach's answer), measurements, photos, form videos and their details with the coach's notes.
- * The Planlar tab creates, edits and activates the student's training, nutrition and cardio plans.
+ * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>, in four sections: Özet, Planlar, Takip
+ * (workouts, weekly check-ins with the coach's answer, measurements, photos, form videos) and Bilgiler (details and the
+ * coach's notes). The Planlar section creates, edits and activates the student's training, nutrition and cardio plans.
  */
 export default function StudentFile() {
   const { memberId, sekme } = useLocalSearchParams<{ memberId: string; sekme?: string }>()
-  const [tab, setTab] = useState<StudentTab>(() => (TABS.some((entry) => entry.value === sekme) ? (sekme as StudentTab) : 'ozet'))
+  const [initial] = useState(() => studentSectionOf(sekme))
+  const [section, setSection] = useState<StudentSection>(initial.section)
+  const [part, setPart] = useState<TrackingPart>(initial.part)
   const student = useStudent(memberId)
 
   return (
@@ -80,15 +86,20 @@ export default function StudentFile() {
             {student.data.deletionRequestedAt ? (
               <ErrorText>{longDate(student.data.deletionRequestedAt)} tarihinde hesabının silinmesini istedi. Silme işlemi sitede, Bilgiler sekmesinde.</ErrorText>
             ) : null}
-            <Chips label="Bölüm" options={TABS} value={tab} onChange={setTab} />
-            {tab === 'ozet' ? <Overview member={student.data} /> : null}
-            {tab === 'planlar' ? <StudentPlans memberId={memberId} /> : null}
-            {tab === 'antrenman' ? <Workouts memberId={memberId} /> : null}
-            {tab === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
-            {tab === 'olcum' ? <Measurements memberId={memberId} /> : null}
-            {tab === 'foto' ? <Photos memberId={memberId} /> : null}
-            {tab === 'form' ? <FormChecks memberId={memberId} /> : null}
-            {tab === 'bilgiler' ? <Details member={student.data} /> : null}
+            <Segmented options={SECTIONS} value={section} onChange={setSection} />
+            {section === 'ozet' ? <Overview member={student.data} /> : null}
+            {section === 'planlar' ? <StudentPlans memberId={memberId} /> : null}
+            {section === 'takip' ? (
+              <>
+                <Chips label="Takip" options={PARTS} value={part} onChange={setPart} />
+                {part === 'antrenman' ? <Workouts memberId={memberId} /> : null}
+                {part === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
+                {part === 'olcum' ? <Measurements memberId={memberId} /> : null}
+                {part === 'foto' ? <Photos memberId={memberId} /> : null}
+                {part === 'form' ? <FormChecks memberId={memberId} /> : null}
+              </>
+            ) : null}
+            {section === 'bilgiler' ? <Details member={student.data} /> : null}
           </>
         ) : null}
       </ScrollView>

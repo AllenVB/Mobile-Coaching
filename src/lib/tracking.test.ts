@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  emptyMeasurementDraft,
   emptyMonthlyDraft,
   firstFreeMonth,
   mealDays,
@@ -10,7 +9,6 @@ import {
   mondayOf,
   recentMonths,
   recentWeeks,
-  validateMeasurement,
   validateMonthly,
   validateWeeklyCheck,
   weighInDate,
@@ -95,22 +93,5 @@ describe('photos', () => {
 
   it('offers meal days from today back, across a month boundary', () => {
     expect(mealDays(2, '2026-12-01')).toEqual(['2026-12-01', '2026-11-30', '2026-11-29'])
-  })
-})
-
-describe('daily measurement', () => {
-  const labels = { weightKg: 'Kilo', waistCm: 'Bel', chestCm: 'Göğüs', hipCm: 'Kalça', armCm: 'Kol', thighCm: 'Bacak' }
-
-  it('needs the weight and keeps empty circumferences as null', () => {
-    expect(validateMeasurement('2026-12-02', emptyMeasurementDraft(), labels)).toEqual({ error: 'Kilonu gir.' })
-    expect(validateMeasurement('2026-12-02', { ...emptyMeasurementDraft(), weightKg: '80,2', waistCm: '84' }, labels)).toEqual({
-      input: { measuredOn: '2026-12-02', weightKg: 80.2, waistCm: 84, chestCm: null, hipCm: null, armCm: null, thighCm: null, note: null },
-    })
-  })
-
-  it('keeps each figure in the server’s range', () => {
-    expect(validateMeasurement('2026-12-02', { ...emptyMeasurementDraft(), weightKg: '80', armCm: '120' }, labels)).toEqual({
-      error: 'Kol 15 ile 100 arasında olmalı.',
-    })
   })
 })

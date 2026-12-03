@@ -30,9 +30,6 @@ function useMemberList<T>(key: string, path: string, sort?: (list: T[]) => T[]) 
 export const useCheckIns = () =>
   useMemberList<CheckIn>('check-ins', '/api/member/check-ins', (list) => [...list].sort((a, b) => b.weekStart.localeCompare(a.weekStart)))
 
-export const useMeasurements = () =>
-  useMemberList<Measurement>('measurements', '/api/member/measurements', (list) => [...list].sort((a, b) => b.measuredOn.localeCompare(a.measuredOn)))
-
 export const useMonthlyRecords = () =>
   useMemberList<MonthlyRecord>('monthly-records', '/api/member/monthly-records', (list) => [...list].sort((a, b) => b.period.localeCompare(a.period)))
 
@@ -56,16 +53,6 @@ export function useSaveWeeklyCheck() {
     await request<Measurement>('/api/member/measurements', { method: 'POST', body: input.measurement })
     return request<CheckIn>('/api/member/check-ins', { method: 'POST', body: input.checkIn })
   })
-}
-
-export function useSaveMeasurement() {
-  const request = useApi()
-  return useInvalidating(['measurements'], (body: UpsertMeasurementInput) => request<Measurement>('/api/member/measurements', { method: 'POST', body }))
-}
-
-export function useDeleteMeasurement() {
-  const request = useApi()
-  return useInvalidating(['measurements'], (id: string) => request<void>(`/api/member/measurements/${id}`, { method: 'DELETE' }))
 }
 
 /** A saved month cannot be changed or removed by the member; the server answers 409 for a second one. */

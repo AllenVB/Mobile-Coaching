@@ -26,20 +26,25 @@ burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü: sel
 kaydet/kaydı aç; `useTodayWorkout`), bölüm kutuları, son kayıtlar. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
 fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
-(`src/app/uye/takip.tsx`) yalnızca vücut verileri. Renk: turuncu yumuşatıldı (`#e0895f`, `primarySoft`), büyük dolu
+(`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
+ölçüm formu yok). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
+(`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
+indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
+günleri çip olarak (gün değişince `router.setParams`). Renk: turuncu yumuşatıldı (`#e0895f`, `primarySoft`), büyük dolu
 alanlar yerine vurgu olarak kullanılır.
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
 Öğrenci: Planlarım (önerilen gün: bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`),
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 `src/lib/workout.ts`), geçmiş antrenmanlar, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
-Öğrenci Profil (`src/app/uye/profil.tsx`): bilgiler, düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
-(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), e-posta hatırlatmaları,
-"Verilerimi indir" (zip, paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
+Öğrenci Profil alt sayfaları: düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
+(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), "Verilerimi indir" (zip,
+paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
 Öğrenci Ölçüm sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
-enerji/açlık/uyum/not, koç yanıtı; `src/app/takip/haftalik.tsx`), ölçümler (günlük + değiştirilemez aylık tablo;
-`takip/olcumler.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `takip/fotograflar.tsx`), öğün
+enerji/açlık/uyum/not, koç yanıtı; `src/components/tracking/WeeklyCheckView.tsx`), değiştirilemez aylık tablo
+(`tracking/MonthlyView.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `tracking/PhotosView.tsx`); eski
+`takip/haftalik|olcumler|fotograflar` yolları sekmeye yönlenir. Öğün
 fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/lib/tracking.ts`, sorgular
 `src/lib/trackingQueries.ts`, foto seçme/küçültme `src/lib/photoFile.ts`, yetkili görsel `src/components/AuthedImage.tsx`,
 onay `src/lib/confirm.ts`. `api.ts` FormData gövdesini multipart gönderir.
@@ -66,8 +71,9 @@ iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçt
 `feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
 Koç Panel sekmesi (`src/app/koc/panel.tsx`): sayılar, hesap silme talepleri, "Dikkat" listesi (neden etiketleri
 ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
-Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden): Özet (aktif planlar, son durum), Antrenman,
-Haftalık (koç yanıtı), Ölçüm (+aylık), Fotoğraf (ilerleme + öğün), Form (koç yanıtı), Bilgiler (düzenleme + koç notları).
+Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet (aktif planlar, son durum),
+Planlar, Takip (Antrenman · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Fotoğraf (ilerleme + öğün) · Form (koç yanıtı)),
+Bilgiler (düzenleme + koç notları). `?sekme=haftalik` gibi eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`).
 Sorgular `src/lib/coachQueries.ts`. Hesap onayı/şifre/silme henüz sitede.
 Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Profil → Plan şablonları (`src/app/sablonlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme

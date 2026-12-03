@@ -1,6 +1,5 @@
 import { parseFigure, FIGURES, type FigureKey, type MonthlyRecord, type MonthlyRecordInput } from '@/types/monthlyRecord'
 import { todayIso } from '@/lib/workout'
-import type { UpsertMeasurementInput } from '@/types/measurement'
 
 /**
  * Weeks, months and the checks of the member's tracking forms, as the website does them
@@ -157,42 +156,4 @@ export function photosByMonth<T extends { takenOn: string }>(photos: readonly T[
 /** The days a meal photo can be added for: today and the `daysBack` before it, newest first. */
 export function mealDays(daysBack: number, today: string = todayIso()): string[] {
   return Array.from({ length: daysBack + 1 }, (_, index) => shift(today, -index))
-}
-
-/** The limits the server sets on a day's measurement (UpsertMeasurementRequest). */
-export const MEASUREMENT_LIMITS = {
-  weightKg: [30, 300],
-  waistCm: [30, 250],
-  chestCm: [30, 250],
-  hipCm: [30, 250],
-  armCm: [15, 100],
-  thighCm: [20, 150],
-} as const
-
-export type MeasurementDraft = Record<keyof typeof MEASUREMENT_LIMITS, string> & { note: string }
-
-export function emptyMeasurementDraft(): MeasurementDraft {
-  return { weightKg: '', waistCm: '', chestCm: '', hipCm: '', armCm: '', thighCm: '', note: '' }
-}
-
-/** A day's measurement: the weight is required, the circumferences optional, each within the server's range. */
-export function validateMeasurement(
-  measuredOn: string,
-  draft: MeasurementDraft,
-  labels: Record<keyof typeof MEASUREMENT_LIMITS, string>,
-): { input: UpsertMeasurementInput } | { error: string } {
-  const input: UpsertMeasurementInput = { measuredOn, weightKg: 0, note: draft.note.trim() || null }
-  for (const key of Object.keys(MEASUREMENT_LIMITS) as (keyof typeof MEASUREMENT_LIMITS)[]) {
-    const [min, max] = MEASUREMENT_LIMITS[key]
-    const parsed = parseFigure(draft[key])
-    if (parsed === null) {
-      if (key === 'weightKg') return { error: 'Kilonu gir.' }
-      input[key] = null
-      continue
-    }
-    if (parsed === 'invalid' || parsed < min || parsed > max) return { error: `${labels[key]} ${min} ile ${max} arasında olmalı.` }
-    input[key] = parsed
-  }
-  if ((input.note?.length ?? 0) > 2000) return { error: 'Not en fazla 2000 karakter olabilir.' }
-  return { input }
 }

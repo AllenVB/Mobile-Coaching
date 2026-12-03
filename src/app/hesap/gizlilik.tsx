@@ -1,0 +1,120 @@
+import { useState } from 'react'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
+
+import { HealthConsent } from '@/components/HealthConsent'
+import { Body, Button, Card, ErrorText } from '@/components/ui'
+import { useDeletionRequest } from '@/lib/accountQueries'
+import { useMemberSession } from '@/lib/auth'
+import { downloadMyData } from '@/lib/dataExport'
+import { longDate } from '@/lib/profileForm'
+import { upper } from '@/lib/text'
+import { colors, space } from '@/lib/theme'
+import type { Member } from '@/types/member'
+
+/**
+ * "Gizlilik ve verilerim" (Profil): the health-data consent, a copy of everything kept about the member (KVKK article
+ * 11), and the account deletion request the stores require.
+ */
+export default function Privacy() {
+  const session = useMemberSession()
+  if (!session) return null
+  const { member } = session
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {member.healthDataConsentAt ? (
+        <Card style={{ gap: space.sm }}>
+          <Heading>Sağlık verisi açık rızası</Heading>
+          <Body muted>{longDate(member.healthDataConsentAt)} tarihinde verdin. Geri almak istersen koçuna yazman yeterli.</Body>
+        </Card>
+      ) : (
+        <HealthConsent />
+      )}
+      <DataExport token={session.token} />
+      <AccountDeletion member={member} />
+    </ScrollView>
+  )
+}
+
+function Heading({ children }: { children: string }) {
+  return <Text style={styles.heading}>{upper(children)}</Text>
+}
+
+function DataExport({ token }: { token: string }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const download = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await downloadMyData(token)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'İndirilemedi.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Card style={{ gap: space.md }}>
+      <Heading>Verilerim</Heading>
+      <Body muted>
+        Seninle ilgili tutulan her şeyin bir kopyası: ölçümler, takipler, antrenman ve beslenme kayıtları, koçunla
+        yazışmaların, fotoğrafların ve sesli mesajlar. Tek bir ZIP dosyası olarak iner; içindeki BENIOKU.txt neyin nerede
+        olduğunu anlatır.
+      </Body>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      <Button label={busy ? 'Hazırlanıyor…' : 'Verilerimi indir'} variant="secondary" busy={busy} onPress={() => void download()} />
+    </Card>
+  )
+}
+
+/**
+ * Deleting an account stays with the coach, but the member starts it here (the stores require that it can be started
+ * from inside the app). Until the coach deletes the account, the member can take the request back.
+ */
+function AccountDeletion({ member }: { member: Member }) {
+  const request = useDeletionRequest()
+  const [confirming, setConfirming] = useState(false)
+  const requestedAt = member.deletionRequestedAt ?? null
+  return (
+    <Card style={[{ gap: space.md }, styles.danger]}>
+      <Heading>Hesabı sil</Heading>
+      {requestedAt ? (
+        <>
+          <Body muted>
+            {longDate(requestedAt)} tarihinde silme talebinde bulundun; koçun hesabını ve verilerini silecek. Sorusu olursa
+            Mesajlar'dan yazar.
+          </Body>
+          <Button label="Vazgeçtim, talebi geri al" variant="ghost" busy={request.isPending} onPress={() => request.mutate(false)} />
+        </>
+      ) : (
+        <>
+          <Body muted>
+            Hesabını ve tüm verilerini (ölçümler, fotoğraflar, planlar, mesajlar) silmek istersen talebini koça gönderirsin.
+            Koçun hesabı siler; bu geri alınamaz.
+          </Body>
+          {confirming ? (
+            <View style={{ gap: space.sm }}>
+              <Button
+                label="Evet, silme talebi gönder"
+                variant="danger"
+                busy={request.isPending}
+                onPress={() => request.mutate(true, { onSuccess: () => setConfirming(false) })}
+              />
+              <Button label="Vazgeç" variant="ghost" onPress={() => setConfirming(false)} />
+            </View>
+          ) : (
+            <Button label="Hesabımı sil" variant="dangerOutline" onPress={() => setConfirming(true)} />
+          )}
+        </>
+      )}
+      {request.isError ? <ErrorText>İşlem yapılamadı, tekrar dene.</ErrorText> : null}
+    </Card>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
+  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  danger: { borderColor: 'rgba(255, 90, 90, 0.3)' },
+})

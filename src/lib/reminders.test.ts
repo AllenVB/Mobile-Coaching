@@ -5,8 +5,8 @@ import { DEFAULT_REMINDERS, parseReminderSettings, phoneWeekday, scheduledRemind
 
 describe('notification links', () => {
   it('opens the screen that matches the website path', () => {
-    expect(appRouteFor('/uye/olcumlerim?sekme=haftalik')).toBe('/takip/haftalik')
-    expect(appRouteFor('/uye/olcumlerim?sekme=aylik')).toBe('/takip/olcumler')
+    expect(appRouteFor('/uye/olcumlerim?sekme=haftalik')).toBe('/uye/takip?sekme=haftalik')
+    expect(appRouteFor('/uye/olcumlerim?sekme=aylik')).toBe('/uye/takip?sekme=aylik')
     expect(appRouteFor('/uye/mesajlar?sekme=form')).toBe('/form-kontrol')
     expect(appRouteFor('/uye/mesajlar?sekme=randevu')).toBe('/uye/mesajlar')
     expect(appRouteFor('/uye/planlarim')).toBe('/uye/planlar')

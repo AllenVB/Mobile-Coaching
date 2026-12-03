@@ -1,10 +1,11 @@
-import { router } from 'expo-router'
 import { View } from 'react-native'
 
-import { Body, Button, Card, Eyebrow, Screen, Title } from '@/components/ui'
+import { SettingsList } from '@/components/SettingsList'
+import { Body, Button, Eyebrow, Screen, Title } from '@/components/ui'
 import { useAuth, useCoachSession } from '@/lib/auth'
 import { space } from '@/lib/theme'
 
+/** The coach's profile as a short settings list; sales and the site's settings stay on the website's panel. */
 export default function CoachProfile() {
   const session = useCoachSession()
   const { signOut } = useAuth()
@@ -16,12 +17,15 @@ export default function CoachProfile() {
         <Title>{session.coach.fullName}</Title>
         <Body muted>{session.coach.email}</Body>
       </View>
-      <Card>
-        <Body muted>Planları öğrencinin dosyasındaki Planlar sekmesinden ya da şablonlardan hazırlarsın. Satış ve site ayarları sitedeki yönetim panelinde.</Body>
-      </Card>
-      <Button label="Plan şablonları" variant="secondary" onPress={() => router.push('/sablonlar')} />
-      <Button label="Bu telefonda" variant="secondary" onPress={() => router.push('/hesap/telefon')} />
-      <Button label="Şifreyi değiştir" variant="secondary" onPress={() => router.push('/hesap/sifre')} />
+      <SettingsList
+        items={[
+          { title: 'Plan şablonları', hint: 'Bir kez hazırla, öğrencilere ver', icon: 'copy-outline', href: '/sablonlar' },
+          { title: 'İletişim araçları', hint: 'Duyuru, zamanlı mesaj, hazır cevaplar', icon: 'megaphone-outline', href: '/iletisim' },
+          { title: 'Bildirimler', hint: 'Bu telefona bildirim, Face ID', icon: 'notifications-outline', href: '/hesap/telefon' },
+          { title: 'Şifre', hint: 'Şifreni değiştir', icon: 'key-outline', href: '/hesap/sifre' },
+        ]}
+      />
+      <Body muted>Satış, kupon ve site ayarları sitedeki yönetim panelinde.</Body>
       <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut(true)} />
     </Screen>
   )

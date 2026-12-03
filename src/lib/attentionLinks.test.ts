@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { attentionRoute, severityTone, studentRoute } from '@/lib/attentionLinks'
+import { attentionRoute, severityTone, studentRoute, studentSectionOf } from '@/lib/attentionLinks'
 
 describe('attention links', () => {
   it('sends each reason where it is dealt with', () => {
@@ -19,5 +19,18 @@ describe('attention links', () => {
     expect(severityTone(5)).toBe('error')
     expect(severityTone(3)).toBe('warning')
     expect(severityTone(1)).toBe('muted')
+  })
+})
+
+describe('studentSectionOf', () => {
+  it('opens a tracking part under Takip', () => {
+    expect(studentSectionOf('haftalik')).toEqual({ section: 'takip', part: 'haftalik' })
+    expect(studentSectionOf('form')).toEqual({ section: 'takip', part: 'form' })
+  })
+  it('keeps the other sections and falls back to Özet', () => {
+    expect(studentSectionOf('bilgiler')).toEqual({ section: 'bilgiler', part: 'antrenman' })
+    expect(studentSectionOf('planlar').section).toBe('planlar')
+    expect(studentSectionOf(undefined).section).toBe('ozet')
+    expect(studentSectionOf('bilinmeyen').section).toBe('ozet')
   })
 })

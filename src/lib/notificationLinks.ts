@@ -10,12 +10,11 @@ export function appRouteFor(linkPath: string | null | undefined): string {
   const tab = params.get('sekme')
   switch (path.replace(/\/+$/, '')) {
     case '/uye/olcumlerim':
-      if (tab === 'haftalik') return '/takip/haftalik'
-      if (tab === 'aylik' || tab === 'olculer') return '/takip/olcumler'
-      if (tab === 'fotograflar') return '/takip/fotograflar'
-      return '/uye/takip'
+      if (tab === 'aylik' || tab === 'olculer') return '/uye/takip?sekme=aylik'
+      if (tab === 'fotograflar') return '/uye/takip?sekme=fotograf'
+      return '/uye/takip?sekme=haftalik'
     case '/uye/fotograflar':
-      return '/takip/fotograflar'
+      return '/uye/takip?sekme=fotograf'
     case '/uye/gunluk':
       return '/takip/ogunler'
     case '/uye/planlarim':

@@ -22,6 +22,8 @@ export default function LogWorkout() {
   const [date, setDate] = useState(tarih && tarih <= today ? tarih : today)
   const training = useTrainingPlan()
   const logs = useWorkoutLogs()
+  const yesterday = shiftDay(today, -1)
+  const older = date < yesterday
   const day = training.data?.days.find((candidate) => candidate.id === dayId)
   // Offline with nothing kept from before: log without last time's numbers rather than not at all.
   const pastLogs = logs.data ?? (logs.isError && isNetworkError(logs.error) ? [] : undefined)
@@ -31,25 +33,40 @@ export default function LogWorkout() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Stack.Screen options={{ title: day ? `${day.name} · kayıt` : 'Antrenman kaydı' }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.dateRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Önceki gün" onPress={() => setDate(shiftDay(date, -1))} style={styles.dateArrow}>
-            <Text style={styles.arrow}>‹</Text>
-          </Pressable>
-          <View style={{ alignItems: 'center', flex: 1 }}>
-            <Text style={styles.dateEyebrow}>{upper('Tarih')}</Text>
-            <Text style={styles.date}>{dateLabel(date, today)}</Text>
+        <Text style={styles.step}>{upper('Hangi gün yaptın?')}</Text>
+        <View style={styles.chips}>
+          <Chip label="Bugün" on={date === today} onPress={() => setDate(today)} />
+          <Chip label="Dün" on={date === yesterday} onPress={() => setDate(yesterday)} />
+          <View style={[styles.stepper, older && styles.chipOn]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Önceki gün" hitSlop={6} onPress={() => setDate(shiftDay(date, -1))} style={styles.stepperArrow}>
+              <Text style={[styles.arrow, older && { color: colors.primary }]}>‹</Text>
+            </Pressable>
+            <Text style={[styles.chipText, older && { color: colors.primary }]}>{older ? shortDate(date) : 'Daha önce'}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sonraki gün"
+              accessibilityState={{ disabled: !older }}
+              disabled={!older}
+              hitSlop={6}
+              onPress={() => setDate(shiftDay(date, 1))}
+              style={[styles.stepperArrow, !older && { opacity: 0.3 }]}
+            >
+              <Text style={[styles.arrow, older && { color: colors.primary }]}>›</Text>
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Sonraki gün"
-            accessibilityState={{ disabled: date >= today }}
-            disabled={date >= today}
-            onPress={() => setDate(shiftDay(date, 1))}
-            style={[styles.dateArrow, date >= today && { opacity: 0.3 }]}
-          >
-            <Text style={styles.arrow}>›</Text>
-          </Pressable>
         </View>
+
+        {(training.data?.days.length ?? 0) > 1 ? (
+          <>
+            <Text style={styles.step}>{upper('Hangi antrenman?')}</Text>
+            <View style={styles.chips}>
+              {training.data?.days.map((candidate) => (
+                <Chip key={candidate.id} label={candidate.name} on={candidate.id === dayId} onPress={() => router.setParams({ dayId: candidate.id })} />
+              ))}
+            </View>
+          </>
+        ) : null}
+        <Text style={styles.summary}>{dateLabel(date, today)}{day ? ` · ${day.name}` : ''}</Text>
 
         {training.isLoading || logs.isLoading ? <Loading /> : null}
         {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
@@ -58,6 +75,16 @@ export default function LogWorkout() {
         {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={pastLogs} /> : null}
       </ScrollView>
     </KeyboardAvoidingView>
+  )
+}
+
+function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
+      <Text style={[styles.chipText, on && { color: colors.primary }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
   )
 }
 
@@ -180,11 +207,15 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
 
 const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.md, paddingBottom: 120 },
-  dateRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.sm },
-  dateArrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  arrow: { color: colors.textPrimary, fontSize: 30, fontWeight: '300' },
-  dateEyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-  date: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  step: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: -space.xs },
+  chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center', maxWidth: '100%' },
+  chipOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, minHeight: 40, paddingHorizontal: 2 },
+  stepperArrow: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center' },
+  summary: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  arrow: { color: colors.textSecondary, fontSize: 24, fontWeight: '300', lineHeight: 26 },
   warning: { color: '#f6b63c', fontSize: 13, lineHeight: 19 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   badge: { minWidth: 34, height: 28, borderRadius: 8, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

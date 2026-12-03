@@ -5,6 +5,19 @@
  */
 export type StudentTab = 'ozet' | 'planlar' | 'antrenman' | 'haftalik' | 'olcum' | 'foto' | 'form' | 'bilgiler'
 
+/** The file's four sections; everything the student sends in (workouts, check-ins, measurements, photos, form videos) is under Takip. */
+export type StudentSection = 'ozet' | 'planlar' | 'takip' | 'bilgiler'
+export type TrackingPart = 'antrenman' | 'haftalik' | 'olcum' | 'foto' | 'form'
+
+const TRACKING_PARTS: readonly string[] = ['antrenman', 'haftalik', 'olcum', 'foto', 'form'] satisfies TrackingPart[]
+
+/** Where a `?sekme=` link opens the file: a tracking part ("haftalik") opens Takip on that part. */
+export function studentSectionOf(sekme?: string): { section: StudentSection; part: TrackingPart } {
+  if (sekme && TRACKING_PARTS.includes(sekme)) return { section: 'takip', part: sekme as TrackingPart }
+  if (sekme === 'planlar' || sekme === 'bilgiler' || sekme === 'takip') return { section: sekme, part: 'antrenman' }
+  return { section: 'ozet', part: 'antrenman' }
+}
+
 export function studentRoute(memberId: string, tab: StudentTab = 'ozet'): string {
   return tab === 'ozet' ? `/ogrenci/${memberId}` : `/ogrenci/${memberId}?sekme=${tab}`
 }

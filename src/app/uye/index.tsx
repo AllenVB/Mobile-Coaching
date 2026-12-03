@@ -36,7 +36,7 @@ export default function Home() {
     { title: 'Planlarım', hint: 'Antrenman, beslenme, kardiyo', icon: 'barbell-outline', href: '/uye/planlar' },
     { title: 'Bugünü gir', hint: 'Antrenman kilo ve tekrarların', icon: 'add-circle-outline', onPress: openToday },
     { title: 'Ölçümlerim', hint: 'Kilo, vücut ölçüleri', icon: 'pulse-outline', href: '/uye/takip' },
-    { title: 'Fotoğraflarım', hint: 'İlerleme fotoğrafları', icon: 'camera-outline', href: '/takip/fotograflar' },
+    { title: 'Fotoğraflarım', hint: 'İlerleme fotoğrafları', icon: 'camera-outline', href: '/uye/takip?sekme=fotograf' },
     { title: 'Mesajlar', hint: 'Koçuna yaz', icon: 'chatbubbles-outline', href: '/uye/mesajlar', badge: unread },
     { title: 'Profil', hint: 'Bilgilerin ve hesabın', icon: 'person-outline', href: '/uye/profil' },
   ]

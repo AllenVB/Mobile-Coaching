@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
-import { useApi, useAuth } from '@/lib/auth'
+import { useSetReminders } from '@/lib/accountQueries'
+import { useApi, useAuth, useMemberSession } from '@/lib/auth'
 import { biometricEnabled, biometricName, forgetBiometricLogin } from '@/lib/biometric'
 import { api } from '@/lib/client'
 import { applyReminders, phoneFeaturesAvailable, pushSupported, pushTokenOnThisPhone, readReminderSettings, turnOffPush, turnOnPush } from '@/lib/phone'
@@ -12,28 +13,28 @@ import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 
 /**
- * "Bu telefonda": settings that belong to this phone only, all optional — the coach's notifications, Face ID /
- * fingerprint sign-in and the reminders the phone gives by itself.
+ * "Bildirimler ve hatırlatmalar" (Profil): notifications on this phone, the reminders it gives by itself, step import,
+ * Face ID / fingerprint sign-in, and for members the reminder e-mails the server sends. All optional.
  */
 export default function ThisPhone() {
   const { session } = useAuth()
   if (!session) return null
   const isMember = session.role === 'member'
-  if (!phoneFeaturesAvailable) {
-    return (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <Card>
-          <Body muted>Bildirimler, adım aktarımı, Face ID ve hatırlatmalar yalnızca telefondaki uygulamada çalışır.</Body>
-        </Card>
-      </ScrollView>
-    )
-  }
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <PushCard token={session.token} role={session.role} />
-      {isMember ? <StepsCard token={session.token} /> : null}
-      <BiometricCard />
-      {isMember ? <RemindersCard /> : null}
+      {phoneFeaturesAvailable ? (
+        <>
+          <PushCard token={session.token} role={session.role} />
+          {isMember ? <RemindersCard /> : null}
+          {isMember ? <StepsCard token={session.token} /> : null}
+          <BiometricCard />
+        </>
+      ) : (
+        <Card>
+          <Body muted>Telefon bildirimleri, hatırlatmalar, adım aktarımı ve Face ID yalnızca telefondaki uygulamada çalışır.</Body>
+        </Card>
+      )}
+      {isMember ? <EmailReminders /> : null}
     </ScrollView>
   )
 }
@@ -279,3 +280,23 @@ const styles = StyleSheet.create({
   daySelected: { borderColor: colors.primary, color: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
   success: { color: colors.success, fontSize: 14 },
 })
+
+/** The reminder e-mails the server sends (renewal, weekly check-in, measurement day); kept with the member, not the phone. */
+function EmailReminders() {
+  const session = useMemberSession()
+  const reminders = useSetReminders()
+  if (!session) return null
+  const enabled = reminders.isPending ? reminders.variables : session.member.remindersEnabled
+  return (
+    <Card style={{ gap: space.md }}>
+      <ToggleRow
+        title="E-posta hatırlatmaları"
+        text="Üyelik yenileme, haftalık takip ve ölçüm günü için e-posta."
+        value={enabled}
+        disabled={reminders.isPending}
+        onChange={(next) => reminders.mutate(next)}
+      />
+      {reminders.isError ? <ErrorText>{reminders.error.message}</ErrorText> : null}
+    </Card>
+  )
+}

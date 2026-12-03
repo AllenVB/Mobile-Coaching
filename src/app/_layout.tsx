@@ -64,10 +64,8 @@ export default function RootLayout() {
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/sifre" options={{ headerShown: true, title: 'Şifre', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="gecmis/antrenman" options={{ headerShown: true, title: 'Geçmiş antrenmanlarım', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="takip/haftalik" options={{ headerShown: true, title: 'Haftalık takip', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="takip/olcumler" options={{ headerShown: true, title: 'Ölçümler', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="takip/fotograflar" options={{ headerShown: true, title: 'İlerleme fotoğrafları', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="hesap/telefon" options={{ headerShown: true, title: 'Bu telefonda', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="hesap/telefon" options={{ headerShown: true, title: 'Bildirimler ve hatırlatmalar', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="hesap/gizlilik" options={{ headerShown: true, title: 'Gizlilik ve verilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="form-kontrol" options={{ headerShown: true, title: 'Form kontrol', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
