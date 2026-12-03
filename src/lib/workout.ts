@@ -128,3 +128,18 @@ export function buildWorkout(
   if (sets.length === 0) return { error: 'En az bir setin tekrar sayısını yaz.' }
   return { input: { dayId: day.id, performedOn: date, note: note?.trim() ? note.trim() : null, sets } }
 }
+
+/**
+ * The plan day "+" opens on, as on the website (s2000Coaching → frontend/src/lib/workoutStats.ts): the one already
+ * logged on `date` if there is one, otherwise the day after the most recently logged one (wrapping round to the
+ * first), otherwise the first day. Only days of the plan count.
+ */
+export function suggestedDayId(dayIds: string[], logs: Pick<WorkoutLog, 'dayId' | 'performedOn'>[], date: string): string | null {
+  if (dayIds.length === 0) return null
+  const own = logs.filter((log) => dayIds.includes(log.dayId) && log.performedOn <= date)
+  const sameDay = own.find((log) => log.performedOn === date)
+  if (sameDay) return sameDay.dayId
+  const last = own.reduce<Pick<WorkoutLog, 'dayId' | 'performedOn'> | null>((latest, log) => (!latest || log.performedOn > latest.performedOn ? log : latest), null)
+  if (!last) return dayIds[0]
+  return dayIds[(dayIds.indexOf(last.dayId) + 1) % dayIds.length]
+}

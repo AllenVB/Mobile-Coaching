@@ -22,7 +22,8 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 
 ## Şu an olanlar
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
-Öğrenci: Planlarım (antrenman/beslenme/kardiyo), antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
+Öğrenci: Planlarım (antrenman/beslenme/kardiyo; Antrenman sekmesinde "+ Antrenmanı kaydet": bugün için sitedeki
+gibi önerilen gün — bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`), antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 `src/lib/workout.ts`), Kayıtlarım, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
 Öğrenci Profil (`src/app/uye/profil.tsx`): bilgiler, düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
 (`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), e-posta hatırlatmaları,

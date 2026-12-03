@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -8,12 +9,14 @@ import { PdfButton } from '@/components/PdfButton'
 import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { daySummary } from '@/lib/plan'
-import { useCardioPlan, useNutritionPlan, useTrainingPlan } from '@/lib/queries'
+import { useCardioPlan, useNutritionPlan, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
 import { firstName } from '@/lib/session'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
+import { suggestedDayId, todayIso } from '@/lib/workout'
 import { INTENSITY_LABELS, weeklyMinutes } from '@/types/cardio'
 import { DAY_TYPES, splitBlocks, targetsOf, type Meal, type NutritionDayType } from '@/types/nutrition'
+import type { PlanDay } from '@/types/training'
 
 type Tab = 'antrenman' | 'beslenme' | 'kardiyo'
 
@@ -85,6 +88,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
         <Text style={styles.planName}>{plan.name}</Text>
         {plan.note ? <Body muted>{plan.note}</Body> : null}
       </View>
+      <QuickLog days={days} />
       {days.map((day, index) => (
         <Pressable
           key={day.id}
@@ -104,6 +108,36 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
       ))}
       {days.length === 0 ? <Empty title="Henüz gün eklenmedi">Koçun bu plana gün eklediğinde burada görünür.</Empty> : null}
     </View>
+  )
+}
+
+/**
+ * "+ Antrenmanı kaydet": straight to logging today, on the day the website would suggest — the one already logged
+ * today, otherwise the one after the last logged day. Without past workouts (or offline with none kept) it starts at
+ * the first day.
+ */
+function QuickLog({ days }: { days: PlanDay[] }) {
+  const logs = useWorkoutLogs()
+  if (days.length === 0) return null
+  const today = todayIso()
+  const dayId = suggestedDayId(days.map((day) => day.id), logs.data ?? [], today)
+  const day = days.find((entry) => entry.id === dayId) ?? days[0]
+  const loggedToday = (logs.data ?? []).some((log) => log.dayId === day.id && log.performedOn === today)
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${loggedToday ? 'Bugünkü kaydı aç' : 'Antrenmanı kaydet'}: ${day.name}`}
+      onPress={() => router.push({ pathname: '/kayit/[dayId]', params: { dayId: day.id, tarih: today } })}
+      style={({ pressed }) => [styles.quickLog, pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] }]}
+    >
+      <Ionicons name={loggedToday ? 'create-outline' : 'add'} size={24} color={colors.canvas} />
+      <View style={{ flex: 1, flexBasis: 0, minWidth: 0 }}>
+        <Text style={styles.quickLogTitle}>{upper(loggedToday ? 'Bugünkü kaydı aç' : 'Antrenmanı kaydet')}</Text>
+        <Text style={styles.quickLogDay} numberOfLines={1}>
+          Bugün · {day.name}
+        </Text>
+      </View>
+    </Pressable>
   )
 }
 
@@ -230,6 +264,9 @@ function CardioTab({ query }: { query: ReturnType<typeof useCardioPlan> }) {
 }
 
 const styles = StyleSheet.create({
+  quickLog: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.primary, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md },
+  quickLogTitle: { color: colors.canvas, fontSize: 14, fontWeight: '900', letterSpacing: 1 },
+  quickLogDay: { color: 'rgba(10, 8, 7, 0.75)', fontSize: 14, fontWeight: '700' },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   planName: { color: colors.textPrimary, fontSize: 18, fontWeight: '800' },

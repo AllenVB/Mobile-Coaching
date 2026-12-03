@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildWorkout, copyWeights, dateLabel, previousSets, previousText, seedCells, shiftDay, todayIso } from '@/lib/workout'
+import { buildWorkout, copyWeights, dateLabel, previousSets, previousText, seedCells, shiftDay, suggestedDayId, todayIso } from '@/lib/workout'
 import type { PlanDay, PlanExercise, WorkoutLog } from '@/types/training'
 
 function exercise(id: string, name: string, fields: Partial<PlanExercise> = {}): PlanExercise {
@@ -84,5 +84,23 @@ describe('workout logging', () => {
     expect(buildWorkout(day, '2026-12-01', { a: [{ reps: '', weightKg: '' }] }, null)).toEqual({ error: 'En az bir setin tekrar sayısını yaz.' })
     expect(buildWorkout(day, '2026-12-01', { a: [{ reps: '8,5', weightKg: '' }] }, null)).toEqual({ error: 'Incline Press 1. set: tekrar sayısını tam sayı olarak yaz.' })
     expect(buildWorkout(day, '2026-12-01', { a: [{ reps: '8', weightKg: 'abc' }] }, null)).toEqual({ error: 'Incline Press 1. set: kiloyu 0 ile 999 arasında yaz (örn. 62,5).' })
+  })
+})
+
+describe('suggested day for quick logging', () => {
+  const days = ['a', 'b', 'c']
+
+  it('opens the day already logged today', () => {
+    expect(suggestedDayId(days, [{ dayId: 'b', performedOn: '2026-12-03' }], '2026-12-03')).toBe('b')
+  })
+
+  it('goes on from the last logged day and wraps round to the first', () => {
+    expect(suggestedDayId(days, [{ dayId: 'a', performedOn: '2026-12-01' }, { dayId: 'b', performedOn: '2026-12-02' }], '2026-12-03')).toBe('c')
+    expect(suggestedDayId(days, [{ dayId: 'c', performedOn: '2026-12-02' }], '2026-12-03')).toBe('a')
+  })
+
+  it('ignores logs of other plans and logs after the date, and starts at the first day', () => {
+    expect(suggestedDayId(days, [{ dayId: 'eski', performedOn: '2026-12-02' }, { dayId: 'b', performedOn: '2026-12-05' }], '2026-12-03')).toBe('a')
+    expect(suggestedDayId([], [], '2026-12-03')).toBeNull()
   })
 })
