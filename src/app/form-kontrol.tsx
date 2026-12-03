@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   title: { color: colors.textPrimary, fontSize: 16, fontWeight: '800', flexShrink: 1 },
   muted: { color: colors.textMuted, fontSize: 13 },
-  reply: { borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.3)', backgroundColor: 'rgba(255, 107, 44, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
+  reply: { borderWidth: 1, borderColor: 'rgba(224, 137, 95, 0.3)', backgroundColor: 'rgba(224, 137, 95, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
   replyLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
   delete: { color: colors.error, fontSize: 13, fontWeight: '700' },
 })

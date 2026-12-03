@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   weekTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   scores: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   score: { color: colors.textSecondary, fontSize: 13 },
-  reply: { borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.3)', backgroundColor: 'rgba(255, 107, 44, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
+  reply: { borderWidth: 1, borderColor: 'rgba(224, 137, 95, 0.3)', backgroundColor: 'rgba(224, 137, 95, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
   replyLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
   muted: { color: colors.textMuted, fontSize: 13 },
 })

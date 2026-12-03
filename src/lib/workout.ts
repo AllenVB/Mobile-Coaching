@@ -143,3 +143,10 @@ export function suggestedDayId(dayIds: string[], logs: Pick<WorkoutLog, 'dayId' 
   if (!last) return dayIds[0]
   return dayIds[(dayIds.indexOf(last.dayId) + 1) % dayIds.length]
 }
+
+/** "2 hareket · 9 set · 4.250 kg toplam" */
+export function workoutSummary(log: WorkoutLog): string {
+  const exercises = new Set(log.sets.map((set) => set.planExerciseId)).size
+  const volume = log.sets.reduce((total, set) => total + (set.weightKg ?? 0) * set.reps, 0)
+  return `${exercises} hareket · ${log.sets.length} set${volume > 0 ? ` · ${kgText(Math.round(volume))} kg toplam` : ''}`
+}

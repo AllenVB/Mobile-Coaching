@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { ErrorText } from '@/components/ui'
+import { inform } from '@/lib/confirm'
 import { pdfFileName } from '@/lib/planHtml'
 import { sharePlanPdf } from '@/lib/sharePlan'
 import { upper } from '@/lib/text'
@@ -15,8 +16,12 @@ type Tab = 'antrenman' | 'beslenme' | 'kardiyo'
 
 const LABELS: Record<Tab, string> = { antrenman: 'Antrenman', beslenme: 'Beslenme', kardiyo: 'Kardiyo' }
 
-/** "PDF olarak paylaş" for the plan on the open tab; hidden while that plan is not assigned. */
-export function PdfButton({ tab, memberName, training, nutrition, cardio }: {
+/**
+ * "PDF olarak paylaş" for the plan on the open tab; hidden while that plan is not assigned. `compact` draws it as a
+ * round icon for a screen's header.
+ */
+export function PdfButton({ tab, memberName, training, nutrition, cardio, compact = false }: {
+  compact?: boolean
   tab: Tab
   memberName: string
   training: TrainingPlan | null
@@ -42,10 +47,27 @@ export function PdfButton({ tab, memberName, training, nutrition, cardio }: {
         pdfFileName(LABELS[tab], memberName),
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'PDF hazırlanamadı.')
+      const message = cause instanceof Error ? cause.message : 'PDF hazırlanamadı.'
+      if (compact) inform('PDF hazırlanamadı', message)
+      else setError(message)
     } finally {
       setBusy(false)
     }
+  }
+
+  if (compact) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${LABELS[tab]} programını PDF olarak paylaş`}
+        disabled={busy}
+        onPress={() => void share()}
+        style={({ pressed }) => [styles.round, pressed && { opacity: 0.85 }]}
+        hitSlop={6}
+      >
+        {busy ? <ActivityIndicator color={colors.primary} /> : <Ionicons name="share-outline" size={20} color={colors.textPrimary} />}
+      </Pressable>
+    )
   }
 
   return (
@@ -66,6 +88,7 @@ export function PdfButton({ tab, memberName, training, nutrition, cardio }: {
 }
 
 const styles = StyleSheet.create({
+  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 42, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
   label: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
 })

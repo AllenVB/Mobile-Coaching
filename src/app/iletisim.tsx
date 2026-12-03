@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
-  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
+  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.sm },

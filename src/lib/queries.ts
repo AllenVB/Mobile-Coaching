@@ -6,6 +6,7 @@ import { attachmentUploadPath } from '@/lib/chat'
 import { cacheLogs, cachePlan, enqueueWorkoutLog, flushPendingLogs, isNetworkError, pendingLogsOf, readCachedLogs, readCachedPlan } from '@/lib/offline'
 import { phoneStore } from '@/lib/phoneStore'
 import { appendFile } from '@/lib/photoFile'
+import { suggestedDayId, todayIso } from '@/lib/workout'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
 import type { MemberNotification } from '@/types/memberNotification'
@@ -272,4 +273,19 @@ export function useFlushPendingLogs() {
     void queryClient.invalidateQueries({ queryKey: ['member', 'pending-logs'] })
     return sent
   }, [memberId, request, queryClient])
+}
+
+/**
+ * Today's workout for Ana Menü and Planlarım's "+": the day the website would suggest (`suggestedDayId`) and whether it
+ * is already logged today. Null while there is no plan or no day.
+ */
+export function useTodayWorkout() {
+  const training = useTrainingPlan()
+  const logs = useWorkoutLogs()
+  const days = [...(training.data?.days ?? [])].sort((a, b) => a.dayOrder - b.dayOrder)
+  const today = todayIso()
+  const dayId = suggestedDayId(days.map((day) => day.id), logs.data ?? [], today)
+  const day = days.find((entry) => entry.id === dayId) ?? null
+  const loggedToday = day ? (logs.data ?? []).some((log) => log.dayId === day.id && log.performedOn === today) : false
+  return { plan: training.data ?? null, loading: training.isLoading, error: training.isError ? training.error : null, day, loggedToday, today, logs: logs.data ?? [] }
 }

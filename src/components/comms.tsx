@@ -113,7 +113,7 @@ export function ReactionBox({ log, memberId }: { log: WorkoutLog; memberId: stri
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
-  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
+  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   emoji: { width: 46, height: 42, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, fontSize: 15 },

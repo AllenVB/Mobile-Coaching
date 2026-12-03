@@ -276,6 +276,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     overflow: 'hidden',
   },
-  daySelected: { borderColor: colors.primary, color: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
+  daySelected: { borderColor: colors.primary, color: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
   success: { color: colors.success, fontSize: 14 },
 })

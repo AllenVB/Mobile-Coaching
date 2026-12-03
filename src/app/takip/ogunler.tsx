@@ -3,8 +3,10 @@ import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { AuthedImage } from '@/components/AuthedImage'
+import { HealthConsent } from '@/components/HealthConsent'
 import { Chips, Stepper } from '@/components/form'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
+import { useMemberSession } from '@/lib/auth'
 import { confirmAction } from '@/lib/confirm'
 import { pickPhoto, type PickedPhoto } from '@/lib/photoFile'
 import { mealDays } from '@/lib/tracking'
@@ -15,7 +17,22 @@ import { dateLabel, todayIso } from '@/lib/workout'
 import { groupByDay, MEAL_PHOTO_DAYS_BACK, MEAL_PHOTO_RETENTION_DAYS, MEAL_SLOTS, slotForHour, slotLabel, type MealSlot } from '@/types/mealPhoto'
 
 /** A photo per meal, so the coach sees what was eaten; up to 30 days back, kept for 90 days, at most 8 a day. */
-export default function MealPhotos() {
+export default function MealPhotosScreen() {
+  const session = useMemberSession()
+  if (!session) return null
+  // Meal photos are health data: the explicit consent comes first, as everywhere else it is needed.
+  if (!session.member.healthDataConsentAt) {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Body muted>Öğün fotoğrafları sağlık verisi sayıldığı için önce açık rızan gerekiyor.</Body>
+        <HealthConsent />
+      </ScrollView>
+    )
+  }
+  return <MealPhotos />
+}
+
+function MealPhotos() {
   const photos = useMealPhotos()
   const upload = useUploadMealPhoto()
   const remove = useDeleteMealPhoto()

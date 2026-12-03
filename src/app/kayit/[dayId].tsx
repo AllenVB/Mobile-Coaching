@@ -87,7 +87,7 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
       onSuccess: ({ queued }) => {
         // Offline: the workout waits on the phone; Kayıtlarım says so until it has gone.
         if (queued) inform('İnternet yok', 'Antrenmanın telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.')
-        router.replace('/uye/kayitlar')
+        router.replace('/gecmis/antrenman')
       },
     })
   }

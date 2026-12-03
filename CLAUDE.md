@@ -21,16 +21,23 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 - Uygulama kimliği `me.s2000coaching.app`: mağazadaki mevcut (Capacitor) uygulamanın yerine güncelleme olarak çıkacak.
 
 ## Şu an olanlar
+Öğrenci alt menüsü sitedeki gibi (s2000Coaching #109): Planlar · Ölçüm · **Ana Menü** (ortada yükseltilmiş düğme, uygulama
+burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü: selam + zil, Bugünün antrenmanı kartı (önerilen gün,
+kaydet/kaydı aç; `useTodayWorkout`), bölüm kutuları, son kayıtlar. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
+görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
+fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
+(`src/app/uye/takip.tsx`) yalnızca vücut verileri. Renk: turuncu yumuşatıldı (`#e0895f`, `primarySoft`), büyük dolu
+alanlar yerine vurgu olarak kullanılır.
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
-Öğrenci: Planlarım (antrenman/beslenme/kardiyo; Antrenman sekmesinde "+ Antrenmanı kaydet": bugün için sitedeki
-gibi önerilen gün — bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`), antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
-`src/lib/workout.ts`), Kayıtlarım, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
+Öğrenci: Planlarım (önerilen gün: bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`),
+antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
+`src/lib/workout.ts`), geçmiş antrenmanlar, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
 Öğrenci Profil (`src/app/uye/profil.tsx`): bilgiler, düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
 (`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), e-posta hatırlatmaları,
 "Verilerimi indir" (zip, paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
-Öğrenci Takibim sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
+Öğrenci Ölçüm sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
 enerji/açlık/uyum/not, koç yanıtı; `src/app/takip/haftalik.tsx`), ölçümler (günlük + değiştirilemez aylık tablo;
 `takip/olcumler.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `takip/fotograflar.tsx`), öğün
 fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/lib/tracking.ts`, sorgular

@@ -3,13 +3,16 @@ import { useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Button, Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
+import { Button, Empty, ErrorText, Loading } from '@/components/ui'
 import { useDeleteWorkout, useFlushPendingLogs, usePendingLogs, useWorkoutLogs } from '@/lib/queries'
 import { colors, radius, space } from '@/lib/theme'
 import { dateLabel, kgText, todayIso } from '@/lib/workout'
 import type { WorkoutLog } from '@/types/training'
 
-/** "Kayıtlarım": the workouts the member logged, newest first, with the coach's reaction. Tap to open and edit. */
+/**
+ * "Geçmiş antrenmanlarım" (Planlarım → Geçmiş verilerim): the workouts the member logged, newest first, with the coach's
+ * reaction, and any waiting to be sent. Tap one to open and edit it.
+ */
 export default function MyLogs() {
   const logs = useWorkoutLogs()
   const pending = usePendingLogs().data ?? []
@@ -17,7 +20,7 @@ export default function MyLogs() {
   const [sending, setSending] = useState(false)
   const today = todayIso()
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.screen} edges={['left', 'right']}>
       <FlatList
         data={logs.data ?? []}
         keyExtractor={(log) => log.id}
@@ -25,10 +28,6 @@ export default function MyLogs() {
         refreshControl={<RefreshControl tintColor={colors.primary} refreshing={logs.isRefetching} onRefresh={() => void logs.refetch()} />}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.md }}>
-            <View style={{ gap: space.xs }}>
-              <Eyebrow>Kayıtlarım</Eyebrow>
-              <Title>Antrenmanlarım</Title>
-            </View>
             {pending.length > 0 ? (
               <View style={styles.pending}>
                 <Text style={styles.pendingText}>
@@ -55,7 +54,7 @@ export default function MyLogs() {
         renderItem={({ item }) => <LogCard log={item} today={today} />}
         ListEmptyComponent={
           logs.data ? (
-            <Empty title="Henüz kayıt yok">Planlarım'da bir antrenman gününü açıp "Antrenmanı kaydet"e bas.</Empty>
+            <Empty title="Henüz kayıt yok">Planlarım'da "+" ile bugünün antrenmanını kaydet; burada görünür.</Empty>
           ) : undefined
         }
       />

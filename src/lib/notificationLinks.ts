@@ -18,10 +18,15 @@ export function appRouteFor(linkPath: string | null | undefined): string {
       return '/takip/fotograflar'
     case '/uye/gunluk':
       return '/takip/ogunler'
+    case '/uye/planlarim':
+      // The website's entry and history views: "+" (gorunum=gir) and "Geçmiş verilerim" (gorunum=gecmis).
+      if (tab === 'beslenme' && params.get('gorunum')) return '/takip/ogunler'
+      if (params.get('gorunum') === 'gecmis') return '/gecmis/antrenman'
+      return '/uye/planlar'
     case '/uye/mesajlar':
       return tab === 'form' ? '/form-kontrol' : '/uye/mesajlar'
     case '/uye/gecmis':
-      return '/uye/kayitlar'
+      return '/gecmis/antrenman'
     case '/uye/profil':
       return '/uye/profil'
     case '/uye/bildirimler':

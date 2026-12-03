@@ -94,7 +94,7 @@ export function scheduledReminders(settings: ReminderSettings): ScheduledReminde
         body: 'Bugünkü antrenmanın seni bekliyor. Bitirince kilolarını girmeyi unutma.',
         weekday: phoneWeekday(day),
         ...at(settings.workout.time),
-        route: '/uye',
+        route: '/uye/planlar',
       })
     }
   }

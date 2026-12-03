@@ -9,7 +9,10 @@ describe('notification links', () => {
     expect(appRouteFor('/uye/olcumlerim?sekme=aylik')).toBe('/takip/olcumler')
     expect(appRouteFor('/uye/mesajlar?sekme=form')).toBe('/form-kontrol')
     expect(appRouteFor('/uye/mesajlar?sekme=randevu')).toBe('/uye/mesajlar')
-    expect(appRouteFor('/uye/planlarim')).toBe('/uye')
+    expect(appRouteFor('/uye/planlarim')).toBe('/uye/planlar')
+    expect(appRouteFor('/uye/planlarim?sekme=beslenme&gorunum=gir')).toBe('/takip/ogunler')
+    expect(appRouteFor('/uye/planlarim?sekme=antrenman&gorunum=gecmis')).toBe('/gecmis/antrenman')
+    expect(appRouteFor('/uye/gecmis')).toBe('/gecmis/antrenman')
     expect(appRouteFor('/uye/gunluk')).toBe('/takip/ogunler')
   })
 
