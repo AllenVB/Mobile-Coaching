@@ -3,7 +3,7 @@
  * frontend/src/lib/attentionLinks.ts): a message in its thread, a check-in in the student's weekly tab, and so on.
  * Anything else opens the student's file.
  */
-export type StudentTab = 'ozet' | 'antrenman' | 'haftalik' | 'olcum' | 'foto' | 'form' | 'bilgiler'
+export type StudentTab = 'ozet' | 'planlar' | 'antrenman' | 'haftalik' | 'olcum' | 'foto' | 'form' | 'bilgiler'
 
 export function studentRoute(memberId: string, tab: StudentTab = 'ozet'): string {
   return tab === 'ozet' ? `/ogrenci/${memberId}` : `/ogrenci/${memberId}?sekme=${tab}`

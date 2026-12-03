@@ -55,6 +55,9 @@ export default function RootLayout() {
           >
             <Stack.Screen name="antrenman/[dayId]" options={{ headerShown: true, title: 'Antrenman', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="kayit/[dayId]" options={{ headerShown: true, title: 'Antrenman kaydı', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="plan/[kind]/[planId]" options={{ headerShown: true, title: 'Plan', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="plan/hareket" options={{ headerShown: true, title: 'Hareket', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="sablonlar" options={{ headerShown: true, title: 'Şablonlar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/[memberId]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />

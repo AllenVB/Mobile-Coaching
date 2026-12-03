@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 
 import { AuthedImage } from '@/components/AuthedImage'
 import { Chips } from '@/components/form'
+import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
 import { Muted, ReplyBox, Section, workoutSummary } from '@/components/student/parts'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row } from '@/components/ui'
 import type { StudentTab } from '@/lib/attentionLinks'
@@ -27,6 +28,7 @@ import {
   useUpdateStudent,
 } from '@/lib/coachQueries'
 import { confirmAction } from '@/lib/confirm'
+import type { PlanKind } from '@/lib/planQueries'
 import { longDate, parseDecimal } from '@/lib/profileForm'
 import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
 import { colors, radius, space } from '@/lib/theme'
@@ -38,6 +40,7 @@ import { FIGURES } from '@/types/monthlyRecord'
 
 const TABS: { value: StudentTab; label: string }[] = [
   { value: 'ozet', label: 'Özet' },
+  { value: 'planlar', label: 'Planlar' },
   { value: 'antrenman', label: 'Antrenman' },
   { value: 'haftalik', label: 'Haftalık' },
   { value: 'olcum', label: 'Ölçüm' },
@@ -49,7 +52,7 @@ const TABS: { value: StudentTab; label: string }[] = [
 /**
  * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>: the overview, then their workouts,
  * weekly check-ins (with the coach's answer), measurements, photos, form videos and their details with the coach's notes.
- * Plans are built on the website for now; here they are listed.
+ * The Planlar tab creates, edits and activates the student's training, nutrition and cardio plans.
  */
 export default function StudentFile() {
   const { memberId, sekme } = useLocalSearchParams<{ memberId: string; sekme?: string }>()
@@ -78,6 +81,7 @@ export default function StudentFile() {
             ) : null}
             <Chips label="Bölüm" options={TABS} value={tab} onChange={setTab} />
             {tab === 'ozet' ? <Overview member={student.data} /> : null}
+            {tab === 'planlar' ? <StudentPlans memberId={memberId} /> : null}
             {tab === 'antrenman' ? <Workouts memberId={memberId} /> : null}
             {tab === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
             {tab === 'olcum' ? <Measurements memberId={memberId} /> : null}
@@ -112,7 +116,7 @@ function Overview({ member }: { member: Member }) {
     <>
       <Section title="Aktif planlar">
         {training.isLoading || nutrition.isLoading || cardio.isLoading ? <Loading /> : null}
-        {active.length === 0 && !training.isLoading ? <Muted>Aktif plan yok. Planlar şimdilik sitedeki panelden hazırlanıyor.</Muted> : null}
+        {active.length === 0 && !training.isLoading ? <Muted>Aktif plan yok. Planlar sekmesinden hazırlayabilirsin.</Muted> : null}
         {active.map((plan) => (
           <Row key={`${plan.kind}-${plan.name}`} label={plan.kind} value={[plan.name, plan.detail].filter(Boolean).join(' · ')} />
         ))}
@@ -123,6 +127,16 @@ function Overview({ member }: { member: Member }) {
         <Row label="Son ölçüm" value={lastMeasurement ? `${shortDate(lastMeasurement.measuredOn)} · ${decimalText(lastMeasurement.weightKg)} kg` : '—'} />
         <Row label="Sağlık verisi rızası" value={member.healthDataConsentAt ? longDate(member.healthDataConsentAt) : 'Verilmedi'} />
       </Section>
+    </>
+  )
+}
+
+function StudentPlans({ memberId }: { memberId: string }) {
+  const [kind, setKind] = useState<PlanKind>('antrenman')
+  return (
+    <>
+      <PlanKindPicker value={kind} onChange={setKind} />
+      <PlansList key={kind} kind={kind} memberId={memberId} />
     </>
   )
 }

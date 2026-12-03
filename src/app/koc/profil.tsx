@@ -17,8 +17,9 @@ export default function CoachProfile() {
         <Body muted>{session.coach.email}</Body>
       </View>
       <Card>
-        <Body muted>Plan hazırlama ve satış ayarları şimdilik sitedeki yönetim panelinde. Uygulamaya adım adım ekleniyor.</Body>
+        <Body muted>Planları öğrencinin dosyasındaki Planlar sekmesinden ya da şablonlardan hazırlarsın. Satış ve site ayarları sitedeki yönetim panelinde.</Body>
       </Card>
+      <Button label="Plan şablonları" variant="secondary" onPress={() => router.push('/sablonlar')} />
       <Button label="Bu telefonda" variant="secondary" onPress={() => router.push('/hesap/telefon')} />
       <Button label="Şifreyi değiştir" variant="secondary" onPress={() => router.push('/hesap/sifre')} />
       <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut(true)} />

@@ -1,0 +1,171 @@
+import type { CardioIntensity, CardioSession } from '@/types/cardio'
+import type { NutritionPlan, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
+
+/**
+ * The checks of the coach's nutrition and cardio forms, with the server's limits (UpsertNutritionPlanRequest,
+ * UpsertMealItemRequest, CardioPlanDtos), so what the phone lets through the server takes.
+ */
+
+/** "" → null, a whole number in range → that number, anything else → an error naming the field. */
+function wholeOrNull(text: string, label: string, min: number, max: number): number | null | { error: string } {
+  const trimmed = text.trim()
+  if (trimmed === '') return null
+  if (!/^\d+$/.test(trimmed)) return { error: `${label} tam sayı olmalı.` }
+  const value = Number(trimmed)
+  if (value < min || value > max) return { error: `${label} ${min} ile ${max} arasında olmalı.` }
+  return value
+}
+
+function isError(value: unknown): value is { error: string } {
+  return typeof value === 'object' && value !== null && 'error' in value
+}
+
+export interface TargetsDraft {
+  name: string
+  note: string
+  calories: string
+  protein: string
+  carbs: string
+  fat: string
+  restCalories: string
+  restProtein: string
+  restCarbs: string
+  restFat: string
+  water: string
+}
+
+const text = (value: number | null) => (value == null ? '' : String(value))
+
+export function targetsDraftOf(plan: NutritionPlan): TargetsDraft {
+  return {
+    name: plan.name,
+    note: plan.note ?? '',
+    calories: text(plan.targetCalories),
+    protein: text(plan.targetProteinG),
+    carbs: text(plan.targetCarbsG),
+    fat: text(plan.targetFatG),
+    restCalories: text(plan.restTargetCalories),
+    restProtein: text(plan.restTargetProteinG),
+    restCarbs: text(plan.restTargetCarbsG),
+    restFat: text(plan.restTargetFatG),
+    water: plan.waterLiters == null ? '' : String(plan.waterLiters).replace('.', ','),
+  }
+}
+
+export function targetsInput(draft: TargetsDraft): { input: UpsertNutritionPlanInput } | { error: string } {
+  const name = draft.name.trim()
+  if (!name) return { error: 'Planın adını yaz.' }
+  const fields = [
+    ['targetCalories', wholeOrNull(draft.calories, 'Antrenman günü kalorisi', 500, 10000)],
+    ['targetProteinG', wholeOrNull(draft.protein, 'Antrenman günü proteini', 0, 1000)],
+    ['targetCarbsG', wholeOrNull(draft.carbs, 'Antrenman günü karbonhidratı', 0, 2000)],
+    ['targetFatG', wholeOrNull(draft.fat, 'Antrenman günü yağı', 0, 500)],
+    ['restTargetCalories', wholeOrNull(draft.restCalories, 'Dinlenme günü kalorisi', 500, 10000)],
+    ['restTargetProteinG', wholeOrNull(draft.restProtein, 'Dinlenme günü proteini', 0, 1000)],
+    ['restTargetCarbsG', wholeOrNull(draft.restCarbs, 'Dinlenme günü karbonhidratı', 0, 2000)],
+    ['restTargetFatG', wholeOrNull(draft.restFat, 'Dinlenme günü yağı', 0, 500)],
+  ] as const
+  const input: UpsertNutritionPlanInput = { name, note: draft.note.trim() || null }
+  for (const [key, value] of fields) {
+    if (isError(value)) return value
+    input[key] = value
+  }
+  const water = draft.water.trim().replace(',', '.')
+  if (water === '') input.waterLiters = null
+  else {
+    const liters = Number(water)
+    if (!/^\d+(\.\d+)?$/.test(water) || liters > 20) return { error: 'Suyu litre olarak yaz (en fazla 20).' }
+    input.waterLiters = liters
+  }
+  return { input }
+}
+
+export interface ItemDraft {
+  name: string
+  amount: string
+  calories: string
+  protein: string
+  carbs: string
+  fat: string
+}
+
+export function emptyItemDraft(): ItemDraft {
+  return { name: '', amount: '', calories: '', protein: '', carbs: '', fat: '' }
+}
+
+export function itemInput(draft: ItemDraft): { input: UpsertMealItemInput } | { error: string } {
+  const name = draft.name.trim()
+  if (!name) return { error: 'Besinin adını yaz.' }
+  if (name.length > 160) return { error: 'Besin adı en fazla 160 karakter olabilir.' }
+  if (draft.amount.trim().length > 60) return { error: 'Miktar en fazla 60 karakter olabilir.' }
+  const calories = wholeOrNull(draft.calories, 'Kalori', 0, 5000)
+  const proteinG = wholeOrNull(draft.protein, 'Protein', 0, 500)
+  const carbsG = wholeOrNull(draft.carbs, 'Karbonhidrat', 0, 1000)
+  const fatG = wholeOrNull(draft.fat, 'Yağ', 0, 500)
+  for (const value of [calories, proteinG, carbsG, fatG]) if (isError(value)) return value
+  return {
+    input: {
+      name,
+      amount: draft.amount.trim() || null,
+      calories: calories as number | null,
+      proteinG: proteinG as number | null,
+      carbsG: carbsG as number | null,
+      fatG: fatG as number | null,
+    },
+  }
+}
+
+export interface SessionDraft {
+  /** The saved session's id, kept so saving changes it rather than replacing it; null for a new one. */
+  id: string | null
+  dayLabel: string
+  activity: string
+  minutes: string
+  intensity: CardioIntensity | null
+  target: string
+  note: string
+}
+
+export function sessionDraftOf(session: CardioSession): SessionDraft {
+  return {
+    id: session.id,
+    dayLabel: session.dayLabel ?? '',
+    activity: session.activity,
+    minutes: session.durationMinutes == null ? '' : String(session.durationMinutes),
+    intensity: session.intensity,
+    target: session.target ?? '',
+    note: session.note ?? '',
+  }
+}
+
+export function emptySessionDraft(): SessionDraft {
+  return { id: null, dayLabel: '', activity: '', minutes: '', intensity: null, target: '', note: '' }
+}
+
+export const MAX_CARDIO_SESSIONS = 21
+
+/** The whole cardio plan as it is saved: every session checked, at most 21. */
+export function cardioInput(name: string, note: string, sessions: SessionDraft[]): { input: { name: string; note: string | null; sessions: CardioSession[] } } | { error: string } {
+  if (!name.trim()) return { error: 'Planın adını yaz.' }
+  if (sessions.length > MAX_CARDIO_SESSIONS) return { error: `Bir planda en fazla ${MAX_CARDIO_SESSIONS} seans olabilir.` }
+  const out: CardioSession[] = []
+  for (const [index, session] of sessions.entries()) {
+    const which = `${index + 1}. seans`
+    if (!session.activity.trim()) return { error: `${which}: aktiviteyi yaz.` }
+    if (session.activity.trim().length > 80) return { error: `${which}: aktivite en fazla 80 karakter olabilir.` }
+    if (session.dayLabel.trim().length > 40) return { error: `${which}: gün en fazla 40 karakter olabilir.` }
+    if (session.target.trim().length > 120) return { error: `${which}: hedef en fazla 120 karakter olabilir.` }
+    const minutes = wholeOrNull(session.minutes, `${which}: süre`, 1, 600)
+    if (isError(minutes)) return minutes
+    out.push({
+      id: session.id,
+      dayLabel: session.dayLabel.trim() || null,
+      activity: session.activity.trim(),
+      durationMinutes: minutes,
+      intensity: session.intensity,
+      target: session.target.trim() || null,
+      note: session.note.trim() || null,
+    })
+  }
+  return { input: { name: name.trim(), note: note.trim() || null, sessions: out } }
+}
