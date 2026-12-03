@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
 import { dayLabel, dayOf, timeText } from '@/lib/chat'
 import { useConversations } from '@/lib/queries'
+import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { todayIso } from '@/lib/workout'
 import type { ConversationSummary } from '@/types/message'
@@ -22,9 +23,19 @@ export default function CoachInbox() {
         refreshControl={<RefreshControl tintColor={colors.primary} refreshing={threads.isRefetching} onRefresh={() => void threads.refetch()} />}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.md }}>
-            <View style={{ gap: space.xs }}>
-              <Eyebrow>Koç</Eyebrow>
-              <Title>Mesajlar</Title>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+              <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+                <Eyebrow>Koç</Eyebrow>
+                <Title>Mesajlar</Title>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="İletişim araçları: duyuru, zamanlı mesaj, hazır cevaplar"
+                onPress={() => router.push('/iletisim')}
+                style={styles.tools}
+              >
+                <Text style={styles.toolsText}>{upper('Araçlar')}</Text>
+              </Pressable>
             </View>
             {threads.isLoading ? <Loading /> : null}
             {threads.isError ? <ErrorText>{threads.error.message}</ErrorText> : null}
@@ -74,6 +85,8 @@ function ThreadRow({ thread }: { thread: ConversationSummary }) {
 }
 
 const styles = StyleSheet.create({
+  tools: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', marginBottom: 4 },
+  toolsText: { color: colors.textPrimary, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
   row: {

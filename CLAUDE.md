@@ -68,6 +68,11 @@ Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Profil → Plan �
 `src/lib/exerciseDraft.ts`), beslenme (`NutritionEditor`: hedefler, su, öğün, besin) ve kardiyo (`CardioEditor`, bütün
 olarak kaydedilir); doğrulama `src/lib/planDrafts.ts`, sorgular `src/lib/planQueries.ts`. Her değişiklik planın tamamını
 döner ve listedeki kopyanın yerine geçer.
+Koç iletişim araçları (`src/lib/commsQueries.ts`): öğrenci dosyasının Antrenman sekmesinde tepki (👍🔥💪👏🎯) ve
+yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "Zamanla" + bekleyenleri iptal
+(`src/components/ThreadTools.tsx`, Chat'in `composerTools`'u); Mesajlar → Araçlar (`src/app/iletisim.tsx`): toplu duyuru
+(şimdi ya da zamanlı), tüm zamanlanmış mesajlar, hazır cevaplar, karşılama mesajı. Zaman doğrulaması `src/lib/schedule.ts`
+(en az 1 dk ileri, en çok 60 gün).
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
@@ -88,7 +93,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 8. ✅ **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).
 9. ✅ **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme, ağırlık
    yüzdesi) ve şablonlar.
-10. **Koç iletişim araçları:** antrenmana tepki ve yorum, toplu duyuru, zamanlı mesaj, hazır cevaplar.
+10. ✅ **Koç iletişim araçları:** antrenmana tepki ve yorum, toplu duyuru, zamanlı mesaj, hazır cevaplar.
 11. **Mağaza derlemesi:** bu uygulama için Codemagic (Mac'siz) ya da EAS derleme ayarı; TestFlight ve Google Play
     dahili test.
 

@@ -27,6 +27,7 @@ export function Chat({
   emptyText,
   keyboardOffset = 0,
   memberId,
+  composerTools,
 }: {
   messages: Message[] | undefined
   me: MessageSender
@@ -39,6 +40,8 @@ export function Chat({
   keyboardOffset?: number
   /** The member's id when the coach is writing; the member's own thread otherwise. */
   memberId?: string
+  /** Extra tools above the writing bar (the coach's saved replies and scheduling); they can read and set the draft. */
+  composerTools?: (draft: string, setDraft: (text: string) => void) => React.ReactNode
 }) {
   const [draft, setDraft] = useState('')
   const [recording, setRecording] = useState(false)
@@ -115,6 +118,7 @@ export function Chat({
           <ErrorText>{sendError ?? attachError ?? attachment.error?.message}</ErrorText>
         </View>
       ) : null}
+      {composerTools ? composerTools(draft, setDraft) : null}
       {menuOpen ? (
         <View style={styles.menu}>
           <MenuButton icon="camera-outline" label="Kamera" onPress={() => void sendPhoto('camera')} />

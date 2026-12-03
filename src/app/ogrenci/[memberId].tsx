@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { AuthedImage } from '@/components/AuthedImage'
+import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
 import { Muted, ReplyBox, Section, workoutSummary } from '@/components/student/parts'
@@ -156,7 +157,7 @@ function Workouts({ memberId }: { memberId: string }) {
           <Text style={styles.title}>{log.dayName}</Text>
           <Muted>{workoutSummary(log)}</Muted>
           {log.note ? <Muted>“{log.note}”</Muted> : null}
-          {log.coachReaction || log.coachComment ? <Pill label={`${log.coachReaction ?? ''} ${log.coachComment ?? ''}`.trim()} tone="primary" /> : null}
+          <ReactionBox log={log} memberId={memberId} />
         </Card>
       ))}
     </>

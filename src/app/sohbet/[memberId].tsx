@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router'
 import { View } from 'react-native'
 
 import { Chat } from '@/components/Chat'
+import { ThreadTools } from '@/components/ThreadTools'
 import { useSendMessage, useStudents, useThread } from '@/lib/queries'
 import { colors } from '@/lib/theme'
 
@@ -26,6 +27,7 @@ export default function CoachThread() {
         emptyText="Henüz mesaj yok. İlk mesajı sen yaz."
         keyboardOffset={90}
         memberId={memberId}
+        composerTools={(draft, setDraft) => <ThreadTools memberId={memberId} draft={draft} setDraft={setDraft} />}
       />
     </View>
   )
