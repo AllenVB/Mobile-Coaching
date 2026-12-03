@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useRef, type ComponentRef } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { colors, radius, space } from '@/lib/theme'
 
@@ -32,24 +33,67 @@ export function ScalePicker({ label, low, high, value, onChange }: { label: stri
   )
 }
 
-/** One choice out of a few, as wrapping chips: meal slots, poses. */
-export function Chips<T extends string>({ options, value, onChange, label }: { options: readonly { value: T; label: string }[]; value: T; onChange: (next: T) => void; label: string }) {
+/**
+ * One choice out of a few, as wrapping chips: meal slots, poses. With `scroll` they stay on one line and slide sideways,
+ * reaching the screen's edges (for a screen padded by `space.lg`).
+ */
+export function Chips<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  scroll = false,
+}: {
+  options: readonly { value: T; label: string }[]
+  value: T
+  onChange: (next: T) => void
+  label: string
+  scroll?: boolean
+}) {
+  const strip = useRef<ComponentRef<typeof ScrollView>>(null)
+  const shown = useRef(false)
+  const chips = options.map((option) => {
+    const selected = option.value === value
+    return (
+      <Pressable
+        key={option.value}
+        accessibilityRole="radio"
+        accessibilityState={{ selected }}
+        onPress={() => onChange(option.value)}
+        // Opened on a chip past the edge: slide it into view once.
+        onLayout={
+          scroll && selected
+            ? (event) => {
+                if (shown.current) return
+                shown.current = true
+                strip.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - space.lg), animated: false })
+              }
+            : undefined
+        }
+        style={[styles.chip, selected && styles.chipSelected]}
+      >
+        <Text style={[styles.chipText, selected && { color: colors.primary }]}>{option.label}</Text>
+      </Pressable>
+    )
+  })
+  if (scroll) {
+    return (
+      <ScrollView
+        ref={strip}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}
+        style={styles.strip}
+        contentContainerStyle={styles.stripContent}
+      >
+        {chips}
+      </ScrollView>
+    )
+  }
   return (
     <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      {options.map((option) => {
-        const selected = option.value === value
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.value)}
-            style={[styles.chip, selected && styles.chipSelected]}
-          >
-            <Text style={[styles.chipText, selected && { color: colors.primary }]}>{option.label}</Text>
-          </Pressable>
-        )
-      })}
+      {chips}
     </View>
   )
 }
@@ -99,6 +143,8 @@ const styles = StyleSheet.create({
   ends: { flexDirection: 'row', justifyContent: 'space-between' },
   end: { color: colors.textMuted, fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  strip: { marginHorizontal: -space.lg, flexGrow: 0 },
+  stripContent: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 38, justifyContent: 'center' },
   chipSelected: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
   chipText: { color: colors.textSecondary, fontSize: 14, fontWeight: '700' },

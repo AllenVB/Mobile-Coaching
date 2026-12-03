@@ -91,7 +91,7 @@ export default function StudentFile() {
             {section === 'planlar' ? <StudentPlans memberId={memberId} /> : null}
             {section === 'takip' ? (
               <>
-                <Chips label="Takip" options={PARTS} value={part} onChange={setPart} />
+                <Chips scroll label="Takip" options={PARTS} value={part} onChange={setPart} />
                 {part === 'antrenman' ? <Workouts memberId={memberId} /> : null}
                 {part === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
                 {part === 'olcum' ? <Measurements memberId={memberId} /> : null}
