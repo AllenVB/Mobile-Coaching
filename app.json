@@ -3,14 +3,17 @@
     "name": "KoçHub",
     "slug": "s2000-fitness-coaching",
     "scheme": "s2000fitness",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0a0807",
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "me.s2000coaching.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "me.s2000coaching.app",

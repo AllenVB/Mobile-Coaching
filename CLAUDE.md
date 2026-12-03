@@ -75,6 +75,9 @@ yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "
 (en az 1 dk ileri, en çok 60 gün).
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
+Mağaza derlemesi: EAS (`eas.json`: `preview` iç dağıtım, `production` mağaza; derleme numaraları EAS'te, otomatik artar),
+`app.config.js` Firebase dosyasını EAS dosya değişkeni `GOOGLE_SERVICES_JSON`'dan alır; sürüm 2.0.0. Adım adım rehber
+`docs/magaza.md`. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
 Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
 Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
 değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.
@@ -94,7 +97,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 9. ✅ **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme, ağırlık
    yüzdesi) ve şablonlar.
 10. ✅ **Koç iletişim araçları:** antrenmana tepki ve yorum, toplu duyuru, zamanlı mesaj, hazır cevaplar.
-11. **Mağaza derlemesi:** bu uygulama için Codemagic (Mac'siz) ya da EAS derleme ayarı; TestFlight ve Google Play
+11. ✅ **Mağaza derlemesi:** bu uygulama için Codemagic (Mac'siz) ya da EAS derleme ayarı; TestFlight ve Google Play
     dahili test.
 
 Bir madde bitince bu listeyi ve "Şu an olanlar" bölümünü güncelle.

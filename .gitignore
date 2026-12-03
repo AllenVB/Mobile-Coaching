@@ -12,3 +12,6 @@ android/
 .env*.local
 expo-env.d.ts
 dist-ios/
+google-services.json
+google-play-service-account.json
+*.keystore
