@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { Button, ErrorText } from '@/components/ui'
+import { ChipStrip } from '@/components/form'
 import { useMessageTemplates, useReactToWorkout } from '@/lib/commsQueries'
 import { localDay } from '@/lib/schedule'
 import { upper } from '@/lib/text'
@@ -53,7 +54,7 @@ export function TemplatePicker({ onPick }: { onPick: (body: string) => void }) {
   if (templates.isLoading) return null
   if ((templates.data ?? []).length === 0) return <Text style={styles.hint}>Hazır cevap yok. Mesajlar → Araçlar'dan ekleyebilirsin.</Text>
   return (
-    <View style={styles.wrap}>
+    <ChipStrip label="Hazır cevaplar" bleed={space.md}>
       {templates.data!.map((template) => (
         <Pressable key={template.id} accessibilityRole="button" accessibilityLabel={`Hazır cevap: ${template.title}`} onPress={() => onPick(template.body)} style={styles.chip}>
           <Text style={styles.chipText} numberOfLines={1}>
@@ -61,7 +62,7 @@ export function TemplatePicker({ onPick }: { onPick: (body: string) => void }) {
           </Text>
         </Pressable>
       ))}
-    </View>
+    </ChipStrip>
   )
 }
 

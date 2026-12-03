@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { ChipStrip } from '@/components/form'
 import { inform } from '@/lib/confirm'
 import { isNetworkError } from '@/lib/offline'
 import { exercisesOf } from '@/lib/plan'
@@ -59,11 +60,11 @@ export default function LogWorkout() {
         {(training.data?.days.length ?? 0) > 1 ? (
           <>
             <Text style={styles.step}>{upper('Hangi antrenman?')}</Text>
-            <View style={styles.chips}>
+            <ChipStrip label="Antrenman günü" selected={training.data?.days.findIndex((candidate) => candidate.id === dayId)}>
               {training.data?.days.map((candidate) => (
                 <Chip key={candidate.id} label={candidate.name} on={candidate.id === dayId} onPress={() => router.setParams({ dayId: candidate.id })} />
               ))}
-            </View>
+            </ChipStrip>
           </>
         ) : null}
         <Text style={styles.summary}>{dateLabel(date, today)}{day ? ` · ${day.name}` : ''}</Text>

@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef } from 'react'
+import { Children, useRef, type ComponentRef, type ReactNode } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { colors, radius, space } from '@/lib/theme'
@@ -34,67 +34,94 @@ export function ScalePicker({ label, low, high, value, onChange }: { label: stri
 }
 
 /**
- * One choice out of a few, as wrapping chips: meal slots, poses. With `scroll` they stay on one line and slide sideways,
- * reaching the screen's edges (for a screen padded by `space.lg`).
+ * A row of chips on one line that slides sideways. It reaches past its parent's padding (`bleed`, by default the
+ * `space.lg` of screens and cards) to the edges, and opens with the `selected` chip in view.
  */
+export function ChipStrip({
+  children,
+  selected,
+  label,
+  bleed = space.lg,
+}: {
+  children: ReactNode
+  selected?: number
+  label?: string
+  bleed?: number
+}) {
+  const strip = useRef<ComponentRef<typeof ScrollView>>(null)
+  const target = useRef<number | null>(null)
+  const shown = useRef(false)
+  // Once both the selected chip and the strip's width are known, bring the chip into view (once, not on every change).
+  const reveal = () => {
+    if (shown.current || target.current === null) return
+    if (target.current <= bleed) {
+      shown.current = true
+      return
+    }
+    strip.current?.scrollTo({ x: target.current - bleed, animated: false })
+    shown.current = true
+  }
+  return (
+    <ScrollView
+      ref={strip}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      accessibilityLabel={label}
+      onContentSizeChange={reveal}
+      style={{ marginHorizontal: -bleed, flexGrow: 0 }}
+      contentContainerStyle={[styles.stripContent, { paddingHorizontal: bleed }]}
+    >
+      {Children.toArray(children).map((child, index) =>
+        index === selected ? (
+          <View
+            key={index}
+            onLayout={(event) => {
+              target.current = event.nativeEvent.layout.x
+              requestAnimationFrame(reveal)
+            }}
+          >
+            {child}
+          </View>
+        ) : (
+          child
+        ),
+      )}
+    </ScrollView>
+  )
+}
+
+/** One choice out of a few, as a sliding chip strip: meal slots, poses, plan kinds. */
 export function Chips<T extends string>({
   options,
   value,
   onChange,
   label,
-  scroll = false,
+  bleed,
 }: {
   options: readonly { value: T; label: string }[]
   value: T
   onChange: (next: T) => void
   label: string
-  scroll?: boolean
+  bleed?: number
 }) {
-  const strip = useRef<ComponentRef<typeof ScrollView>>(null)
-  const shown = useRef(false)
-  const chips = options.map((option) => {
-    const selected = option.value === value
-    return (
-      <Pressable
-        key={option.value}
-        accessibilityRole="radio"
-        accessibilityState={{ selected }}
-        onPress={() => onChange(option.value)}
-        // Opened on a chip past the edge: slide it into view once.
-        onLayout={
-          scroll && selected
-            ? (event) => {
-                if (shown.current) return
-                shown.current = true
-                strip.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - space.lg), animated: false })
-              }
-            : undefined
-        }
-        style={[styles.chip, selected && styles.chipSelected]}
-      >
-        <Text style={[styles.chipText, selected && { color: colors.primary }]}>{option.label}</Text>
-      </Pressable>
-    )
-  })
-  if (scroll) {
-    return (
-      <ScrollView
-        ref={strip}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={label}
-        style={styles.strip}
-        contentContainerStyle={styles.stripContent}
-      >
-        {chips}
-      </ScrollView>
-    )
-  }
   return (
-    <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      {chips}
-    </View>
+    <ChipStrip label={label} bleed={bleed} selected={options.findIndex((option) => option.value === value)}>
+      {options.map((option) => {
+        const selected = option.value === value
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={[styles.chip, selected && styles.chipSelected]}
+          >
+            <Text style={[styles.chipText, selected && { color: colors.primary }]}>{option.label}</Text>
+          </Pressable>
+        )
+      })}
+    </ChipStrip>
   )
 }
 
@@ -142,8 +169,6 @@ const styles = StyleSheet.create({
   optionText: { color: colors.textSecondary, fontSize: 16, fontWeight: '800' },
   ends: { flexDirection: 'row', justifyContent: 'space-between' },
   end: { color: colors.textMuted, fontSize: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  strip: { marginHorizontal: -space.lg, flexGrow: 0 },
   stripContent: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 38, justifyContent: 'center' },
   chipSelected: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },

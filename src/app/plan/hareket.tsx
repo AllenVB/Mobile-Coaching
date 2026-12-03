@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
+import { ChipStrip } from '@/components/form'
 import { confirmAction } from '@/lib/confirm'
 import { addSet, draftOfExercise, emptyExerciseDraft, exerciseInput, removeSet, withSetType, type ExerciseDraft, type SetDraft } from '@/lib/exerciseDraft'
 import { usePlans, useTrainingPlanEdits } from '@/lib/planQueries'
@@ -96,7 +97,7 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
               </View>
               {open === index ? (
                 <View style={styles.kindPanel}>
-                  <View style={styles.wrap}>
+                  <ChipStrip label="Set türü" bleed={space.md} selected={SET_TYPES.findIndex((entry) => entry.value === set.type)}>
                     {SET_TYPES.map((entry) => (
                       <Pressable
                         key={entry.value}
@@ -108,7 +109,7 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
                         <Text style={[styles.chipText, set.type === entry.value && { color: colors.primary }]}>{entry.label}</Text>
                       </Pressable>
                     ))}
-                  </View>
+                  </ChipStrip>
                   <Text style={styles.hint}>{setTypeDescription(set.type)}</Text>
                   {set.type === 'DROP' && set.drop ? <DropFields set={set} onChange={(drop) => setAt(index, { drop })} /> : null}
                   {draft.sets.length > 1 ? (
@@ -186,21 +187,21 @@ function DropFields({ set, onChange }: { set: SetDraft; onChange: (drop: NonNull
   return (
     <View style={{ gap: space.sm }}>
       <Text style={styles.heading}>{upper('Düşüşler')}</Text>
-      <View style={styles.wrap}>
+      <ChipStrip label="Düşüş sayısı" bleed={space.md}>
         {Array.from({ length: MAX_DROPS }, (_v, at) => at + 1).map((count) => (
           <Pressable key={count} accessibilityRole="radio" accessibilityState={{ selected: drop.count === count }} onPress={() => onChange({ ...drop, count })} style={[styles.chip, drop.count === count && styles.chipOn]}>
             <Text style={[styles.chipText, drop.count === count && { color: colors.primary }]}>{count} düşüş</Text>
           </Pressable>
         ))}
-      </View>
+      </ChipStrip>
       <TextInput accessibilityLabel="Düşüş tekrarı" value={drop.reps} onChangeText={(reps) => onChange({ ...drop, reps })} placeholder="Düşüş tekrarı (örn. 8)" placeholderTextColor={colors.textMuted} maxLength={16} style={styles.input} />
-      <View style={styles.wrap}>
+      <ChipStrip label="Düşüş yüzdesi" bleed={space.md}>
         {DROP_PERCENTS.map((percent) => (
           <Pressable key={percent} accessibilityRole="radio" accessibilityState={{ selected: drop.percent === percent }} onPress={() => onChange({ ...drop, percent })} style={[styles.chip, drop.percent === percent && styles.chipOn]}>
             <Text style={[styles.chipText, drop.percent === percent && { color: colors.primary }]}>%{percent}</Text>
           </Pressable>
         ))}
-      </View>
+      </ChipStrip>
     </View>
   )
 }
@@ -245,7 +246,6 @@ const styles = StyleSheet.create({
   kindMarked: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.1)' },
   kindText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   kindPanel: { gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center' },
   chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
