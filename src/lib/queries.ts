@@ -153,6 +153,7 @@ export function useSaveWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'own-plans'] })
     },
   })
 }
@@ -167,6 +168,7 @@ export function useDeleteWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'own-plans'] })
     },
   })
 }
@@ -309,6 +311,7 @@ export function useFlushPendingLogs() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'own-plans'] })
     }
     void queryClient.invalidateQueries({ queryKey: ['member', 'pending-logs'] })
     return sent

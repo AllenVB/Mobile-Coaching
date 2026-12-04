@@ -88,6 +88,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
         <Pending icon="barbell-outline" title="Antrenman programın hazırlanıyor" text="Koçun programını hazırladığında günlerin, hareketlerin ve setlerin burada görünecek." />
         <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
         <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trending-up-outline" onPress={() => router.push('/gecmis/gelisim')} />
+        <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="create-outline" onPress={() => router.push('/programlarim')} />
       </>
     )
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
@@ -117,6 +118,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
       {days.length === 0 ? <Empty title="Henüz gün eklenmedi">Koçun bu plana gün eklediğinde burada görünür.</Empty> : null}
       <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
       <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trending-up-outline" onPress={() => router.push('/gecmis/gelisim')} />
+      <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="create-outline" onPress={() => router.push('/programlarim')} />
     </View>
   )
 }

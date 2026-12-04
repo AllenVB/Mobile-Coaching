@@ -44,6 +44,13 @@ Gelişim kaydı (1RM): her antrenmanda her hareketin en güçlü seti, Epley kg 
 ile işaretlenir ve geçen seferle kıyaslanır; Planlarım → "Gelişim kayıtlarım" (`src/app/gecmis/gelisim.tsx`,
 `/api/member/training-stats`, `useTrainingStats`): hareket başına en iyi 1RM, açılınca her antrenmanın en iyi seti
 (kg × tekrar alanları s2000Coaching `feat/session-best-set` ile gelir; yoksa yalnızca 1RM yazılır).
+Kendi programlarım (Planlarım → Antrenman → "Kendi programlarım", `src/app/programlarim/`): öğrenci koçun planının
+yanında en çok 10 program yazar (en çok 7 gün); hareketler yalnızca koçun katalogundan (`/api/member/exercises`), set
+sayısı + aynı tekrar hedefi + dinlenme + not (`src/lib/ownPlan.ts`). Hiçbiri aktif plan olmaz; kayıt ekranı
+(`kayit/[dayId]`) günü koç planında bulamazsa kendi programlarında arar, kayıtlar kas haritasına ve gelişim kayıtlarına
+girer. Koç öğrenci dosyasında (Planlar → Antrenman) ve sitede salt okunur görür; sunucu koçun bu planları
+düzenlemesini/aktifleştirmesini reddeder (s2000Coaching `feat/member-own-plans`, `MemberOwnPlanController`). Sorgular
+`src/lib/ownPlanQueries.ts`. Çevrimdışı önbellek yok (koç planı gibi telefonda tutulmuyor).
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
 Öğrenci: Planlarım (önerilen gün: bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`),
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,

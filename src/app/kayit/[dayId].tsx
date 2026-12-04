@@ -7,6 +7,7 @@ import { ChipStrip } from '@/components/form'
 import { inform } from '@/lib/confirm'
 import { isNetworkError } from '@/lib/offline'
 import { bestCell, bestSet, bestSetText } from '@/lib/oneRepMax'
+import { useOwnPlans } from '@/lib/ownPlanQueries'
 import { exercisesOf } from '@/lib/plan'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
@@ -23,10 +24,17 @@ export default function LogWorkout() {
   const today = todayIso()
   const [date, setDate] = useState(tarih && tarih <= today ? tarih : today)
   const training = useTrainingPlan()
+  const own = useOwnPlans()
   const logs = useWorkoutLogs()
   const yesterday = shiftDay(today, -1)
   const older = date < yesterday
-  const day = training.data?.days.find((candidate) => candidate.id === dayId)
+  // The coach's plan, or one of the member's own programmes when the day is from there.
+  const plan = training.data?.days.some((candidate) => candidate.id === dayId)
+    ? training.data
+    : own.data?.find((candidate) => candidate.days.some((entry) => entry.id === dayId))
+  const days = [...(plan?.days ?? [])].sort((a, b) => a.dayOrder - b.dayOrder)
+  const day = days.find((candidate) => candidate.id === dayId)
+  const finding = training.isLoading || (own.isLoading && !day)
   // Offline with nothing kept from before: log without last time's numbers rather than not at all.
   const pastLogs = logs.data ?? (logs.isError && isNetworkError(logs.error) ? [] : undefined)
   const existing = pastLogs?.find((log) => log.dayId === dayId && log.performedOn === date)
@@ -58,11 +66,11 @@ export default function LogWorkout() {
           </View>
         </View>
 
-        {(training.data?.days.length ?? 0) > 1 ? (
+        {days.length > 1 ? (
           <>
             <Text style={styles.step}>{upper('Hangi antrenman?')}</Text>
-            <ChipStrip label="Antrenman günü" selected={training.data?.days.findIndex((candidate) => candidate.id === dayId)}>
-              {training.data?.days.map((candidate) => (
+            <ChipStrip label="Antrenman günü" selected={days.findIndex((candidate) => candidate.id === dayId)}>
+              {days.map((candidate) => (
                 <Chip key={candidate.id} label={candidate.name} on={candidate.id === dayId} onPress={() => router.setParams({ dayId: candidate.id })} />
               ))}
             </ChipStrip>
@@ -70,10 +78,10 @@ export default function LogWorkout() {
         ) : null}
         <Text style={styles.summary}>{dateLabel(date, today)}{day ? ` · ${day.name}` : ''}</Text>
 
-        {training.isLoading || logs.isLoading ? <Loading /> : null}
+        {finding || logs.isLoading ? <Loading /> : null}
         {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
         {logs.isError && !pastLogs ? <ErrorText>{logs.error.message}</ErrorText> : null}
-        {!training.isLoading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
+        {!finding && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
         {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={pastLogs} /> : null}
       </ScrollView>
     </KeyboardAvoidingView>

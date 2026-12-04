@@ -29,6 +29,8 @@ import {
   useUpdateStudent,
 } from '@/lib/coachQueries'
 import { confirmAction } from '@/lib/confirm'
+import { ownPlanSummary, prescriptionText } from '@/lib/ownPlan'
+import { useStudentOwnPlans } from '@/lib/ownPlanQueries'
 import type { PlanKind } from '@/lib/planQueries'
 import { longDate, parseDecimal } from '@/lib/profileForm'
 import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
@@ -149,7 +151,42 @@ function StudentPlans({ memberId }: { memberId: string }) {
     <>
       <PlanKindPicker value={kind} onChange={setKind} />
       <PlansList key={kind} kind={kind} memberId={memberId} />
+      {kind === 'antrenman' ? <StudentOwnPlans memberId={memberId} /> : null}
     </>
+  )
+}
+
+/** The programmes the student wrote themself: read only for the coach, so the coach knows what else they train. */
+function StudentOwnPlans({ memberId }: { memberId: string }) {
+  const plans = useStudentOwnPlans(memberId)
+  if (plans.isLoading) return <Loading />
+  if (plans.isError) return <ErrorText>{plans.error.message}</ErrorText>
+  if (!plans.data || plans.data.length === 0) return null
+  return (
+    <Section title="Öğrencinin kendi programları">
+      <Muted>Öğrenci bunları kendisi yazdı; sen görürsün, değiştiremezsin. Kayıtları Takip → Antrenman'da.</Muted>
+      {plans.data.map((plan) => (
+        <Card key={plan.id} style={{ gap: space.sm }}>
+          <Text style={styles.title}>{plan.name}</Text>
+          <Muted>{ownPlanSummary(plan)}</Muted>
+          {[...plan.days]
+            .sort((a, b) => a.dayOrder - b.dayOrder)
+            .map((day) => (
+              <View key={day.id} style={{ gap: 2 }}>
+                <Text style={styles.date}>{day.name}</Text>
+                {day.exercises.length === 0 ? <Muted>Hareket yok</Muted> : null}
+                {[...day.exercises]
+                  .sort((a, b) => a.displayOrder - b.displayOrder)
+                  .map((exercise) => (
+                    <Muted key={exercise.id}>
+                      {exercise.exercise.name} · {prescriptionText(exercise)}
+                    </Muted>
+                  ))}
+              </View>
+            ))}
+        </Card>
+      ))}
+    </Section>
   )
 }
 
