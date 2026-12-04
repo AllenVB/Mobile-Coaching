@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
+import { ApiError } from '@/lib/api'
 import { useApi, useAuth } from '@/lib/auth'
 import { attachmentUploadPath } from '@/lib/chat'
 import { cacheLogs, cachePlan, enqueueWorkoutLog, flushPendingLogs, isNetworkError, pendingLogsOf, readCachedLogs, readCachedPlan } from '@/lib/offline'
@@ -10,6 +11,7 @@ import { suggestedDayId, todayIso } from '@/lib/workout'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
 import type { MemberNotification } from '@/types/memberNotification'
+import type { MuscleLoad } from '@/types/muscleLoad'
 import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { SaveWorkoutLogInput, TrainingPlan, WorkoutLog } from '@/types/training'
@@ -94,6 +96,27 @@ export function useWorkoutLogs() {
 }
 
 /**
+ * The muscle map: how hard each muscle was worked over the last `days` days. Null while the server does not have the
+ * muscle map yet (404), so the screen can say it is on its way instead of showing an error.
+ */
+export function useMuscleLoad(days: number) {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'muscle-load', days],
+    queryFn: async () => {
+      try {
+        return (await request<MuscleLoad>(`/api/member/muscle-load?days=${days}`)) ?? null
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
+    },
+    enabled: session?.role === 'member',
+  })
+}
+
+/**
  * Saves a whole session; saving again for the same day and date replaces it. Without a connection the workout waits on
  * the phone (`queued: true`) and goes when the connection is back.
  */
@@ -117,6 +140,7 @@ export function useSaveWorkout() {
       // The plan carries "last performed", so it is refetched with the logs.
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
     },
   })
 }
@@ -129,6 +153,7 @@ export function useDeleteWorkout() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
     },
   })
 }
@@ -269,6 +294,7 @@ export function useFlushPendingLogs() {
     if (sent > 0) {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
     }
     void queryClient.invalidateQueries({ queryKey: ['member', 'pending-logs'] })
     return sent

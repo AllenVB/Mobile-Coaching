@@ -67,6 +67,7 @@ export default function RootLayout() {
             <Stack.Screen name="hesap/telefon" options={{ headerShown: true, title: 'Bildirimler ve hatırlatmalar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/gizlilik" options={{ headerShown: true, title: 'Gizlilik ve verilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="kas-haritasi" options={{ headerShown: true, title: 'Kas haritam', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="form-kontrol" options={{ headerShown: true, title: 'Form kontrol', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>

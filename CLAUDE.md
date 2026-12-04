@@ -32,6 +32,13 @@ fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.t
 indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
 günleri çip olarak (gün değişince `router.setParams`). Renk: turuncu yumuşatıldı (`#e0895f`, `primarySoft`), büyük dolu
 alanlar yerine vurgu olarak kullanılır.
+Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu): döndürülebilir 3D kas figürü (`src/components/muscle/`:
+`three` + `@react-three/fiber`, web'de `r3f.ts`, telefonda `r3f.native.ts` + `expo-gl`), son 7/30 günün etkili setine
+göre yeşil→sarı→turuncu→kırmızı; çalışılmayan kas anatomi renginde, dokunulan kas seçilir. Model `assets/models/muscles.glb`
+(hoik/gymmetry-muscle-model, Z-Anatomy/BodyParts3D, **CC BY-SA 4.0**, atıf ekranda), bölge→kas eşlemesi ve renkler
+`src/lib/muscleMap.ts`, veri `GET /api/member/muscle-load?days=` (`useMuscleLoad`; sunucuda yoksa 404 → "çok yakında").
+Etkili set: tekrarı > 0 her set hareketin ana kasına 1, yardımcı kasına 0,5; hareketin kasları koçun katalogda seçtiği,
+yoksa kas grubunun varsayılanı (sunucu `MuscleDefaults`). Telefonda GL performansı gerçek cihazda doğrulanmadı.
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
 Öğrenci: Planlarım (önerilen gün: bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`),
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,

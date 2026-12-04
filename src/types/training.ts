@@ -16,6 +16,33 @@ export function muscleGroupLabel(group: MuscleGroup | null): string {
   return group === null ? '' : (MUSCLE_GROUPS.find((entry) => entry.value === group)?.label ?? group)
 }
 
+/** The muscles of the muscle map, finer than the group; the server's `Muscle`. */
+export const MUSCLES = [
+  { value: 'GOGUS', label: 'Göğüs' },
+  { value: 'TRAPEZ', label: 'Trapez' },
+  { value: 'KANAT', label: 'Kanat (lat)' },
+  { value: 'BEL', label: 'Bel' },
+  { value: 'ON_OMUZ', label: 'Ön omuz' },
+  { value: 'YAN_OMUZ', label: 'Yan omuz' },
+  { value: 'ARKA_OMUZ', label: 'Arka omuz' },
+  { value: 'BICEPS', label: 'Biceps' },
+  { value: 'TRICEPS', label: 'Triceps' },
+  { value: 'ON_KOL', label: 'Ön kol' },
+  { value: 'KARIN', label: 'Karın' },
+  { value: 'YAN_KARIN', label: 'Yan karın' },
+  { value: 'KALCA', label: 'Kalça' },
+  { value: 'ON_BACAK', label: 'Ön bacak' },
+  { value: 'ARKA_BACAK', label: 'Arka bacak' },
+  { value: 'IC_BACAK', label: 'İç bacak' },
+  { value: 'BALDIR', label: 'Baldır' },
+] as const
+
+export type Muscle = (typeof MUSCLES)[number]['value']
+
+export function muscleLabel(muscle: Muscle): string {
+  return MUSCLES.find((entry) => entry.value === muscle)?.label ?? muscle
+}
+
 export interface Exercise {
   id: string
   name: string
@@ -29,6 +56,12 @@ export interface Exercise {
   hasImage: boolean
   /** When the image was last replaced; part of its address so a browser never shows an old one. */
   imageUpdatedAt: string | null
+  /**
+   * The muscles the coach named (main / helpers); empty when none were named, and the muscle map then uses the
+   * group. Absent from plans cached before muscles existed.
+   */
+  primaryMuscles?: Muscle[]
+  secondaryMuscles?: Muscle[]
 }
 
 export interface ExerciseVideo {
