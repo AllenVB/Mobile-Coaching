@@ -6,11 +6,12 @@ import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
 import { inform } from '@/lib/confirm'
 import { isNetworkError } from '@/lib/offline'
+import { bestCell, bestSet, bestSetText } from '@/lib/oneRepMax'
 import { exercisesOf } from '@/lib/plan'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import { buildWorkout, copyWeights, dateLabel, previousSets, previousText, seedCells, shiftDay, shortDate, todayIso, type Cell } from '@/lib/workout'
+import { buildWorkout, copyWeights, dateLabel, kgText, previousSets, previousText, seedCells, shiftDay, shortDate, todayIso, type Cell } from '@/lib/workout'
 import type { PlanDay, WorkoutLog } from '@/types/training'
 
 /**
@@ -126,6 +127,9 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
       {items.map(({ exercise, badge, sets }) => {
         const previous = previousSets(logs, { planExerciseId: exercise.id, name: exercise.exercise.name }, date)
         const row = cells[exercise.id] ?? []
+        // The set that counts as this workout's progress record for the exercise, and last time's for comparison.
+        const best = bestCell(row)
+        const before = previous ? bestSet(previous.sets) : null
         return (
           <Card key={exercise.id} style={{ gap: space.md }}>
             <View style={styles.head}>
@@ -157,7 +161,10 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
               return (
                 <View key={index} style={styles.setRow}>
                   <View style={{ width: 74 }}>
-                    <Text style={styles.setLabel}>{upper(`${index + 1}. set`)}</Text>
+                    <Text style={[styles.setLabel, best?.index === index && { color: colors.primary }]}>
+                      {upper(`${index + 1}. set`)}
+                      {best?.index === index ? ' ★' : ''}
+                    </Text>
                     {target ? <Text style={styles.target}>{target.reps.replace(' tekrar', '')}{target.kind !== 'çalışma' ? ` · ${target.kind}` : ''}</Text> : null}
                   </View>
                   <TextInput
@@ -183,6 +190,21 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
                 </View>
               )
             })}
+            {best ? (
+              <View style={styles.record}>
+                <Text style={styles.recordText}>
+                  <Text style={{ fontWeight: '800', color: colors.primary }}>★ Gelişim kaydı: </Text>
+                  {best.index + 1}. set · {bestSetText(best)}
+                </Text>
+                {before ? (
+                  <Text style={styles.recordHint}>
+                    {best.estimateKg > before.estimateKg
+                      ? `Geçen seferden ${kgText(Math.round((best.estimateKg - before.estimateKg) * 10) / 10)} kg daha güçlü.`
+                      : `Geçen sefer 1RM ≈ ${kgText(before.estimateKg)} kg.`}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
           </Card>
         )
       })}
@@ -228,6 +250,9 @@ const styles = StyleSheet.create({
   tableHead: { flexDirection: 'row', gap: space.sm, marginBottom: -space.xs },
   headCell: { flex: 1, flexBasis: 0, minWidth: 0 },
   colLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  record: { borderLeftWidth: 3, borderLeftColor: colors.primary, paddingLeft: space.md, gap: 2 },
+  recordText: { color: colors.textPrimary, fontSize: 13, lineHeight: 19 },
+  recordHint: { color: colors.textMuted, fontSize: 12 },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   setLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   target: { color: colors.textMuted, fontSize: 12, marginTop: 2 },

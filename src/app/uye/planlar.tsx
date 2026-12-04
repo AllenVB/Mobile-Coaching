@@ -87,6 +87,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
       <>
         <Pending icon="barbell-outline" title="Antrenman programın hazırlanıyor" text="Koçun programını hazırladığında günlerin, hareketlerin ve setlerin burada görünecek." />
         <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
+        <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trending-up-outline" onPress={() => router.push('/gecmis/gelisim')} />
       </>
     )
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
@@ -115,6 +116,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
       ))}
       {days.length === 0 ? <Empty title="Henüz gün eklenmedi">Koçun bu plana gün eklediğinde burada görünür.</Empty> : null}
       <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
+      <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trending-up-outline" onPress={() => router.push('/gecmis/gelisim')} />
     </View>
   )
 }
@@ -141,12 +143,17 @@ function EntryButton({ tab, todayDayId, today }: { tab: Tab; todayDayId: string 
   )
 }
 
-/** "Geçmiş verilerim" under a plan: what was entered before. */
-function HistoryRow({ label, onPress }: { label: string; onPress: () => void }) {
+/** "Geçmiş verilerim" under a plan: what was entered before (or, with `title`, another page built from it). */
+function HistoryRow({ label, onPress, title = 'Geçmiş verilerim', icon = 'time-outline' }: {
+  label: string
+  onPress: () => void
+  title?: string
+  icon?: keyof typeof Ionicons.glyphMap
+}) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.history, pressed && { opacity: 0.85 }]}>
-      <Ionicons name="time-outline" size={20} color={colors.primary} />
-      <Text style={styles.historyText}>Geçmiş verilerim</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${label}`} onPress={onPress} style={({ pressed }) => [styles.history, pressed && { opacity: 0.85 }]}>
+      <Ionicons name={icon} size={20} color={colors.primary} />
+      <Text style={styles.historyText}>{title}</Text>
       <Text style={styles.historyHint}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>

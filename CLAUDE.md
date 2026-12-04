@@ -39,6 +39,11 @@ göre yeşil→sarı→turuncu→kırmızı; çalışılmayan kas anatomi rengin
 `src/lib/muscleMap.ts`, veri `GET /api/member/muscle-load?days=` (`useMuscleLoad`; sunucuda yoksa 404 → "çok yakında").
 Etkili set: tekrarı > 0 her set hareketin ana kasına 1, yardımcı kasına 0,5; hareketin kasları koçun katalogda seçtiği,
 yoksa kas grubunun varsayılanı (sunucu `MuscleDefaults`). Telefonda GL performansı gerçek cihazda doğrulanmadı.
+Gelişim kaydı (1RM): her antrenmanda her hareketin en güçlü seti, Epley kg × (1 + tekrar/30) en yüksek olan (12 tekrar
+üstü ve kilosuz set sayılmaz; `src/lib/oneRepMax.ts`, sunucu `TrainingStatsCalculator` ile aynı). Kayıt ekranında o set ★
+ile işaretlenir ve geçen seferle kıyaslanır; Planlarım → "Gelişim kayıtlarım" (`src/app/gecmis/gelisim.tsx`,
+`/api/member/training-stats`, `useTrainingStats`): hareket başına en iyi 1RM, açılınca her antrenmanın en iyi seti
+(kg × tekrar alanları s2000Coaching `feat/session-best-set` ile gelir; yoksa yalnızca 1RM yazılır).
 Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
 Öğrenci: Planlarım (önerilen gün: bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`),
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,

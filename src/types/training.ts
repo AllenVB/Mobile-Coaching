@@ -223,8 +223,11 @@ export interface ExerciseStats {
   best: { estimatedOneRepMaxKg: number; weightKg: number; reps: number; on: string } | null
   newRecordInLastSession: boolean
   suggestion: { kind: 'INCREASE' | 'HOLD' | 'INSUFFICIENT'; nextWeightKg: number | null; text: string }
-  /** The best estimated 1RM of each session with a usable set, oldest first. */
-  progress: { on: string; estimatedOneRepMaxKg: number }[]
+  /**
+   * Each session's progress record, oldest first: its set with the highest estimated 1RM. `weightKg` and `reps` are
+   * that set; servers before s2000Coaching `feat/session-best-set` leave them out.
+   */
+  progress: { on: string; estimatedOneRepMaxKg: number; weightKg?: number; reps?: number }[]
 }
 
 export interface WeekVolume {

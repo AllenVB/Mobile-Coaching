@@ -64,6 +64,7 @@ export default function RootLayout() {
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/sifre" options={{ headerShown: true, title: 'Şifre', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="gecmis/antrenman" options={{ headerShown: true, title: 'Geçmiş antrenmanlarım', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="gecmis/gelisim" options={{ headerShown: true, title: 'Gelişim kayıtlarım', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/telefon" options={{ headerShown: true, title: 'Bildirimler ve hatırlatmalar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/gizlilik" options={{ headerShown: true, title: 'Gizlilik ve verilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />

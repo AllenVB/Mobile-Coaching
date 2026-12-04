@@ -14,7 +14,7 @@ import type { MemberNotification } from '@/types/memberNotification'
 import type { MuscleLoad } from '@/types/muscleLoad'
 import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
 import type { NutritionPlan } from '@/types/nutrition'
-import type { SaveWorkoutLogInput, TrainingPlan, WorkoutLog } from '@/types/training'
+import type { SaveWorkoutLogInput, TrainingPlan, TrainingStats, WorkoutLog } from '@/types/training'
 
 /**
  * The member's active plans; null when the coach has not assigned one yet. The training plan is kept on the phone, so
@@ -116,6 +116,17 @@ export function useMuscleLoad(days: number) {
   })
 }
 
+/** Records per exercise (estimated 1RM, Epley) and each session's best set, from the server's training statistics. */
+export function useTrainingStats() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'training-stats'],
+    queryFn: async () => (await request<TrainingStats>('/api/member/training-stats')) ?? { exercises: [], weeklyVolume: [] },
+    enabled: session?.role === 'member',
+  })
+}
+
 /**
  * Saves a whole session; saving again for the same day and date replaces it. Without a connection the workout waits on
  * the phone (`queued: true`) and goes when the connection is back.
@@ -141,6 +152,7 @@ export function useSaveWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
     },
   })
 }
@@ -154,6 +166,7 @@ export function useDeleteWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
     },
   })
 }
@@ -295,6 +308,7 @@ export function useFlushPendingLogs() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
     }
     void queryClient.invalidateQueries({ queryKey: ['member', 'pending-logs'] })
     return sent
