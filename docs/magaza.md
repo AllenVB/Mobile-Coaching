@@ -65,16 +65,31 @@ Sunucuda Android bildirimleri için FCM ayarları da açık olmalı (`/api/membe
 
 ## 6. Derle
 
+İlk deneme turu için en kısa yol:
+
+- **iPhone:** `production` derlemesi → TestFlight (bölüm 7). Cihaz kaydı gerekmez; TestFlight uygulamasından kurulur.
+- **Android:** `preview` derlemesi bir APK verir; EAS'in verdiği bağlantıyı telefonda açıp doğrudan kurarsın, Play'e
+  göndermek gerekmez. Telefonda mağazadaki eski uygulama varsa imza farklı olduğu için APK üstüne kurulmaz; önce eskisini
+  kaldır (veriler sunucuda, kaybolmaz).
+
 ```powershell
 eas build --platform ios --profile production
 ```
 
 ```powershell
+eas build --platform android --profile preview
+```
+
+Mağazaya çıkacak Android derlemesi `production` profiliyle alınır (bölüm 4'teki yükleme anahtarıyla imzalanır):
+
+```powershell
 eas build --platform android --profile production
 ```
 
-`preview` profili, mağazaya göndermeden telefona kurulacak bir APK (Android) ya da kayıtlı cihazlar için iOS derlemesi
-üretir.
+`preview` iOS'ta yalnızca `eas device:create` ile kaydedilmiş cihazlara kurulur; TestFlight daha zahmetsiz.
+
+Derlemeler canlı sunucuya (`https://s2000coaching.me`) bağlanır. Denemeyi gerçek öğrencilerle değil, koç panelinden
+açtığın bir **test öğrencisiyle** yap (aynı hesap App Review demo hesabı olarak da kullanılır, bölüm 9).
 
 ## 7. Test kanallarına gönder
 
@@ -94,16 +109,48 @@ eas submit --platform android --latest
 
 ## 8. Telefonda denenecekler (web önizlemede denenemeyenler)
 
-- Giriş, şifremi unuttum, Face ID ile giriş (şifreli girişten sonra sorulur), elle çıkıştan sonra kendiliğinden istenmemesi.
-- Profil → Bu telefonda: bildirimleri aç; koçtan mesaj gelince bildirim gelmesi ve dokununca doğru ekranın açılması.
-- Hatırlatmalar (antrenman/öğün/su) zamanında gelmesi.
-- Adımlarımı telefondan al: Apple Sağlık / Health Connect izni ve Takibim'e adım yazılması.
-- Takibim: kamera ve galeriden ilerleme ve öğün fotoğrafı.
-- Mesajlar: fotoğraf, sesli mesaj kaydı (mikrofon izni) ve dinleme.
-- Planlarım → PDF olarak paylaş.
-- Uçak modunda antrenman kaydı, bağlantı gelince gönderilmesi.
-- Profil → Verilerimi indir (zip paylaşım penceresi), Hesabımı sil talebi.
-- Koç: Panel, öğrenci dosyası, plan düzenleme, hazır cevap / zamanlama, telefon bildirimi (sunucu deploy'undan sonra).
+Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığını yaz; yeter.
+
+**Açılış ve giriş**
+- [ ] Uygulama ikonu, açılış ekranı, giriş ekranı düzgün; klavye alanları kapatmıyor.
+- [ ] Öğrenci girişi, "Şifremi unuttum" kodu e-postaya geliyor ve şifre belirleniyor.
+- [ ] Face ID / parmak izi: şifreli girişten sonra bir kez soruluyor; uygulamayı kapatıp açınca onunla giriliyor; elle
+      çıkıştan sonra kendiliğinden istenmiyor.
+
+**Ana Menü ve kas haritası (3D)**
+- [ ] Ana Menü'de kas figürü görünüyor ve akıcı dönüyor; uygulama açılışı belirgin yavaşlamıyor, telefon ısınmıyor.
+- [ ] Figüre dokununca Kas haritam açılıyor; parmakla döndürme, iki parmakla yakınlaştırma, kasa dokunup seçme çalışıyor;
+      döndürürken sayfa kaymıyor.
+- [ ] Kas detayında hareket listesi ve son 8 hafta grafiği görünüyor; geri dönünce Ana Menü figürü yerinde.
+
+**Antrenman**
+- [ ] Antrenmanı kaydet → set kilo/tekrar girişi, tarih çipleri, kaydet. ★ en güçlü set ve geçen seferle kıyas görünüyor.
+- [ ] Planlarım → Kendi programlarım: program oluştur, hareket ekle, o günü kaydet.
+- [ ] Planlarım → PDF olarak paylaş (paylaşım penceresi açılıyor, PDF düzgün).
+- [ ] **Uçak modu:** antrenman kaydet → "bekliyor" görünüyor; uçak modunu kapat → kendiliğinden gönderiliyor.
+
+**Ölçüm ve fotoğraf**
+- [ ] Haftalık takip gönder; aylık ölçüm gir.
+- [ ] İlerleme fotoğrafı kameradan ve galeriden; öğün fotoğrafı (Planlarım → "+").
+
+**Mesajlar**
+- [ ] Yazı, fotoğraf (kamera/galeri), sesli mesaj kaydı (mikrofon izni) ve dinleme; form kontrol bağlantısı.
+
+**Bildirimler ve telefon özellikleri** (Profil → Bildirimler ve hatırlatmalar)
+- [ ] Telefon bildirimini aç → koç hesabından öğrenciye mesaj at → bildirim geliyor; dokununca doğru ekran açılıyor
+      (uygulama kapalıyken ve arka plandayken ayrı ayrı).
+- [ ] Hatırlatmalar (antrenman/öğün/su) saatinde geliyor.
+- [ ] Adım aktarımı: Apple Sağlık / Health Connect izni soruluyor, son günlerin adımı koçun gördüğü tarafa yazılıyor.
+
+**Hesap**
+- [ ] Profil düzenleme, şifre değiştirme, sağlık verisi rızası.
+- [ ] Verilerimi indir (zip paylaşılıyor); Hesabımı sil talebi ve geri alma.
+- [ ] Çıkış: tekrar girişte eski kullanıcının verisi görünmüyor.
+
+**Koç hesabı**
+- [ ] Panel, Dikkat listesi, öğrenci dosyası (Takip → Kas dahil), plan düzenleme, şablonlar.
+- [ ] Antrenmana tepki/yorum, hazır cevap, zamanlı mesaj, toplu duyuru.
+- [ ] Koçun telefon bildirimi: öğrenci mesaj atınca koçun telefonuna bildirim geliyor.
 
 ## 9. Mağaza bilgileri
 
@@ -119,6 +166,7 @@ eas submit --platform android --latest
 
 ## 10. Sunucu tarafı
 
-- Koçun telefon bildirimi için s2000Coaching'deki `feat/coach-native-push` değişikliği canlıya çıkmalı.
+- Koçun telefon bildirimi sunucuda canlıda (s2000Coaching #108); `/api/admin/push/config` bayrağı sunucudaki APNs/FCM
+  ayarlarına bağlı.
 - Eski Capacitor sürümünü zorla güncelletmek istersen sunucuda `MIN_CLIENT_VERSION`'ı yeni derleme numarasına çek
   (eski uygulama 426 alır ve "mağazadan güncelle" der).
