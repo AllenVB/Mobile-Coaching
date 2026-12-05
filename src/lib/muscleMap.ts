@@ -1,5 +1,5 @@
 import type { MuscleLoad } from '@/types/muscleLoad'
-import { MUSCLES, type Muscle } from '@/types/training'
+import { MUSCLES, muscleLabel, type Muscle, type MuscleShare } from '@/types/training'
 
 /**
  * The 3D model's region nodes (assets/models/muscles.glb, adapted from Z-Anatomy) to the muscles the server counts.
@@ -106,4 +106,12 @@ export function rankMuscles(load: MuscleLoad | null | undefined, count = 3): { m
 /** "12", "7,5": effective sets as the member reads them. */
 export function setsText(sets: number): string {
   return Number.isInteger(sets) ? String(sets) : sets.toFixed(1).replace('.', ',')
+}
+
+/** "Göğüs %60 · Ön omuz %20 · Triceps %20": how an exercise's work splits between muscles, largest share first. */
+export function sharesText(shares: readonly MuscleShare[] | undefined): string {
+  return [...(shares ?? [])]
+    .sort((a, b) => b.share - a.share)
+    .map((entry) => `${muscleLabel(entry.muscle)} %${entry.share}`)
+    .join(' · ')
 }

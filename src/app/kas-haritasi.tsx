@@ -72,7 +72,7 @@ export default function MuscleMap() {
 
         <Text style={styles.credit}>
           3D kas modeli: Z-Anatomy (Gauthier Kervyn) ve BodyParts3D (DBCLS) temelli, Gymmetry için uyarlanmış; CC BY-SA 4.0.
-          Bir set hareketin ana kasına 1, yardımcı kasına yarım sayılır.
+          Bir set hareketin odak kasına 1 set, yardımcı kaslara payı oranında sayılır (göğüs %60, triceps %20 ise triceps üçte bir set).
         </Text>
       </ScrollView>
     </SafeAreaView>

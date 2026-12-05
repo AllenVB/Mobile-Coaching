@@ -37,8 +37,10 @@ Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu): döndürülebilir 3D
 göre yeşil→sarı→turuncu→kırmızı; çalışılmayan kas anatomi renginde, dokunulan kas seçilir. Model `assets/models/muscles.glb`
 (hoik/gymmetry-muscle-model, Z-Anatomy/BodyParts3D, **CC BY-SA 4.0**, atıf ekranda), bölge→kas eşlemesi ve renkler
 `src/lib/muscleMap.ts`, veri `GET /api/member/muscle-load?days=` (`useMuscleLoad`; sunucuda yoksa 404 → "çok yakında").
-Etkili set: tekrarı > 0 her set hareketin ana kasına 1, yardımcı kasına 0,5; hareketin kasları koçun katalogda seçtiği,
-yoksa kas grubunun varsayılanı (sunucu `MuscleDefaults`). Telefonda GL performansı gerçek cihazda doğrulanmadı.
+Etkili set: hareketin kasları yüzdeli pay (5'in katı, toplam 100; ör. chest press göğüs 60 · ön omuz 20 · triceps 20);
+tekrarı > 0 her set en yüksek paylı kasa 1, diğerlerine `pay / en yüksek pay` yazar. Pay koçun sitede girdiği, yoksa
+hareketin adından (sunucu `MuscleShares` tablosu), o da yoksa kas grubundan; `effectiveMuscleShares` + `muscleSource`
+(s2000Coaching `feat/muscle-shares`). Kendi programımın hareket seçicisinde dağılım yazılır (`sharesText`). Telefonda GL performansı gerçek cihazda doğrulanmadı.
 Gelişim kaydı (1RM): her antrenmanda her hareketin en güçlü seti, Epley kg × (1 + tekrar/30) en yüksek olan (12 tekrar
 üstü ve kilosuz set sayılmaz; `src/lib/oneRepMax.ts`, sunucu `TrainingStatsCalculator` ile aynı). Kayıt ekranında o set ★
 ile işaretlenir ve geçen seferle kıyaslanır; Planlarım → "Gelişim kayıtlarım" (`src/app/gecmis/gelisim.tsx`,

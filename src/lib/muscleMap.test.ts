@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CONTEXT_NODES, LOAD_STOPS, MODEL_REGIONS, MUSCLE_TONE, loadColor, loadRatios, rankMuscles, setsText } from '@/lib/muscleMap'
+import { CONTEXT_NODES, LOAD_STOPS, MODEL_REGIONS, MUSCLE_TONE, loadColor, loadRatios, rankMuscles, setsText, sharesText } from '@/lib/muscleMap'
 import type { MuscleLoad } from '@/types/muscleLoad'
 import { MUSCLES } from '@/types/training'
 
@@ -66,5 +66,22 @@ describe('setsText', () => {
   it('writes halves with a Turkish comma', () => {
     expect(setsText(12)).toBe('12')
     expect(setsText(7.5)).toBe('7,5')
+  })
+})
+
+describe('sharesText', () => {
+  it('names the largest share first', () => {
+    expect(
+      sharesText([
+        { muscle: 'TRICEPS', share: 20 },
+        { muscle: 'GOGUS', share: 60 },
+        { muscle: 'ON_OMUZ', share: 20 },
+      ]),
+    ).toBe('Göğüs %60 · Triceps %20 · Ön omuz %20')
+  })
+
+  it('is empty without a split, so the caller can fall back on the group', () => {
+    expect(sharesText(undefined)).toBe('')
+    expect(sharesText([])).toBe('')
   })
 })

@@ -5,11 +5,12 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { ChipStrip } from '@/components/form'
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'
+import { sharesText } from '@/lib/muscleMap'
 import { draftOfOwnExercise, emptyOwnExercise, filterCatalogue, ownExerciseInput, type OwnExerciseDraft } from '@/lib/ownPlan'
 import { useCatalogue, useOwnPlanEdits, useOwnPlans } from '@/lib/ownPlanQueries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import { MAX_SETS, MUSCLE_GROUPS, muscleGroupLabel, muscleLabel, type Exercise, type MuscleGroup } from '@/types/training'
+import { MAX_SETS, MUSCLE_GROUPS, muscleGroupLabel, type Exercise, type MuscleGroup } from '@/types/training'
 
 /** How many matches the list shows at once; typing narrows it. */
 const SHOWN = 40
@@ -137,11 +138,9 @@ function Editor({ planId, dayId, exerciseId, initial }: { planId: string; dayId:
   )
 }
 
-/** "Bacak · Ön bacak, Kalça" — the muscles it works, so the member knows what the muscle map will show. */
+/** "Göğüs %60 · Ön omuz %20 · Triceps %20" — how the muscle map will count it; the group when the server sends no split. */
 function musclesText(exercise: Exercise): string {
-  const muscles = exercise.primaryMuscles ?? []
-  const group = muscleGroupLabel(exercise.muscleGroup)
-  return [group, muscles.map(muscleLabel).join(', ')].filter(Boolean).join(' · ')
+  return sharesText(exercise.effectiveMuscleShares) || muscleGroupLabel(exercise.muscleGroup)
 }
 
 function GroupChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {

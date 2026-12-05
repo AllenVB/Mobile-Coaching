@@ -56,12 +56,25 @@ export interface Exercise {
   hasImage: boolean
   /** When the image was last replaced; part of its address so a browser never shows an old one. */
   imageUpdatedAt: string | null
-  /**
-   * The muscles the coach named (main / helpers); empty when none were named, and the muscle map then uses the
-   * group. Absent from plans cached before muscles existed.
-   */
-  primaryMuscles?: Muscle[]
-  secondaryMuscles?: Muscle[]
+  /** How the coach split the exercise's work between muscles, in percent; empty when not set. */
+  muscleShares?: MuscleShare[]
+  /** What the muscle map counts: the coach's split, or what the name (failing that, the group) suggests. */
+  effectiveMuscleShares?: MuscleShare[]
+  muscleSource?: MuscleSource
+}
+
+/** One muscle's share of an exercise's work, in percent (an exercise's shares add up to 100). */
+export interface MuscleShare {
+  muscle: Muscle
+  share: number
+}
+
+/** Where an exercise's split comes from: the coach, the exercise's name, its group, or nowhere. */
+export type MuscleSource = 'NAMED' | 'NAME' | 'GROUP' | 'NONE'
+
+export interface MuscleSuggestion {
+  muscleShares: MuscleShare[]
+  source: MuscleSource
 }
 
 export interface ExerciseVideo {
@@ -74,6 +87,8 @@ export interface UpsertExerciseInput {
   muscleGroup: MuscleGroup | null
   videoUrl?: string | null
   note?: string | null
+  /** Left out, the exercise keeps its split; an empty list hands it back to its name and group. */
+  muscleShares?: MuscleShare[]
 }
 
 export interface SetLog {
