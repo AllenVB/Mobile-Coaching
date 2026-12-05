@@ -32,9 +32,17 @@ fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.t
 indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
 günleri çip olarak (gün değişince `router.setParams`). Renk: turuncu yumuşatıldı (`#e0895f`, `primarySoft`), büyük dolu
 alanlar yerine vurgu olarak kullanılır.
-Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu): döndürülebilir 3D kas figürü (`src/components/muscle/`:
-`three` + `@react-three/fiber`, web'de `r3f.ts`, telefonda `r3f.native.ts` + `expo-gl`), son 7/30 günün etkili setine
-göre yeşil→sarı→turuncu→kırmızı; çalışılmayan kas anatomi renginde, dokunulan kas seçilir. Model `assets/models/muscles.glb`
+Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
+dosyası → Takip → Kas aynı bileşen `memberId` ile): döndürülebilir 3D kas figürü (`src/components/muscle/`: `three` +
+`@react-three/fiber`, web'de `r3f.ts`, telefonda `r3f.native.ts` + `expo-gl`; `MuscleBody` kas→renk haritası alır).
+İki renk modu: "Haftalık hedef" (kasın haftalık etkili setinin hedef aralığına göre: çalışılmadı · az · bakım · hedefte ·
+yüksek; 30 günde haftalık ortalama) ve "Isı" (en çok çalışana göre yeşil→kırmızı). Hedef aralıkları ve denge
+`src/lib/muscleVolume.ts` (çoğu kas haftada 10–20 set; bileşik hareketlerin yüklediği ön omuz/trapez/ön kol/yan karın/iç
+bacak 4–12; ~30 üstü ek fayda yok; Pelland ve ark. 2024, Schoenfeld ve ark. 2017). Kasa dokununca `MuscleDetail`: hedef
+çubuğu, öneri cümlesi, son çalışma (48 saatten yeniyse not), hangi hareketlerden (sunucu `exercises`), son 8 hafta çubukları
+(`/muscle-load/weekly`, `useMuscleWeeks`), öğrencide katalogdan o kas için hareketler (`exercisesFor`). Özet kartı (bölge
+sayıları, en çok geride kalan, en çok çalışan), `BalanceCard` (itiş/çekiş, ön/arka bacak, ön/arka gövde; 1,5 kat üstü
+uyarı), "Nasıl hesaplanıyor?" ve kaynaklar. Model `assets/models/muscles.glb`
 (hoik/gymmetry-muscle-model, Z-Anatomy/BodyParts3D, **CC BY-SA 4.0**, atıf ekranda), bölge→kas eşlemesi ve renkler
 `src/lib/muscleMap.ts`, veri `GET /api/member/muscle-load?days=` (`useMuscleLoad`; sunucuda yoksa 404 → "çok yakında").
 Etkili set: hareketin kasları yüzdeli pay (5'in katı, toplam 100; ör. chest press göğüs 60 · ön omuz 20 · triceps 20);

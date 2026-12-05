@@ -7,9 +7,9 @@ export type StudentTab = 'ozet' | 'planlar' | 'antrenman' | 'haftalik' | 'olcum'
 
 /** The file's four sections; everything the student sends in (workouts, check-ins, measurements, photos, form videos) is under Takip. */
 export type StudentSection = 'ozet' | 'planlar' | 'takip' | 'bilgiler'
-export type TrackingPart = 'antrenman' | 'haftalik' | 'olcum' | 'foto' | 'form'
+export type TrackingPart = 'antrenman' | 'kas' | 'haftalik' | 'olcum' | 'foto' | 'form'
 
-const TRACKING_PARTS: readonly string[] = ['antrenman', 'haftalik', 'olcum', 'foto', 'form'] satisfies TrackingPart[]
+const TRACKING_PARTS: readonly string[] = ['antrenman', 'kas', 'haftalik', 'olcum', 'foto', 'form'] satisfies TrackingPart[]
 
 /** Where a `?sekme=` link opens the file: a tracking part ("haftalik") opens Takip on that part. */
 export function studentSectionOf(sekme?: string): { section: StudentSection; part: TrackingPart } {

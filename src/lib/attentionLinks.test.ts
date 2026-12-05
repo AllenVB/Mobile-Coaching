@@ -26,6 +26,7 @@ describe('studentSectionOf', () => {
   it('opens a tracking part under Takip', () => {
     expect(studentSectionOf('haftalik')).toEqual({ section: 'takip', part: 'haftalik' })
     expect(studentSectionOf('form')).toEqual({ section: 'takip', part: 'form' })
+    expect(studentSectionOf('kas')).toEqual({ section: 'takip', part: 'kas' })
   })
   it('keeps the other sections and falls back to Özet', () => {
     expect(studentSectionOf('bilgiler')).toEqual({ section: 'bilgiler', part: 'antrenman' })

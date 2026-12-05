@@ -7,6 +7,7 @@ import { AuthedImage } from '@/components/AuthedImage'
 import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
+import { MuscleInsights } from '@/components/muscle/MuscleInsights'
 import { Muted, ReplyBox, Section } from '@/components/student/parts'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row, Segmented } from '@/components/ui'
 import { studentSectionOf, type StudentSection, type TrackingPart } from '@/lib/attentionLinks'
@@ -50,6 +51,7 @@ const SECTIONS: { value: StudentSection; label: string }[] = [
 
 const PARTS: { value: TrackingPart; label: string }[] = [
   { value: 'antrenman', label: 'Antrenman' },
+  { value: 'kas', label: 'Kas' },
   { value: 'haftalik', label: 'Haftalık' },
   { value: 'olcum', label: 'Ölçüm' },
   { value: 'foto', label: 'Fotoğraf' },
@@ -58,7 +60,7 @@ const PARTS: { value: TrackingPart; label: string }[] = [
 
 /**
  * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>, in four sections: Özet, Planlar, Takip
- * (workouts, weekly check-ins with the coach's answer, measurements, photos, form videos) and Bilgiler (details and the
+ * (workouts, the muscle map, weekly check-ins with the coach's answer, measurements, photos, form videos) and Bilgiler (details and the
  * coach's notes). The Planlar section creates, edits and activates the student's training, nutrition and cardio plans.
  */
 export default function StudentFile() {
@@ -67,11 +69,12 @@ export default function StudentFile() {
   const [section, setSection] = useState<StudentSection>(initial.section)
   const [part, setPart] = useState<TrackingPart>(initial.part)
   const student = useStudent(memberId)
+  const [turning, setTurning] = useState(false)
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Stack.Screen options={{ title: student.data?.fullName ?? 'Öğrenci' }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" scrollEnabled={!turning}>
         {student.isLoading ? <Loading /> : null}
         {student.isError ? <ErrorText>{student.error.message}</ErrorText> : null}
         {student.data ? (
@@ -95,6 +98,7 @@ export default function StudentFile() {
               <>
                 <Chips label="Takip" options={PARTS} value={part} onChange={setPart} />
                 {part === 'antrenman' ? <Workouts memberId={memberId} /> : null}
+                {part === 'kas' ? <MuscleInsights memberId={memberId} onTurning={setTurning} /> : null}
                 {part === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
                 {part === 'olcum' ? <Measurements memberId={memberId} /> : null}
                 {part === 'foto' ? <Photos memberId={memberId} /> : null}

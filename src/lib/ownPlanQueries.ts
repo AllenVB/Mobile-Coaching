@@ -40,7 +40,7 @@ function useOwnChange<TInput, TResult>(send: (input: TInput) => Promise<TResult>
       await queryClient.invalidateQueries({ queryKey: OWN_PLANS })
       // Deleting a day or a programme takes its logged workouts with it.
       if (alsoLogs) {
-        for (const key of ['workout-logs', 'training-stats', 'muscle-load']) void queryClient.invalidateQueries({ queryKey: ['member', key] })
+        for (const key of ['workout-logs', 'training-stats', 'muscle-load', 'muscle-weeks']) void queryClient.invalidateQueries({ queryKey: ['member', key] })
       }
     },
   })

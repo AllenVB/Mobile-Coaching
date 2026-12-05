@@ -26,8 +26,8 @@ const PITCH_LIMIT = 0.45
 /** The model faces the camera as loaded. */
 const FRONT = 0
 
-function Figure({ ratios, selected, onSelect, view }: {
-  ratios: Map<Muscle, number | null>
+function Figure({ tints, selected, onSelect, view }: {
+  tints: ReadonlyMap<Muscle, string>
   selected: Muscle | null
   onSelect: (muscle: Muscle | null) => void
   view: RefObject<View3D>
@@ -36,7 +36,7 @@ function Figure({ ratios, selected, onSelect, view }: {
   const scene = useMemo(() => prepareModel(gltf.scene), [gltf.scene])
   const turn = useRef<THREE.Group>(null)
 
-  useEffect(() => paintModel(scene, ratios, selected), [scene, ratios, selected])
+  useEffect(() => paintModel(scene, tints, selected), [scene, tints, selected])
 
   // The frame loop is three.js's own: it writes the scene graph and the shared view object in place, outside React.
   /* oxlint-disable react/immutability */
@@ -82,10 +82,11 @@ class GlBoundary extends Component<{ children: ReactNode; fallback: ReactNode },
 
 /**
  * The 3D muscle figure: drag to turn it (and tilt it a little), pinch to come closer, tap a muscle to pick it. Muscles
- * are coloured by how hard the last days worked them, from green to red; the rest keep the anatomy-book tone.
+ * are coloured as the screen asks (by load or by weekly target); the rest keep the anatomy-book tone.
  */
-export function MuscleBody({ ratios, selected, onSelect, onTurning }: {
-  ratios: Map<Muscle, number | null>
+export function MuscleBody({ tints, selected, onSelect, onTurning }: {
+  /** Each muscle's colour; a muscle left out keeps the anatomy tone. */
+  tints: ReadonlyMap<Muscle, string>
   selected: Muscle | null
   onSelect: (muscle: Muscle | null) => void
   /** True while a finger turns the figure, so the screen can hold its scrolling still. */
@@ -158,7 +159,7 @@ export function MuscleBody({ ratios, selected, onSelect, onTurning }: {
               <directionalLight position={[2.5, 3, 4]} intensity={1.6} />
               <directionalLight position={[-3, 1.5, -3]} intensity={0.9} color="#ffd9c4" />
               <directionalLight position={[0, -2, 2]} intensity={0.25} />
-              <Figure ratios={ratios} selected={selected} onSelect={onSelect} view={view} />
+              <Figure tints={tints} selected={selected} onSelect={onSelect} view={view} />
             </Canvas>
           </Suspense>
         </GlBoundary>

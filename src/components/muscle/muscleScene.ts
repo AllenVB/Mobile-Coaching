@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { CONTEXT_NODES, MODEL_REGIONS, MUSCLE_TONE, loadColor } from '@/lib/muscleMap'
+import { CONTEXT_NODES, MODEL_REGIONS, MUSCLE_TONE } from '@/lib/muscleMap'
 import type { Muscle } from '@/types/training'
 
 /** The tone of the head, bones, tendons and the skin shell over hands and feet. */
@@ -58,12 +58,13 @@ export function prepareModel<T extends THREE.Object3D>(scene: T): T {
 }
 
 /** Colours every counted muscle by its load and lifts the picked one with a soft glow. */
-export function paintModel(scene: THREE.Object3D, ratios: Map<Muscle, number | null>, selected: Muscle | null): void {
+/** Gives every muscle its colour (the anatomy tone when the map has none for it) and lights up the selected one. */
+export function paintModel(scene: THREE.Object3D, tints: ReadonlyMap<Muscle, string>, selected: Muscle | null): void {
   scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh) || !object.userData.pickable) return
     const muscle = MODEL_REGIONS[object.userData.region as string]
     const material = object.material as THREE.MeshStandardMaterial
-    material.color.set(loadColor(ratios.get(muscle) ?? null))
+    material.color.set(tints.get(muscle) ?? MUSCLE_TONE)
     material.emissive.set(muscle === selected ? '#ffffff' : '#000000')
     material.emissiveIntensity = muscle === selected ? 0.22 : 0
   })

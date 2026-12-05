@@ -11,7 +11,7 @@ import { suggestedDayId, todayIso } from '@/lib/workout'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
 import type { MemberNotification } from '@/types/memberNotification'
-import type { MuscleLoad } from '@/types/muscleLoad'
+import type { MuscleLoad, MuscleWeeks } from '@/types/muscleLoad'
 import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { SaveWorkoutLogInput, TrainingPlan, TrainingStats, WorkoutLog } from '@/types/training'
@@ -99,20 +99,44 @@ export function useWorkoutLogs() {
  * The muscle map: how hard each muscle was worked over the last `days` days. Null while the server does not have the
  * muscle map yet (404), so the screen can say it is on its way instead of showing an error.
  */
-export function useMuscleLoad(days: number) {
+/**
+ * The muscle map over the last `days` days: the member's own, or with `memberId` a student's for the coach. Null when
+ * the server has no muscle map yet (404).
+ */
+export function useMuscleLoad(days: number, memberId?: string) {
   const request = useApi()
   const { session } = useAuth()
+  const path = memberId ? `/api/admin/members/${memberId}/muscle-load` : '/api/member/muscle-load'
   return useQuery({
-    queryKey: ['member', 'muscle-load', days],
+    queryKey: memberId ? ['coach', 'muscle-load', memberId, days] : ['member', 'muscle-load', days],
     queryFn: async () => {
       try {
-        return (await request<MuscleLoad>(`/api/member/muscle-load?days=${days}`)) ?? null
+        return (await request<MuscleLoad>(`${path}?days=${days}`)) ?? null
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return null
         throw error
       }
     },
-    enabled: session?.role === 'member',
+    enabled: session?.role === (memberId ? 'coach' : 'member'),
+  })
+}
+
+/** Effective sets per muscle for the last `weeks` weeks (member's own, or a student's); null before the server has it. */
+export function useMuscleWeeks(weeks: number, memberId?: string) {
+  const request = useApi()
+  const { session } = useAuth()
+  const path = memberId ? `/api/admin/members/${memberId}/muscle-load/weekly` : '/api/member/muscle-load/weekly'
+  return useQuery({
+    queryKey: memberId ? ['coach', 'muscle-weeks', memberId, weeks] : ['member', 'muscle-weeks', weeks],
+    queryFn: async () => {
+      try {
+        return (await request<MuscleWeeks>(`${path}?weeks=${weeks}`)) ?? null
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
+    },
+    enabled: session?.role === (memberId ? 'coach' : 'member'),
   })
 }
 
@@ -152,6 +176,7 @@ export function useSaveWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-weeks'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'own-plans'] })
     },
@@ -167,6 +192,7 @@ export function useDeleteWorkout() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-weeks'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'own-plans'] })
     },
@@ -310,6 +336,7 @@ export function useFlushPendingLogs() {
       void queryClient.invalidateQueries({ queryKey: ['member', 'workout-logs'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-plan'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-load'] })
+      void queryClient.invalidateQueries({ queryKey: ['member', 'muscle-weeks'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'training-stats'] })
       void queryClient.invalidateQueries({ queryKey: ['member', 'own-plans'] })
     }
