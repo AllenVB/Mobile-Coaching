@@ -1,4 +1,5 @@
 import { MUSCLE_TONE } from '@/lib/muscleMap'
+import type { MuscleLoad } from '@/types/muscleLoad'
 import { MUSCLES, type Exercise, type Muscle } from '@/types/training'
 
 /**
@@ -198,4 +199,21 @@ export function exercisesFor(muscle: Muscle, catalogue: readonly Exercise[], cou
     })
     .sort((a, b) => Number(b.focus) - Number(a.focus) || b.share - a.share || a.exercise.name.localeCompare(b.exercise.name, 'tr'))
     .slice(0, count)
+}
+
+/** A week's load (7 days) as the home emblem's colours: each worked muscle by its weekly zone. */
+export function weekTints(load: MuscleLoad | null | undefined): Map<Muscle, string> {
+  const map = new Map<Muscle, string>()
+  for (const entry of load?.muscles ?? []) {
+    if (entry.sets > 0) map.set(entry.muscle, zoneColor(zoneOf(entry.muscle, perWeek(entry.sets, load!.days))))
+  }
+  return map
+}
+
+/** The line under the home emblem: what the colours say, in words a newcomer follows. */
+export function emblemCaption(load: MuscleLoad | null | undefined): string {
+  if (!load || load.workouts === 0) return 'Antrenman girdikçe çalışan kasların renklenir · incelemek için dokun'
+  const onTarget = load.muscles.filter((entry) => zoneOf(entry.muscle, perWeek(entry.sets, load.days)) === 'target').length
+  const target = onTarget > 0 ? `, ${onTarget} kas hedefte` : ''
+  return `Son ${load.days} gün: ${load.workouts} antrenman${target} · incelemek için dokun`
 }

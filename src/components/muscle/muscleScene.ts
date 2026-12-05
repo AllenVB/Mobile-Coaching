@@ -22,6 +22,18 @@ export function regionOf(object: THREE.Object3D | null): string | null {
 }
 
 /**
+ * A second, independent copy of the prepared model, for another canvas (the home emblem) while the muscle map may
+ * hold the loaded one: an object has one parent, and each copy is painted on its own materials.
+ */
+export function cloneModel<T extends THREE.Object3D>(scene: T): T {
+  const copy = prepareModel(scene).clone(true) as T
+  copy.traverse((object) => {
+    if (object instanceof THREE.Mesh && object.material instanceof THREE.Material) object.material = object.material.clone()
+  })
+  return copy
+}
+
+/**
  * Once per loaded model: centre it at the origin, scale it to two units tall, and give every mesh its own material —
  * the model's baked vertex colours (ambient occlusion, paler where a muscle turns to tendon) times our colour.
  */

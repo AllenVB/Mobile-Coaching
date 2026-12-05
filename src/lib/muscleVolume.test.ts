@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   WEEKLY_TARGETS,
   balances,
+  emblemCaption,
   exercisesFor,
   perWeek,
   sinceText,
+  weekTints,
   weekSummary,
   zoneAdvice,
+  zoneColor,
   zoneOf,
 } from '@/lib/muscleVolume'
 import { MUSCLES, type Exercise, type Muscle } from '@/types/training'
@@ -127,5 +130,34 @@ describe('exercisesFor', () => {
     expect(picks.map((pick) => pick.exercise.name)).toEqual(['Pushdown', 'Close Grip Bench', 'Dips', 'Bench Press'])
     expect(picks[0].focus).toBe(true)
     expect(picks[2]).toMatchObject({ share: 40, focus: false })
+  })
+})
+
+describe('home emblem', () => {
+  const load = {
+    days: 7,
+    from: '2026-11-29',
+    to: '2026-12-05',
+    workouts: 3,
+    muscles: [
+      { muscle: 'GOGUS' as const, sets: 12 },
+      { muscle: 'KANAT' as const, sets: 4 },
+      { muscle: 'BICEPS' as const, sets: 0 },
+    ],
+  }
+
+  it('colours only the worked muscles by their weekly zone', () => {
+    const tints = weekTints(load)
+    expect([...tints.keys()]).toEqual(['GOGUS', 'KANAT'])
+    expect(tints.get('GOGUS')).toBe(zoneColor('target'))
+    expect(tints.get('KANAT')).toBe(zoneColor('low'))
+    expect(weekTints(null).size).toBe(0)
+  })
+
+  it('says how the week went, or what will fill the figure', () => {
+    expect(emblemCaption(load)).toBe('Son 7 gün: 3 antrenman, 1 kas hedefte · incelemek için dokun')
+    expect(emblemCaption({ ...load, muscles: [] })).toBe('Son 7 gün: 3 antrenman · incelemek için dokun')
+    expect(emblemCaption(null)).toContain('Antrenman girdikçe')
+    expect(emblemCaption({ ...load, workouts: 0, muscles: [] })).toContain('Antrenman girdikçe')
   })
 })

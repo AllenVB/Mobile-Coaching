@@ -22,8 +22,10 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 
 ## Şu an olanlar
 Öğrenci alt menüsü sitedeki gibi (s2000Coaching #109): Planlar · Ölçüm · **Ana Menü** (ortada yükseltilmiş düğme, uygulama
-burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü: selam + zil, Bugünün antrenmanı kartı (önerilen gün,
-kaydet/kaydı aç; `useTodayWorkout`), bölüm kutuları, son kayıtlar. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
+burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: selam + zil, altında kendi
+kendine dönen kas figürü amblemi (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün hedef renkleri `weekTints`, alt
+satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra altı kutu: Antrenmanı kaydet
+(önerilen gün; `useTodayWorkout`), Planlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Profil. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
 fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
 (`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
