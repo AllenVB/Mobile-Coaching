@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   cancel: { color: colors.error, fontSize: 13, fontWeight: '700' },
   tabs: { flexDirection: 'row', gap: space.sm },
   tab: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 32 },
-  tabOn: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.1)' },
+  tabOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.1)' },
   tabText: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   hint: { color: colors.textMuted, fontSize: 12 },
 })

@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   tile: { width: '47%', flexGrow: 1, minHeight: 104, justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.md, gap: space.sm },
-  tileIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: 'rgba(224, 137, 95, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  tileIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: 'rgba(255, 107, 44, 0.12)', alignItems: 'center', justifyContent: 'center' },
   tileTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   tileHint: { color: colors.textSecondary, fontSize: 12, lineHeight: 16 },
   badge: { position: 'absolute', top: space.md, right: space.md, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.primaryDeep, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

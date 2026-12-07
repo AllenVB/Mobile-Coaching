@@ -171,5 +171,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   small: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
   smallText: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
-  picked: { borderColor: colors.primary, backgroundColor: 'rgba(224, 137, 95, 0.12)' },
+  picked: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
 })
