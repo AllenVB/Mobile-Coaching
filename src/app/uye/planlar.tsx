@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   historyText: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', flex: 1, flexBasis: 0, minWidth: 0 },
   historyHint: { color: colors.textMuted, fontSize: 12 },
   pending: { alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: space.xl, paddingHorizontal: space.lg },
-  pendingIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(224, 137, 95, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  pendingIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255, 107, 44, 0.12)', alignItems: 'center', justifyContent: 'center' },
   pendingTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', textAlign: 'center' },
   pendingText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   pendingLink: { color: colors.primary, fontSize: 14, fontWeight: '800', marginTop: space.xs },

@@ -32,8 +32,8 @@ fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.t
 ölçüm formu yok). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
 (`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
 indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
-günleri çip olarak (gün değişince `router.setParams`). Renk: turuncu yumuşatıldı (`#e0895f`, `primarySoft`), büyük dolu
-alanlar yerine vurgu olarak kullanılır.
+günleri çip olarak (gün değişince `router.setParams`). Renk: turuncu sitedeki asıl turuncu (`#ff6b2c`; yumuşak
+`#e0895f` renksiz bulunduğu için geri alındı), `primarySoft` simge/çip arka planı için soluk hali.
 Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
 dosyası → Takip → Kas aynı bileşen `memberId` ile): döndürülebilir 3D kas figürü (`src/components/muscle/`: `three` +
 `@react-three/fiber`, web'de `r3f.ts`, telefonda `r3f.native.ts` + `expo-gl`; `MuscleBody` kas→renk haritası alır).
