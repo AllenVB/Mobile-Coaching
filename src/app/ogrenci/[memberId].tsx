@@ -8,7 +8,7 @@ import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
 import { MuscleInsights } from '@/components/muscle/MuscleInsights'
-import { Muted, ReplyBox, Section } from '@/components/student/parts'
+import { Heading, Muted, ReplyBox, Section } from '@/components/student/parts'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row, Segmented } from '@/components/ui'
 import { studentSectionOf, type StudentSection, type TrackingPart } from '@/lib/attentionLinks'
 import {
@@ -30,17 +30,19 @@ import {
   useUpdateStudent,
 } from '@/lib/coachQueries'
 import { confirmAction } from '@/lib/confirm'
+import { nextLoads } from '@/lib/loadSuggestion'
 import { ownPlanSummary, prescriptionText } from '@/lib/ownPlan'
 import { useStudentOwnPlans } from '@/lib/ownPlanQueries'
 import type { PlanKind } from '@/lib/planQueries'
 import { longDate, parseDecimal } from '@/lib/profileForm'
 import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
 import { colors, radius, space } from '@/lib/theme'
-import { dateLabel, shortDate, todayIso, workoutSummary } from '@/lib/workout'
+import { dateLabel, kgText, shortDate, todayIso, workoutSummary } from '@/lib/workout'
 import { CHECK_IN_SCALES } from '@/types/checkIn'
 import { slotLabel } from '@/types/mealPhoto'
 import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type Member, type MemberGender } from '@/types/member'
 import { FIGURES } from '@/types/monthlyRecord'
+import type { WorkoutLog } from '@/types/training'
 
 const SECTIONS: { value: StudentSection; label: string }[] = [
   { value: 'ozet', label: 'Özet' },
@@ -203,6 +205,7 @@ function Workouts({ memberId }: { memberId: string }) {
   if (list.length === 0) return <Empty title="Henüz antrenman kaydı yok" />
   return (
     <>
+      <NextLoads memberId={memberId} logs={list} today={today} />
       {list.map((log) => (
         <Card key={log.id} style={{ gap: space.xs }}>
           <Text style={styles.date}>{dateLabel(log.performedOn, today)}</Text>
@@ -213,6 +216,41 @@ function Workouts({ memberId }: { memberId: string }) {
         </Card>
       ))}
     </>
+  )
+}
+
+/** What each exercise of the active plan should be lifted at next, from the student's logs (the app's own rule). */
+function NextLoads({ memberId, logs, today }: { memberId: string; logs: WorkoutLog[]; today: string }) {
+  const plans = useStudentTrainingPlans(memberId)
+  const [all, setAll] = useState(false)
+  const active = plans.data?.find((plan) => plan.active)
+  if (!active) return null
+  const loads = nextLoads(active.days, logs, today)
+  if (loads.length === 0) return null
+  const increases = loads.filter((load) => load.suggestion.kind === 'INCREASE').length
+  const shown = all ? loads : loads.slice(0, 5)
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Heading>Sonraki antrenman önerileri</Heading>
+      <Muted>{increases > 0 ? `${increases} harekette kilo artırma zamanı.` : 'Şimdilik kilo artışı yok; tekrarlar yükseliyor.'}</Muted>
+      {shown.map((load) => (
+        <View key={load.name} style={{ gap: 2 }}>
+          <View style={styles.loadRow}>
+            <Text style={styles.loadName} numberOfLines={1}>{load.name}</Text>
+            <Text style={[styles.loadValue, load.suggestion.kind === 'INCREASE' && { color: colors.primary }]}>
+              {load.suggestion.kind === 'INCREASE' ? '↑ ' : '= '}
+              {kgText(load.suggestion.nextWeightKg!)} kg
+            </Text>
+          </View>
+          <Muted>{load.suggestion.text}</Muted>
+        </View>
+      ))}
+      {loads.length > 5 ? (
+        <Pressable accessibilityRole="button" onPress={() => setAll(!all)} hitSlop={6}>
+          <Text style={styles.loadMore}>{all ? 'Daha az göster' : `Tümünü göster (${loads.length})`}</Text>
+        </Pressable>
+      ) : null}
+    </Card>
   )
 }
 
@@ -479,6 +517,10 @@ const styles = StyleSheet.create({
   name: { color: colors.textPrimary, fontSize: 22, fontWeight: '900' },
   date: { color: colors.primary, fontSize: 12, fontWeight: '800' },
   title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  loadRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  loadName: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
+  loadValue: { color: colors.textSecondary, fontSize: 14, fontWeight: '800' },
+  loadMore: { color: colors.primary, fontSize: 13, fontWeight: '800' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   gallery: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   galleryItem: { width: '31%', gap: 4 },

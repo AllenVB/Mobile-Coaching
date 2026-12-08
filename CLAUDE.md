@@ -56,6 +56,12 @@ Gelişim kaydı (1RM): her antrenmanda her hareketin en güçlü seti, Epley kg 
 ile işaretlenir ve geçen seferle kıyaslanır; Planlarım → "Gelişim kayıtlarım" (`src/app/gecmis/gelisim.tsx`,
 `/api/member/training-stats`, `useTrainingStats`): hareket başına en iyi 1RM, açılınca her antrenmanın en iyi seti
 (kg × tekrar alanları s2000Coaching `feat/session-best-set` ile gelir; yoksa yalnızca 1RM yazılır).
+Yük önerisi (`src/lib/loadSuggestion.ts`, sunucu `TrainingStatsCalculator.suggest` ile aynı kural): kayıt ekranında
+"Geçen sefer"in altında "Bugün X kg dene / ile devam" ve "Çalışma setlerine X kg yaz" (yalnız NORMAL setler, dolu kutuya
+dokunmaz). Geçen seferin en ağır setleri çalışma setidir; hepsi tekrar hedefinin üstüne ulaştıysa ve ort. RPE ≤ 8,5 ise
++2,5 kg (100 kg'dan itibaren +5), RPE > 9 ise aynı kilo, alt hedefin altındaysa aynı kiloda tekrar artır. Tekrar hedefi
+set başına yazıldıysa çalışma setlerinin ortak hedefi (`repTargetOf`; piramitte öneri yok). Koç öğrenci dosyasında
+Takip → Antrenman'ın üstünde "Sonraki antrenman önerileri" (`nextLoads`, aktif plan).
 Kendi programlarım (Planlarım → Antrenman → "Kendi programlarım", `src/app/programlarim/`): öğrenci koçun planının
 yanında en çok 10 program yazar (en çok 7 gün); hareketler yalnızca koçun katalogundan (`/api/member/exercises`), set
 sayısı + aynı tekrar hedefi + dinlenme + not (`src/lib/ownPlan.ts`). Hiçbiri aktif plan olmaz; kayıt ekranı
