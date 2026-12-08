@@ -115,8 +115,6 @@ export interface PlanExercise {
   setReps?: string[]
   /** The kind of each set, as long as {@link setReps}. Absent from plans cached before set kinds existed. */
   setTypes?: SetType[]
-  /** As long as {@link setReps}: each set's weight as a percentage of the working weight, null where none. */
-  setWeightPercents?: (number | null)[]
   /** As long as {@link setReps}: how each drop set drops, null for the other sets. Absent from older plans. */
   drops?: (SetDrop | null)[]
   /** Groups of consecutive sets done as clusters. Absent from older plans. */
@@ -179,8 +177,6 @@ export interface UpsertPlanExerciseInput {
   setReps: string[]
   /** The kind of each set, in the same order; a missing one is a working set. */
   setTypes?: SetType[]
-  /** For each set in order: its weight as a percentage of the working weight (1-200), or null. */
-  setWeightPercents?: (number | null)[]
   /** For each set in order: how a drop set drops; null for the others. */
   drops?: (SetDrop | null)[]
   clusters?: SetCluster[]
@@ -406,12 +402,8 @@ export function prescriptionOf(exercise: PlanExercise): string {
 }
 
 /** "Drop: 4.set 2×8-10 %20 · Küme: 1–2 (15 sn, -2)" — one line for the coach's list; empty without either. */
-export function setSystemsSummary(exercise: Pick<PlanExercise, 'drops' | 'clusters' | 'setWeightPercents'>): string {
+export function setSystemsSummary(exercise: Pick<PlanExercise, 'drops' | 'clusters'>): string {
   const parts: string[] = []
-  const weights = exercise.setWeightPercents ?? []
-  if (weights.some((percent) => percent != null)) {
-    parts.push(`Ağırlık: ${weights.map((percent) => (percent != null ? `%${percent}` : '–')).join(' / ')}`)
-  }
   ;(exercise.drops ?? []).forEach((drop, index) => {
     if (drop) parts.push(`Drop: ${index + 1}.set ${drop.count}×${drop.reps} %${drop.percent}`)
   })
@@ -420,26 +412,4 @@ export function setSystemsSummary(exercise: Pick<PlanExercise, 'drops' | 'cluste
     parts.push(`Küme: ${cluster.fromSet}–${cluster.toSet} (${cluster.restSeconds} sn${step})`)
   }
   return parts.join(' · ')
-}
-
-/** Highest weight percentage a set may have; the server checks the same. */
-export const MAX_WEIGHT_PERCENT = 200
-
-/**
- * What the weight box starts with when the coach picks a kind for a set with an empty box, from the kinds' own
- * descriptions: a working set at 100 %, warm-up 20 % lighter, feeling the muscle at half, backoff 30 % lighter.
- * Failure sets (heavier than working) and drop sets are left for the coach to write.
- */
-export const DEFAULT_WEIGHT_PERCENT: Partial<Record<SetType, number>> = {
-  NORMAL: 100,
-  ISINMA: 80,
-  HISSETME: 50,
-  BACKOFF: 70,
-}
-
-/** "%70" — or "%70 (≈56 kg)" when the coach also wrote a target weight. */
-export function weightPercentText(percent: number, targetWeightKg?: number | null): string {
-  if (targetWeightKg == null || targetWeightKg <= 0) return `%${percent}`
-  const kg = Math.round(((targetWeightKg * percent) / 100) * 2) / 2
-  return `%${percent} (≈${String(kg).replace('.', ',')} kg)`
 }

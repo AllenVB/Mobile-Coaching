@@ -43,7 +43,6 @@ export default function TrainingDay() {
                   <View key={set.label} style={styles.setRow}>
                     <Text style={styles.setLabel}>{upper(set.label)}</Text>
                     <Text style={styles.setReps}>{set.reps}</Text>
-                    {set.weight ? <Text style={styles.setWeight}>{set.weight}</Text> : null}
                     <Text style={styles.setKind}>{set.kind}</Text>
                     {set.drop ? <Text style={styles.drop}>↳ {set.drop}</Text> : null}
                   </View>
@@ -87,7 +86,6 @@ const styles = StyleSheet.create({
   },
   setLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1, width: 52 },
   setReps: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  setWeight: { color: colors.primary, fontSize: 14, fontWeight: '800' },
   setKind: { color: colors.textSecondary, fontSize: 13, fontWeight: '600', marginLeft: 'auto' },
   drop: { color: colors.textSecondary, fontSize: 13, width: '100%', paddingLeft: 64 },
   note: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md },

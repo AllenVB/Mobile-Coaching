@@ -3,7 +3,6 @@ import {
   dropText,
   setTypeName,
   supersetLabels,
-  weightPercentText,
   type PlanDay,
   type PlanExercise,
 } from '@/types/training'
@@ -25,8 +24,6 @@ export interface SetRow {
   /** "1. set" */
   label: string
   reps: string
-  /** "%70 (≈56 kg)" when the coach gave a share of the working weight. */
-  weight: string | null
   /** "çalışma", "ısınma"… — every set is named. */
   kind: string
   /** The drop set's instructions under the set. */
@@ -37,12 +34,10 @@ export interface SetRow {
 export function setRowsOf(exercise: PlanExercise): SetRow[] {
   const perSet = exercise.setReps && exercise.setReps.length > 0 ? exercise.setReps : Array.from({ length: exercise.setCount }, () => exercise.reps)
   return perSet.map((reps, index) => {
-    const percent = exercise.setWeightPercents?.[index]
     const drop = exercise.drops?.[index]
     return {
       label: `${index + 1}. set`,
       reps: repsText(reps || exercise.reps),
-      weight: percent != null ? weightPercentText(percent, exercise.targetWeightKg) : null,
       kind: setTypeName(exercise.setTypes?.[index]),
       drop: drop ? dropText(drop) : null,
     }

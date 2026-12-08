@@ -40,11 +40,10 @@ export function restText(seconds: number): string {
   return rest === 0 ? `${minutes} dk` : `${minutes} dk ${rest} sn`
 }
 
-/** One box of an exercise's set row: which set, its reps, its weight share and its kind. */
+/** One box of an exercise's set row: which set, its reps and its kind. */
 export interface SetCell {
   label: string
   reps: string
-  weight?: string
   type: SetType
 }
 
@@ -60,14 +59,11 @@ export function setCellsOf(exercise: PlanExercise): SetCell[] {
   const perSet = exercise.setReps ?? []
   const kinds = exercise.setTypes ?? []
   if (perSet.length === 0) return [{ label: `${exercise.setCount} set`, reps: exercise.reps, type: 'NORMAL' }]
-  const weights = exercise.setWeightPercents ?? []
-  const withWeight = (cell: SetCell, index: number): SetCell => (weights[index] != null ? { ...cell, weight: `%${weights[index]}` } : cell)
   const marked = kinds.some((kind) => setTypeShort(kind) !== '')
-  const sameWeight = perSet.every((_rep, index) => weights[index] === weights[0])
-  if (!marked && sameWeight && perSet.every((rep) => rep === perSet[0])) {
-    return [withWeight({ label: `${perSet.length} set`, reps: perSet[0], type: 'NORMAL' }, 0)]
+  if (!marked && perSet.every((rep) => rep === perSet[0])) {
+    return [{ label: `${perSet.length} set`, reps: perSet[0], type: 'NORMAL' }]
   }
-  return perSet.map((rep, index) => withWeight({ label: `${index + 1}. set`, reps: rep, type: setTypeOf(kinds[index]) }, index))
+  return perSet.map((rep, index) => ({ label: `${index + 1}. set`, reps: rep, type: setTypeOf(kinds[index]) }))
 }
 
 export interface ExerciseNote {
@@ -128,7 +124,7 @@ function exerciseCard(exercise: PlanExercise, index: number, superset: string | 
     .map((cell) => {
       const color = SET_COLORS[cell.type]
       const kind = cell.type === 'NORMAL' ? '' : `<span class="kind">${escapeHtml(setTypeName(cell.type))}</span>`
-      return `<div class="set" style="background:${color.bg};color:${color.fg}"><span class="setLabel">${escapeHtml(cell.label)}</span><b>${escapeHtml(cell.reps)}</b>${cell.weight ? `<span class="weight">${cell.weight}</span>` : ''}${kind}</div>`
+      return `<div class="set" style="background:${color.bg};color:${color.fg}"><span class="setLabel">${escapeHtml(cell.label)}</span><b>${escapeHtml(cell.reps)}</b>${kind}</div>`
     })
     .join('')
   const meta = [
@@ -237,7 +233,6 @@ export function planHtml(input: PlanHtmlInput, today = new Date()): string {
   .sets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
   .set { border-radius: 7px; padding: 4px 7px; display: flex; gap: 5px; align-items: baseline; }
   .setLabel { font-size: 9px; opacity: .75; }
-  .weight { font-size: 9px; font-weight: 700; }
   .kind { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
   .note { color: #4a3c36; font-size: 10px; margin-top: 5px; }
   .noteLabel { color: #de5424; font-weight: 800; margin-right: 6px; text-transform: uppercase; font-size: 8.5px; letter-spacing: .5px; }

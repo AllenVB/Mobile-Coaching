@@ -31,10 +31,10 @@ describe('set boxes', () => {
     ])
   })
 
-  it('names each set when kinds or weights differ', () => {
-    const cells = setCellsOf(exercise({ setReps: ['12', '8'], setTypes: ['ISINMA', 'NORMAL'], setWeightPercents: [80, null] }))
+  it('names each set when kinds differ', () => {
+    const cells = setCellsOf(exercise({ setReps: ['12', '8'], setTypes: ['ISINMA', 'NORMAL'] }))
     expect(cells).toEqual([
-      { label: '1. set', reps: '12', type: 'ISINMA', weight: '%80' },
+      { label: '1. set', reps: '12', type: 'ISINMA' },
       { label: '2. set', reps: '8', type: 'NORMAL' },
     ])
   })
