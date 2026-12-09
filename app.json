@@ -69,7 +69,7 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Günlük adım sayını koçunla paylaşmak için Apple Sağlık'tan yalnızca adımlarını okuruz.",
-          "NSHealthUpdateUsageDescription": false,
+          "NSHealthUpdateUsageDescription": "KoçHub Apple Sağlık'a veri yazmaz; yalnızca günlük adım sayını okur.",
           "background": false
         }
       ],
