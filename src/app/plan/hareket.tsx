@@ -13,7 +13,7 @@ import { colors, radius, space } from '@/lib/theme'
 import { DROP_PERCENTS, MAX_DROPS, MAX_SETS, SET_TYPES, setTypeDescription, type TrainingPlan } from '@/types/training'
 
 /**
- * One exercise of a training day, new or existing: its sets row by row (reps, kind, weight share; a drop set's drops),
+ * One exercise of a training day, new or existing: its sets row by row (reps, kind; a drop set's drops),
  * clusters, superset with the next one, target weight, rest and a note.
  */
 export default function ExerciseEditor() {
@@ -58,7 +58,6 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
           <View style={styles.headRow}>
             <Text style={[styles.col, { width: 36 }]}>{upper('Set')}</Text>
             <Text style={[styles.col, { flex: 1 }]}>{upper('Tekrar')}</Text>
-            <Text style={[styles.col, { width: 64 }]}>{upper('%')}</Text>
             <Text style={[styles.col, { width: 92 }]}>{upper('Tür')}</Text>
           </View>
           {draft.sets.map((set, index) => (
@@ -73,16 +72,6 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
                   placeholderTextColor={colors.textMuted}
                   maxLength={16}
                   style={[styles.input, { flex: 1, flexBasis: 0, minWidth: 0 }]}
-                />
-                <TextInput
-                  accessibilityLabel={`${index + 1}. set ağırlık yüzdesi`}
-                  value={set.weight}
-                  onChangeText={(weight) => setAt(index, { weight })}
-                  placeholder="—"
-                  placeholderTextColor={colors.textMuted}
-                  keyboardType="number-pad"
-                  maxLength={3}
-                  style={[styles.input, { width: 64 }]}
                 />
                 <Pressable
                   accessibilityRole="button"
@@ -120,7 +109,6 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
             </View>
           ))}
           {draft.sets.length < MAX_SETS ? <Button label="Set ekle" variant="ghost" onPress={() => setDraft(addSet(draft))} /> : null}
-          <Text style={styles.hint}>%: setin ağırlığı, çalışma ağırlığının yüzdesi olarak (boş bırakabilirsin).</Text>
         </Card>
 
         <Card style={{ gap: space.sm }}>

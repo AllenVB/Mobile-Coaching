@@ -1,9 +1,7 @@
 import { clustersToSend, defaultDrop, draftOfCluster, type ClusterDraft } from '@/lib/setSystemDrafts'
 import {
-  DEFAULT_WEIGHT_PERCENT,
   MAX_DROPS,
   MAX_SETS,
-  MAX_WEIGHT_PERCENT,
   type PlanExercise,
   type SetDrop,
   type SetType,
@@ -11,7 +9,7 @@ import {
 } from '@/types/training'
 
 /**
- * An exercise as the coach edits it on the phone: one row per set (reps, kind, weight share and, for a drop set, how it
+ * An exercise as the coach edits it on the phone: one row per set (reps, kind and, for a drop set, how it
  * drops), clusters, superset, target weight, rest and a note. The checks are the server's (SetSystems,
  * UpsertPlanExerciseRequest) and the website's editor (s2000Coaching → components/training/PlanEditor.tsx), so a save
  * the phone allows is one the server takes.
@@ -20,8 +18,6 @@ import {
 export interface SetDraft {
   reps: string
   type: SetType
-  /** "70" for 70 % of the working weight; empty for none. */
-  weight: string
   drop: SetDrop | null
 }
 
@@ -36,7 +32,7 @@ export interface ExerciseDraft {
 }
 
 export function emptySet(reps = ''): SetDraft {
-  return { reps, type: 'NORMAL', weight: '', drop: null }
+  return { reps, type: 'NORMAL', drop: null }
 }
 
 export function emptyExerciseDraft(): ExerciseDraft {
@@ -51,7 +47,6 @@ export function draftOfExercise(exercise: PlanExercise): ExerciseDraft {
     sets: perSet.map((reps, index) => ({
       reps,
       type: exercise.setTypes?.[index] ?? 'NORMAL',
-      weight: exercise.setWeightPercents?.[index] != null ? String(exercise.setWeightPercents[index]) : '',
       drop: exercise.drops?.[index] ?? null,
     })),
     clusters: (exercise.clusters ?? []).map(draftOfCluster),
@@ -63,15 +58,12 @@ export function draftOfExercise(exercise: PlanExercise): ExerciseDraft {
 }
 
 /**
- * Picking a kind for a set: an empty weight box gets that kind's usual share (warm-up 80 %, feeling 50 %, backoff
- * 70 %), and a drop set starts with two drops of the set's own reps, 20 % lighter each time.
+ * Picking a kind for a set: a drop set starts with two drops of the set's own reps, 20 % lighter each time.
  */
 export function withSetType(set: SetDraft, type: SetType): SetDraft {
-  const suggested = DEFAULT_WEIGHT_PERCENT[type]
   return {
     ...set,
     type,
-    weight: set.weight.trim() === '' && suggested != null && type !== 'NORMAL' ? String(suggested) : set.weight,
     drop: type === 'DROP' ? (set.drop ?? defaultDrop(set.reps)) : null,
   }
 }
@@ -101,7 +93,6 @@ export function exerciseInput(draft: ExerciseDraft): { input: UpsertPlanExercise
   if (draft.sets.length === 0 || draft.sets.length > MAX_SETS) return { error: `1 ile ${MAX_SETS} arasında set olmalı.` }
 
   const setReps: string[] = []
-  const setWeightPercents: (number | null)[] = []
   const drops: (SetDrop | null)[] = []
   for (const [index, set] of draft.sets.entries()) {
     const which = `${index + 1}. set`
@@ -109,16 +100,6 @@ export function exerciseInput(draft: ExerciseDraft): { input: UpsertPlanExercise
     if (!reps) return { error: `${which}: tekrarı yaz (örn. 8-10).` }
     if (reps.length > 16) return { error: `${which}: tekrar en fazla 16 karakter olabilir.` }
     setReps.push(reps)
-
-    const weight = set.weight.trim()
-    if (weight === '') setWeightPercents.push(null)
-    else {
-      const percent = Number(weight.replace('%', ''))
-      if (!Number.isInteger(percent) || percent < 1 || percent > MAX_WEIGHT_PERCENT) {
-        return { error: `${which}: ağırlık yüzdesi 1 ile ${MAX_WEIGHT_PERCENT} arasında tam sayı olmalı.` }
-      }
-      setWeightPercents.push(percent)
-    }
 
     if (set.type === 'DROP') {
       const drop = set.drop
@@ -156,7 +137,6 @@ export function exerciseInput(draft: ExerciseDraft): { input: UpsertPlanExercise
       exerciseName: name,
       setReps,
       setTypes: draft.sets.map((set) => set.type),
-      setWeightPercents,
       drops,
       clusters: clusters.clusters,
       supersetWithNext: draft.supersetWithNext,
