@@ -17,8 +17,13 @@
     },
     "android": {
       "package": "me.s2000coaching.app",
-      "permissions": ["android.permission.health.READ_STEPS"],
-      "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
+      "permissions": [
+        "android.permission.health.READ_STEPS"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ff6b2c"
@@ -90,7 +95,11 @@
       "tsconfigPaths": true
     },
     "extra": {
-      "apiBaseUrl": "https://s2000coaching.me"
-    }
+      "apiBaseUrl": "https://s2000coaching.me",
+      "eas": {
+        "projectId": "f292d4fe-af45-4b6c-afda-9df3fc2b8510"
+      }
+    },
+    "owner": "allenvb"
   }
 }
