@@ -87,7 +87,7 @@ export default function SignIn() {
         <View style={styles.brand}>
           <Eyebrow>Süleyman Emre Arlı</Eyebrow>
           <Text style={styles.wordmark}>KoçHub</Text>
-          <Text style={styles.tagline}>Fitness & Yaşam Koçluğu</Text>
+          <Text style={styles.tagline}>Fitness Koçluk Sistemi</Text>
           <Body muted>Programların, kayıtların ve koçunla yazışmaların tek yerde.</Body>
         </View>
 

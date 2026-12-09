@@ -154,7 +154,9 @@ Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığı
 
 ## 9. Mağaza bilgileri
 
-- **Ad:** KoçHub · **Alt başlık:** Fitness & Yaşam Koçluğu (App Store Connect → App Information).
+- **Ad (mağaza):** KoçHub - Fitness Koçluk Sistemi (30 karakter, Apple sınırı) · **Alt başlık:** Antrenman, beslenme ve takip
+  (App Store Connect → App Information; Google Play → Mağaza girişi → Uygulama adı). İkon altındaki ad kısa kalır:
+  KoçHub (iPhone ~12 karakterden sonrasını keser).
 - **App Review için demo hesap:** canlıda bir test öğrencisi aç ve giriş bilgilerini "App Review Information"a yaz
   (uygulamada üye olma yok; hesabı koç açıyor diye not düş).
 - **Gizlilik etiketleri (App Privacy):** Sağlık ve fitness (ölçümler, adım), Fotoğraflar, Ses (sesli mesaj), İletişim bilgisi
