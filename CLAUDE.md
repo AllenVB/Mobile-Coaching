@@ -89,7 +89,7 @@ dönünce (NetInfo) gönderilir; aynı gün+tarih kuyrukta yenisiyle değişir, 
 bekleyenler ve "Şimdi gönder". Çıkışta önbellek silinir, gönderilmemiş kayıtlar sahibine kalır.
 Plan PDF'i: Planlarım'da açık sekmenin planı "PDF olarak paylaş" (`src/components/PdfButton.tsx`); sayfa telefonda
 `src/lib/planHtml.ts` ile HTML olarak çizilir (sitedeki `lib/pdf/planPdf.ts` düzeni), `expo-print` ile PDF olur ve
-paylaşılır (`src/lib/sharePlan.ts`); web önizlemede yazdırma penceresi açılır.
+paylaşılır (`src/lib/sharePlan.ts`); web önizlemede yazdırma penceresi açılır. Yalnızca antrenman planı PDF'i sitedeki yeni tasarım: koyu dikey sayfa, günler alt alta kart, her set kendi kutusunda (set no/tür üstte, tekrar büyük), altında dinlenme/hedef kilo/drop/küme/not (`trainingSheet`, `chipsOf`, `detailsOf`); beslenme ve kardiyo eski açık tasarımda kalır.
 Bildirimler: Planlarım başlığında zil + rozet, liste (`src/app/bildirimler.tsx`; açılınca okundu, sil/temizle).
 Sunucunun web yolları (`linkPath`, push'taki `url`) `src/lib/notificationLinks.ts` ile uygulama ekranına çevrilir.
 "Bu telefonda" (`src/app/hesap/telefon.tsx`, `src/lib/phone.ts`): telefon bildirimi (ham APNs/FCM token →

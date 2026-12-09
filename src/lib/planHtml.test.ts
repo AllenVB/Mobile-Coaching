@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { escapeHtml, exerciseNotes, pdfFileName, planHtml, restText, setCellsOf } from '@/lib/planHtml'
+import { chipsOf, dayTitle, detailsOf, escapeHtml, exerciseNotes, pdfFileName, planHtml, restText, setCellsOf } from '@/lib/planHtml'
 import type { CardioPlan } from '@/types/cardio'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { PlanExercise, TrainingPlan } from '@/types/training'
@@ -55,6 +55,43 @@ describe('notes and text', () => {
 
   it('escapes what people typed', () => {
     expect(escapeHtml('<b>"Ali" & Veli\'</b>')).toBe('&lt;b&gt;&quot;Ali&quot; &amp; Veli&#39;&lt;/b&gt;')
+  })
+})
+
+describe('training sheet', () => {
+  it('makes one box per set, naming marked kinds', () => {
+    expect(chipsOf(exercise({ setReps: ['15', '8'], setTypes: ['ISINMA', 'NORMAL'] }))).toEqual([
+      { label: 'ISINMA', reps: '15', marked: true },
+      { label: '2. SET', reps: '8', marked: false },
+    ])
+    expect(chipsOf(exercise({ setReps: [], setCount: 2, reps: '8-12' })).map((chip) => chip.reps)).toEqual(['8-12', '8-12'])
+  })
+
+  it('explains an exercise: rest, target weight, then the coach’s note', () => {
+    expect(detailsOf(exercise())).toEqual([])
+    expect(detailsOf(exercise({ restSeconds: 90, targetWeightKg: 40, note: 'Yavaş in' }))).toEqual([
+      { label: 'Dinlenme', text: '1 dk 30 sn' },
+      { label: 'Hedef', text: '40 kg' },
+      { label: 'Not', text: 'Yavaş in' },
+    ])
+  })
+
+  it('leaves out a day name that only repeats its number', () => {
+    expect(dayTitle('Gün 2')).toBe('')
+    expect(dayTitle('Göğüs • Biceps')).toBe('Göğüs • Biceps')
+  })
+
+  it('draws the training plan alone as dark day cards', () => {
+    const plan = {
+      id: 't', name: 'Hipertrofi', note: null, template: false, active: true, updatedAt: '2026-12-01T00:00:00Z',
+      days: [{ id: 'd1', dayOrder: 1, name: 'Göğüs', note: null, lastPerformedOn: null, exercises: [exercise({ setReps: ['10', '8'], restSeconds: 90 })] }],
+    } as TrainingPlan
+    const html = planHtml({ memberName: 'Ayşe', training: plan }, new Date('2026-12-02T10:00:00Z'))
+    expect(html).toContain('1 GÜNLÜK ANTRENMAN')
+    expect(html).toContain('1. GÜN')
+    expect(html).toContain('2. SET')
+    expect(html).toContain('Dinlenme')
+    expect(html).toContain('2 Aralık 2026')
   })
 })
 

@@ -199,7 +199,110 @@ function cardioHtml(plan: CardioPlan): string {
   return `<h2>Kardiyo planı · ${escapeHtml(plan.name)}</h2>${plan.note ? `<p class="lead">${escapeHtml(plan.note)}</p>` : ''}<div class="card"><table><tr class="head"><td>Gün</td><td>Aktivite</td><td class="num">Süre</td><td>Şiddet</td></tr>${rows}</table></div>`
 }
 
+/** One set as a box on the training sheet: "1. SET" (or the kind, marked) above, the reps big. */
+export interface SetChip {
+  label: string
+  reps: string
+  marked: boolean
+}
+
+/** One box per set, in order; an exercise written the older way (a count and one reps) repeats that reps. */
+export function chipsOf(exercise: PlanExercise): SetChip[] {
+  const perSet = exercise.setReps && exercise.setReps.length > 0 ? exercise.setReps : Array.from({ length: exercise.setCount }, () => exercise.reps)
+  return perSet.map((reps, index) => {
+    const kind = setTypeShort(exercise.setTypes?.[index])
+    return { label: kind ? kind.toLocaleUpperCase('tr-TR') : `${index + 1}. SET`, reps, marked: kind !== '' }
+  })
+}
+
+/** Labelled lines under an exercise's boxes: rest, target weight, then drops, clusters and the coach's note. */
+export function detailsOf(exercise: PlanExercise): { label: string; text: string }[] {
+  const lines: { label: string; text: string }[] = []
+  if (exercise.restSeconds != null && exercise.restSeconds > 0) lines.push({ label: 'Dinlenme', text: restText(exercise.restSeconds) })
+  if (exercise.targetWeightKg != null && exercise.targetWeightKg > 0) lines.push({ label: 'Hedef', text: `${String(exercise.targetWeightKg).replace('.', ',')} kg` })
+  for (const note of exerciseNotes(exercise)) lines.push({ label: note.label, text: note.text })
+  return lines
+}
+
+/** The part of a day's name worth printing next to "1. GÜN": nothing when the name only repeats the number. */
+export function dayTitle(name: string): string {
+  const trimmed = name.trim()
+  return /^(\d+\s*\.?\s*)?gün\s*\d*$/i.test(trimmed) ? '' : trimmed
+}
+
+/** The training plan alone: dark pages, days one under another, every set in its own box (the site's PDF). */
+function trainingSheet(input: PlanHtmlInput, plan: TrainingPlan, today: Date): string {
+  const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
+  const exerciseCount = days.reduce((total, day) => total + day.exercises.length, 0)
+  const setCount = days.reduce((total, day) => total + day.exercises.reduce((sum, exercise) => sum + chipsOf(exercise).length, 0), 0)
+  const cards = days
+    .map((day, dayIndex) => {
+      const exercises = [...day.exercises].sort((a, b) => a.displayOrder - b.displayOrder)
+      const labels = supersetLabels(exercises)
+      const title = dayTitle(day.name)
+      const rows = exercises
+        .map((exercise) => {
+          const tag = labels.get(exercise.id)
+          const chips = chipsOf(exercise)
+            .map((chip) => `<div class="chip${chip.marked ? ' marked' : ''}"><i>${escapeHtml(chip.label)}</i><b>${escapeHtml(chip.reps)}</b></div>`)
+            .join('')
+          const details = detailsOf(exercise)
+            .map((detail) => `<div class="detail"><em>${escapeHtml(detail.label)}</em><span>${escapeHtml(detail.text)}</span></div>`)
+            .join('')
+          return `<div class="row"><div class="rowName">${tag ? `<span class="tag">${escapeHtml(tag)}</span>` : ''}<b>${escapeHtml(exercise.exercise.name)}</b><div class="count">${chipsOf(exercise).length} SET</div></div><div class="rowSets"><div class="chips">${chips}</div>${details}</div></div>`
+        })
+        .join('')
+      return `<section class="dayCard"><div class="dayHead"><span class="dayTag">${dayIndex + 1}. GÜN</span>${title ? `<span class="dayName">${escapeHtml(title)}</span>` : ''}</div>${day.note ? `<p class="dayNote">${escapeHtml(day.note)}</p>` : ''}${rows || '<p class="dayNote">Bu güne hareket eklenmedi.</p>'}</section>`
+    })
+    .join('')
+  const usesSuperset = days.some((day) => day.exercises.some((exercise) => exercise.supersetWithNext))
+  return `<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(input.memberName)} · Antrenman programı</title>
+<style>
+  @page { margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #0c0b0a; margin: 0; }
+  body { font-family: -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif; color: #faf4ee; font-size: 11px; padding: 14mm 12mm; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .who, .brand { color: #ff6b2c; font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  .site { color: #968c85; font-size: 9px; text-align: right; margin-top: 4px; }
+  h1 { font-size: 24px; margin: 6px 0 4px; letter-spacing: .3px; }
+  h1 span { color: #ff6b2c; }
+  .sub { color: #968c85; font-size: 10.5px; margin-bottom: 14px; }
+  .dayCard { background: #181615; border: 1px solid #2e2a28; border-radius: 12px; padding: 0 14px 4px; margin-bottom: 14px; break-inside: avoid; }
+  .dayHead { display: flex; align-items: center; gap: 10px; padding: 12px 0 10px; border-bottom: 1px solid #2e2a28; }
+  .dayTag { background: #ff6b2c; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; border-radius: 6px; padding: 4px 10px; }
+  .dayName { color: #968c85; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+  .dayNote { color: #968c85; margin: 8px 0; }
+  .row { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid #2e2a28; }
+  .row:first-of-type { border-top: 0; }
+  .rowName { width: 31%; flex: none; }
+  .rowName b { font-size: 12.5px; }
+  .tag { background: #3a241a; color: #ff6b2c; font-size: 8px; font-weight: 800; border-radius: 4px; padding: 1px 5px; margin-right: 5px; }
+  .count { color: #ff6b2c; font-size: 9px; font-weight: 800; letter-spacing: 1px; margin-top: 4px; }
+  .rowSets { flex: 1; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: #262321; border-radius: 7px; width: 58px; padding: 5px 0 6px; text-align: center; }
+  .chip i { display: block; font-style: normal; color: #685f5b; font-size: 7.5px; font-weight: 800; letter-spacing: .6px; }
+  .chip b { display: block; font-size: 15px; margin-top: 2px; }
+  .chip.marked { background: #3a241a; }
+  .chip.marked i { color: #ff6b2c; }
+  .detail { display: flex; gap: 8px; margin-top: 5px; font-size: 9.5px; color: #968c85; }
+  .detail em { flex: none; width: 52px; font-style: normal; color: #ff6b2c; font-size: 7.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding-top: 2px; }
+  .foot { color: #685f5b; font-size: 8.5px; margin-top: 8px; border-top: 1px solid #2e2a28; padding-top: 8px; }
+</style></head>
+<body>
+<div class="top"><div><div class="who">${escapeHtml(input.memberName)}</div></div><div><div class="brand">${escapeHtml(BRAND)}</div><div class="site">s2000coaching.me</div></div></div>
+<h1>${days.length} GÜNLÜK ANTRENMAN <span>PROGRAMI</span></h1>
+<div class="sub">${escapeHtml(plan.name)} · ${days.length} gün · ${exerciseCount} hareket · ${setCount} set</div>
+${plan.note ? `<p class="dayNote">${escapeHtml(plan.note)}</p>` : ''}${cards || '<p class="dayNote">Henüz gün eklenmedi.</p>'}
+<div class="foot">s2000coaching.me · ${escapeHtml(longDate(today))}${usesSuperset ? ' · A1/A2: süper set, dinlenmeden arka arkaya' : ''} · Kutular: setlerin tekrarı</div>
+</body></html>`
+}
+
 export function planHtml(input: PlanHtmlInput, today = new Date()): string {
+  if (input.training && !input.nutrition && !input.cardio) return trainingSheet(input, input.training, today)
   const parts = [input.training ? trainingHtml(input.training) : '', input.nutrition ? nutritionHtml(input.nutrition) : '', input.cardio ? cardioHtml(input.cardio) : '']
   const body = parts.join('') || '<p class="lead">Henüz atanmış bir plan yok.</p>'
   const figures = stats(input)
