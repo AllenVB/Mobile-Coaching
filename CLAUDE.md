@@ -109,7 +109,7 @@ Sorgular `src/lib/coachQueries.ts`. Hesap onayı/şifre/silme henüz sitede.
 Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Profil → Plan şablonları (`src/app/sablonlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama
-`/layout`), hareket (`src/app/plan/hareket.tsx`: set tekrar/tür/% , drop, küme, süper set, dinlenme; doğrulama
+`/layout`), hareket (`src/app/plan/hareket.tsx`: set tekrar/tür, drop, küme, süper set, dinlenme; doğrulama
 `src/lib/exerciseDraft.ts`), beslenme (`NutritionEditor`: hedefler, su, öğün, besin) ve kardiyo (`CardioEditor`, bütün
 olarak kaydedilir); doğrulama `src/lib/planDrafts.ts`, sorgular `src/lib/planQueries.ts`. Her değişiklik planın tamamını
 döner ve listedeki kopyanın yerine geçer.
@@ -139,8 +139,7 @@ değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala
 7. ✅ **İnternet yokken kayıt kuyruğu:** bağlantı yokken antrenman kaydını telefonda sırada tut, bağlantı gelince gönder
    (sitede `frontend/src/lib/offline.ts`).
 8. ✅ **Koç paneli:** Panel ve "Dikkat" listesi; öğrenci dosyası (özet, planlar, takip, bilgiler).
-9. ✅ **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme, ağırlık
-   yüzdesi) ve şablonlar.
+9. ✅ **Koç plan araçları:** plan düzenleme (antrenman, beslenme, kardiyo; set türleri, drop/süper set/küme) ve şablonlar.
 10. ✅ **Koç iletişim araçları:** antrenmana tepki ve yorum, toplu duyuru, zamanlı mesaj, hazır cevaplar.
 11. ✅ **Mağaza derlemesi:** bu uygulama için Codemagic (Mac'siz) ya da EAS derleme ayarı; TestFlight ve Google Play
     dahili test.
