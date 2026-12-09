@@ -13,7 +13,7 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
   ve iş kurallarını kullan. O repo oturuma ekli değilse kullanıcıdan eklemesini iste.
 
 ## Karar verilmiş yapı
-- Uygulamanın adı **KoçHub** (`app.json` name); mağaza alt başlığı ve giriş ekranındaki satır "Fitness & Yaşam Koçluğu".
+- Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağazadaki ad "KoçHub - Fitness Koçluk Sistemi" (App Store Connect / Play Console'dan girilir), giriş ekranındaki satır "Fitness Koçluk Sistemi".
 - Site satış/tanıtım sayfası olacak. Öğrenciler yalnızca bu uygulamadan girecek (sitedeki üye alanı, uygulama App Store
   ve Google Play'de yayınlanınca kapanacak). Koç hem siteden (/yonetim) hem uygulamadan girebilir.
 - Uygulamada üye olma ve satış/ödeme yok (Apple kuralı); satışa giden bağlantı da yok. Öğrencinin hesabını koç açar;
@@ -32,8 +32,8 @@ fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.t
 ölçüm formu yok). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
 (`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
 indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
-günleri çip olarak (gün değişince `router.setParams`). Renk: turuncu sitedeki asıl turuncu (`#ff6b2c`; yumuşak
-`#e0895f` renksiz bulunduğu için geri alındı), `primarySoft` simge/çip arka planı için soluk hali.
+günleri çip olarak (gün değişince `router.setParams`). Renk: sitenin canlı turuncusu (`#ff6b2c`,
+`primarySoft` ikon/çip zemini); kullanıcı yumuşatılmış tonu beğenmedi, geri dönüldü.
 Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
 dosyası → Takip → Kas aynı bileşen `memberId` ile): döndürülebilir 3D kas figürü (`src/components/muscle/`: `three` +
 `@react-three/fiber`, web'de `r3f.ts`, telefonda `r3f.native.ts` + `expo-gl`; `MuscleBody` kas→renk haritası alır).
@@ -56,6 +56,12 @@ Gelişim kaydı (1RM): her antrenmanda her hareketin en güçlü seti, Epley kg 
 ile işaretlenir ve geçen seferle kıyaslanır; Planlarım → "Gelişim kayıtlarım" (`src/app/gecmis/gelisim.tsx`,
 `/api/member/training-stats`, `useTrainingStats`): hareket başına en iyi 1RM, açılınca her antrenmanın en iyi seti
 (kg × tekrar alanları s2000Coaching `feat/session-best-set` ile gelir; yoksa yalnızca 1RM yazılır).
+Yük önerisi (`src/lib/loadSuggestion.ts`, sunucu `TrainingStatsCalculator.suggest` ile aynı kural): kayıt ekranında
+"Geçen sefer"in altında "Bugün X kg dene / ile devam" ve "Çalışma setlerine X kg yaz" (yalnız NORMAL setler, dolu kutuya
+dokunmaz). Geçen seferin en ağır setleri çalışma setidir; hepsi tekrar hedefinin üstüne ulaştıysa ve ort. RPE ≤ 8,5 ise
++2,5 kg (100 kg'dan itibaren +5), RPE > 9 ise aynı kilo, alt hedefin altındaysa aynı kiloda tekrar artır. Tekrar hedefi
+set başına yazıldıysa çalışma setlerinin ortak hedefi (`repTargetOf`; piramitte öneri yok). Koç öğrenci dosyasında
+Takip → Antrenman'ın üstünde "Sonraki antrenman önerileri" (`nextLoads`, aktif plan).
 Kendi programlarım (Planlarım → Antrenman → "Kendi programlarım", `src/app/programlarim/`): öğrenci koçun planının
 yanında en çok 10 program yazar (en çok 7 gün); hareketler yalnızca koçun katalogundan (`/api/member/exercises`), set
 sayısı + aynı tekrar hedefi + dinlenme + not (`src/lib/ownPlan.ts`). Hiçbiri aktif plan olmaz; kayıt ekranı

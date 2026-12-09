@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
@@ -5,6 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
 import { inform } from '@/lib/confirm'
+import { fillWeight, repTargetOf, sessionsBefore, suggestLoad, workingSets } from '@/lib/loadSuggestion'
 import { isNetworkError } from '@/lib/offline'
 import { bestCell, bestSet, bestSetText } from '@/lib/oneRepMax'
 import { useOwnPlans } from '@/lib/ownPlanQueries'
@@ -138,6 +140,11 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
         // The set that counts as this workout's progress record for the exercise, and last time's for comparison.
         const best = bestCell(row)
         const before = previous ? bestSet(previous.sets) : null
+        // Today's weight from last time against the coach's rep target (the server's rule, worked out on the phone).
+        const exerciseRef = { planExerciseId: exercise.id, name: exercise.exercise.name }
+        const load = previous ? suggestLoad(previous, repTargetOf(exercise), sessionsBefore(logs, exerciseRef, date)) : null
+        const working = workingSets(exercise, row.length)
+        const filled = load?.nextWeightKg != null && row.every((cell, index) => !working[index] || cell.weightKg.trim() !== '')
         return (
           <Card key={exercise.id} style={{ gap: space.md }}>
             <View style={styles.head}>
@@ -155,6 +162,26 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
                 {previous.sets.some((set) => set.weightKg != null) ? (
                   <Pressable accessibilityRole="button" onPress={() => setCells((current) => ({ ...current, [exercise.id]: copyWeights(current[exercise.id], previous) }))}>
                     <Text style={styles.copy}>Kiloları aktar</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+            {load && load.kind !== 'INSUFFICIENT' ? (
+              <View style={styles.suggestion}>
+                <View style={styles.suggestionHead}>
+                  <Ionicons name={load.kind === 'INCREASE' ? 'trending-up' : 'repeat'} size={18} color={colors.primary} />
+                  <Text style={styles.suggestionTitle}>
+                    {load.kind === 'INCREASE' ? `Bugün ${kgText(load.nextWeightKg!)} kg dene` : `Bugün ${kgText(load.nextWeightKg!)} kg ile devam`}
+                  </Text>
+                </View>
+                <Text style={styles.suggestionText}>{load.text}</Text>
+                {!filled ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Çalışma setlerine ${kgText(load.nextWeightKg!)} kilo yaz`}
+                    onPress={() => setCells((current) => ({ ...current, [exercise.id]: fillWeight(current[exercise.id], load.nextWeightKg!, working) }))}
+                  >
+                    <Text style={styles.copy}>Çalışma setlerine {kgText(load.nextWeightKg!)} kg yaz</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -255,6 +282,10 @@ const styles = StyleSheet.create({
   previous: { backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md, gap: space.sm },
   previousText: { color: colors.textPrimary, fontSize: 13, lineHeight: 19 },
   copy: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  suggestion: { borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.35)', backgroundColor: colors.primarySoft, borderRadius: radius.md, padding: space.md, gap: space.xs },
+  suggestionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  suggestionTitle: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  suggestionText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
   tableHead: { flexDirection: 'row', gap: space.sm, marginBottom: -space.xs },
   headCell: { flex: 1, flexBasis: 0, minWidth: 0 },
   colLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 },

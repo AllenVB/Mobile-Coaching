@@ -58,7 +58,7 @@ export function seedCells(day: PlanDay, existing?: WorkoutLog): Record<string, C
 
 export interface PreviousSets {
   performedOn: string
-  sets: { setNumber: number; reps: number; weightKg: number | null }[]
+  sets: { setNumber: number; reps: number; weightKg: number | null; rpe?: number | null }[]
 }
 
 /**
@@ -77,7 +77,7 @@ export function previousSets(logs: WorkoutLog[], exercise: { planExerciseId: str
       if (sets.length > 0) {
         return {
           performedOn: log.performedOn,
-          sets: sets.map(({ setNumber, reps, weightKg }) => ({ setNumber, reps, weightKg })).sort((a, b) => a.setNumber - b.setNumber),
+          sets: sets.map(({ setNumber, reps, weightKg, rpe }) => ({ setNumber, reps, weightKg, ...(rpe != null ? { rpe } : {}) })).sort((a, b) => a.setNumber - b.setNumber),
         }
       }
     }
