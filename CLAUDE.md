@@ -13,7 +13,7 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
   ve iş kurallarını kullan. O repo oturuma ekli değilse kullanıcıdan eklemesini iste.
 
 ## Karar verilmiş yapı
-- Uygulamanın adı **KoçHub** (`app.json` name); mağaza alt başlığı ve giriş ekranındaki satır "Fitness & Yaşam Koçluğu".
+- Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağaza alt başlığı ve giriş ekranındaki satır "Fitness & Yaşam Koçluğu".
 - Site satış/tanıtım sayfası olacak. Öğrenciler yalnızca bu uygulamadan girecek (sitedeki üye alanı, uygulama App Store
   ve Google Play'de yayınlanınca kapanacak). Koç hem siteden (/yonetim) hem uygulamadan girebilir.
 - Uygulamada üye olma ve satış/ödeme yok (Apple kuralı); satışa giden bağlantı da yok. Öğrencinin hesabını koç açar;
