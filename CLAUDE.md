@@ -22,7 +22,7 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 
 ## Şu an olanlar
 Öğrenci alt menüsü sitedeki gibi (s2000Coaching #109): Planlar · Ölçüm · **Ana Menü** (ortada yükseltilmiş düğme, uygulama
-burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: selam + zil, altında kendi
+burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: en üstte ince dinlenme sayacı şeridi (`src/components/RestTimer.tsx`, mantık `src/lib/restTimer.ts`: 60/90/120/180 sn, seçim telefonda kalır; basınca akar, bitince titrer ve telefon kilitliyse yerel bildirim `scheduleRestEnd`), selam + zil, altında kendi
 kendine dönen kas figürü amblemi (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün hedef renkleri `weekTints`, alt
 satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra altı kutu: Antrenmanı kaydet
 (önerilen gün; `useTodayWorkout`), Planlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Profil. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
@@ -78,6 +78,7 @@ antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
+Kilo ve ölçü grafikleri (`src/components/tracking/TrendChart.tsx`, kütüphanesiz; mantık `src/lib/trend.ts`): Haftalık sekmesinin üstünde haftalık ölçümler (kilo, bel, göğüs…; `useMeasurements`), Aylık sekmesinde aylık tablo; koçta öğrenci dosyası → Takip → Ölçüm'de ikisi de. Seri başına çip, son değer ve ilk-son farkı, son 12 nokta.
 Öğrenci Ölçüm sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
 enerji/açlık/uyum/not, koç yanıtı; `src/components/tracking/WeeklyCheckView.tsx`), değiştirilemez aylık tablo
 (`tracking/MonthlyView.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `tracking/PhotosView.tsx`); eski
@@ -106,7 +107,7 @@ ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
 iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçta da var (`/api/admin/push/devices`; sunucu tarafı s2000Coaching
 `feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
-Koç Panel sekmesi (`src/app/koc/panel.tsx`): sayılar, hesap silme talepleri, "Dikkat" listesi (neden etiketleri
+Koç Panel sekmesi (`src/app/koc/panel.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
 ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
 Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet (aktif planlar, son durum),
 Planlar, Takip (Antrenman · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Fotoğraf (ilerleme + öğün) · Form (koç yanıtı)),
@@ -126,6 +127,7 @@ yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "
 (en az 1 dk ileri, en çok 60 gün).
 Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
+Ana ekran widget'ı (`expo-widgets` + `@expo/ui`, `app.json` eklentisi, iOS küçük boy + Android 2×2; App Group `group.me.s2000coaching.app`): "Sıradaki antrenman" / "Kaydın hazır ✓" ve "Bu hafta x/y antrenman". Görünüm `src/widgets/TodayWidget.ios.tsx` (SwiftUI) ve `.android.tsx` (Compose), web'de boş `TodayWidget.tsx`; satırlar `src/lib/widgetData.ts`. Ana Menü açılınca `showOnWidget` ile yazılır, çıkışta "Giriş yap"a döner; modül tembel yüklenir (yerel parçası olmayan derlemede çökmez). Widget fonksiyonu ayrı pakette çalışır: yalnızca props ve UI bileşenlerini kullanabilir. Gerçek cihazda doğrulanmadı.
 Mağaza derlemesi: EAS (`eas.json`: `preview` iç dağıtım, `production` mağaza; derleme numaraları EAS'te, otomatik artar),
 `app.config.js` Firebase dosyasını EAS dosya değişkeni `GOOGLE_SERVICES_JSON`'dan alır; sürüm 2.0.0. Adım adım rehber
 `docs/magaza.md`. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.

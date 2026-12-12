@@ -4,10 +4,13 @@ import { StyleSheet, Text, View } from 'react-native'
 import { ScalePicker, Stepper } from '@/components/form'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
 import { formatWeek, recentWeeks, validateWeeklyCheck, weekEnd, weighInDate } from '@/lib/tracking'
-import { useCheckIns, useSaveWeeklyCheck } from '@/lib/trackingQueries'
+import { useCheckIns, useMeasurements, useSaveWeeklyCheck } from '@/lib/trackingQueries'
+import { measurementSeries } from '@/lib/trend'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { CHECK_IN_SCALES, type CheckIn } from '@/types/checkIn'
+
+import { TrendChart } from './TrendChart'
 
 type Scales = Record<(typeof CHECK_IN_SCALES)[number]['key'], number>
 
@@ -18,6 +21,8 @@ type Scales = Record<(typeof CHECK_IN_SCALES)[number]['key'], number>
 export function WeeklyCheckView() {
   const checkIns = useCheckIns()
   const save = useSaveWeeklyCheck()
+  const measurements = useMeasurements()
+  const series = useMemo(() => measurementSeries(measurements.data ?? []), [measurements.data])
   const weeks = useMemo(() => recentWeeks(26), [])
   const [index, setIndex] = useState(0)
   const week = weeks[index]
@@ -54,6 +59,7 @@ export function WeeklyCheckView() {
 
   return (
     <>
+        <TrendChart title="Kilo ve ölçü değişimi" series={series} />
         <Card style={{ gap: space.lg }}>
           <Stepper
             caption={upper(index === 0 ? 'Bu hafta' : 'Hafta')}

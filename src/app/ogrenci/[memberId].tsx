@@ -31,12 +31,14 @@ import {
 } from '@/lib/coachQueries'
 import { confirmAction } from '@/lib/confirm'
 import { nextLoads } from '@/lib/loadSuggestion'
+import { TrendChart } from '@/components/tracking/TrendChart'
 import { ownPlanSummary, prescriptionText } from '@/lib/ownPlan'
 import { useStudentOwnPlans } from '@/lib/ownPlanQueries'
 import type { PlanKind } from '@/lib/planQueries'
 import { longDate, parseDecimal } from '@/lib/profileForm'
 import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
 import { colors, radius, space } from '@/lib/theme'
+import { measurementSeries, monthlySeries } from '@/lib/trend'
 import { dateLabel, kgText, shortDate, todayIso, workoutSummary } from '@/lib/workout'
 import { CHECK_IN_SCALES } from '@/types/checkIn'
 import { slotLabel } from '@/types/mealPhoto'
@@ -294,6 +296,8 @@ function Measurements({ memberId }: { memberId: string }) {
   const monthly = useStudentMonthly(memberId)
   return (
     <>
+      <TrendChart title="Kilo ve ölçü değişimi" series={measurementSeries(measurements.data ?? [])} />
+      <TrendChart title="Aylık ölçü değişimi" series={monthlySeries(monthly.data ?? [])} />
       <Section title="Ölçümler">
         {measurements.isLoading ? <Loading /> : null}
         {measurements.data?.length === 0 ? <Muted>Henüz ölçüm yok.</Muted> : null}

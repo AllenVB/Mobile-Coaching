@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -54,6 +55,22 @@ export default function Panel() {
             <Stat value={dashboard.data.awaitingReply.length} label="Yanıt bekleyen" highlight={dashboard.data.awaitingReply.length > 0} />
           </View>
         ) : null}
+
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Haftalık rapor"
+          onPress={() => router.push('/rapor')}
+          style={({ pressed }) => [styles.report, pressed && { opacity: 0.85 }]}
+        >
+          <View style={styles.reportIcon}>
+            <Ionicons name="bar-chart-outline" size={20} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
+            <Text style={styles.name}>Haftalık rapor</Text>
+            <Text style={styles.detail}>Her öğrencinin haftası: antrenman, takip, kilo, rekorlar</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
 
         {deletions.length > 0 ? (
           <Section title="Hesap silme talepleri">
@@ -179,4 +196,6 @@ const styles = StyleSheet.create({
   reasonText: { fontSize: 12, fontWeight: '700' },
   row: { gap: 2, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
   detail: { color: colors.textSecondary, fontSize: 13 },
+  report: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  reportIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 })

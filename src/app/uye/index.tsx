@@ -1,17 +1,20 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router, type Href } from 'expo-router'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { NotificationBell } from '@/components/NotificationBell'
+import { RestTimer } from '@/components/RestTimer'
 import { MuscleEmblem } from '@/components/muscle/MuscleEmblem'
 import { Eyebrow, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { emblemCaption, weekTints } from '@/lib/muscleVolume'
 import { useMuscleLoad, useTodayWorkout, useUnread } from '@/lib/queries'
+import { showOnWidget } from '@/lib/phone'
 import { firstName } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
+import { widgetLines, workoutsThisWeek } from '@/lib/widgetData'
 
 type IconName = keyof typeof Ionicons.glyphMap
 
@@ -25,6 +28,15 @@ export default function Home() {
   const load = useMuscleLoad(7)
   const unread = useUnread().data?.unread ?? 0
   const tints = useMemo(() => weekTints(load.data), [load.data])
+
+  // The home-screen widget shows the same next day; it is refreshed whenever the app works it out again.
+  const dayName = today.day?.name ?? null
+  const weekWorkouts = workoutsThisWeek(today.logs, today.today)
+  const plannedDays = today.plan?.days.length ?? 0
+  useEffect(() => {
+    if (today.loading) return
+    showOnWidget(widgetLines({ dayName, loggedToday: today.loggedToday, weekWorkouts, plannedDays }))
+  }, [today.loading, dayName, today.loggedToday, weekWorkouts, plannedDays])
 
   const openToday = () => {
     if (today.day) router.push({ pathname: '/kayit/[dayId]', params: { dayId: today.day.id, tarih: today.today } })
@@ -48,6 +60,8 @@ export default function Home() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl tintColor={colors.primary} refreshing={false} onRefresh={() => void load.refetch()} />}
       >
+        <RestTimer />
+
         <View style={styles.header}>
           <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
             <Eyebrow>Ana Menü</Eyebrow>

@@ -30,6 +30,8 @@ function useMemberList<T>(key: string, path: string, sort?: (list: T[]) => T[]) 
 export const useCheckIns = () =>
   useMemberList<CheckIn>('check-ins', '/api/member/check-ins', (list) => [...list].sort((a, b) => b.weekStart.localeCompare(a.weekStart)))
 
+export const useMeasurements = () => useMemberList<Measurement>('measurements', '/api/member/measurements')
+
 export const useMonthlyRecords = () =>
   useMemberList<MonthlyRecord>('monthly-records', '/api/member/monthly-records', (list) => [...list].sort((a, b) => b.period.localeCompare(a.period)))
 

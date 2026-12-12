@@ -75,6 +75,21 @@
       ],
       "react-native-health-connect",
       [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "displayName": "KoçHub",
+              "description": "Sıradaki antrenmanın ve bu haftaki antrenman sayın",
+              "ios": { "supportedFamilies": ["systemSmall"] },
+              "android": { "targetCellWidth": 2, "targetCellHeight": 2 }
+            }
+          ]
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

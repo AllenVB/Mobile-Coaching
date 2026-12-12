@@ -11,6 +11,7 @@ import type { Member, ProgressPhoto } from '@/types/member'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { TrainingPlan, WorkoutLog } from '@/types/training'
+import type { WeeklyReport } from '@/types/weeklyReport'
 
 /**
  * The coach's panel and a student's file, from the same endpoints as the website's /yonetim
@@ -29,6 +30,8 @@ function useCoachQuery<T>(key: unknown[], path: string, enabled = true) {
 
 export const useDashboard = () => useCoachQuery<AdminDashboard>(['dashboard'], '/api/admin/dashboard')
 export const useAttention = () => useCoachQuery<Attention>(['attention'], '/api/admin/attention')
+/** The weekly report of every active student for the week starting `monday`. */
+export const useWeeklyReport = (monday: string) => useCoachQuery<WeeklyReport>(['weekly-report', monday], `/api/admin/reports/weekly?week=${monday}`)
 export const useStudent = (id: string) => useCoachQuery<Member>(['member', id], `/api/admin/members/${id}`)
 
 const memberPath = (id: string, what: string) => `/api/admin/members/${id}/${what}`

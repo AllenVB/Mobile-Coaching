@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
 
 import type { ApiRequest } from '@/lib/api'
+import { SIGNED_OUT_LINES, type WidgetLines } from '@/lib/widgetData'
 import { REMINDER_IDENTIFIERS, parseReminderSettings, scheduledReminders, type ReminderSettings } from '@/lib/reminders'
 
 /**
@@ -100,11 +101,64 @@ export async function applyReminders(settings: ReminderSettings): Promise<void> 
   await AsyncStorage.setItem(REMINDERS_KEY, JSON.stringify(settings))
 }
 
+/** Puts the lines on the home-screen widget; a phone or build without the widget just skips it. */
+export function showOnWidget(lines: WidgetLines): void {
+  if (!phoneFeaturesAvailable) return
+  try {
+    todayWidget()?.updateSnapshot(lines)
+  } catch {
+    // The widget may not have been added to the home screen yet; the app goes on either way.
+  }
+}
+
+type WidgetHandle = { updateSnapshot(lines: WidgetLines): void }
+let widgetHandle: WidgetHandle | null | undefined
+
+/**
+ * The widget module is loaded on first use, not at import: in a build without its native part (Expo Go, an older
+ * development client) loading it throws, and that must not take the app down with it.
+ */
+function todayWidget(): WidgetHandle | null {
+  if (widgetHandle === undefined) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      widgetHandle = (require('@/widgets/TodayWidget') as { default: WidgetHandle }).default
+    } catch {
+      widgetHandle = null
+    }
+  }
+  return widgetHandle
+}
+
+const REST_END_ID = 'rest-end'
+
+/**
+ * Tells the member the rest is over even when the phone is locked. Asks for permission the first time; without it
+ * the timer still runs on screen, just without the notification.
+ */
+export async function scheduleRestEnd(seconds: number): Promise<void> {
+  if (!phoneFeaturesAvailable) return
+  await Notifications.cancelScheduledNotificationAsync(REST_END_ID).catch(() => undefined)
+  const permission = await Notifications.requestPermissionsAsync().catch(() => null)
+  if (!permission?.granted) return
+  await Notifications.scheduleNotificationAsync({
+    identifier: REST_END_ID,
+    content: { title: 'Dinlenme bitti', body: 'Sıradaki sete geç 💪', sound: true, data: { route: '/uye' } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.max(1, Math.round(seconds)) },
+  }).catch(() => undefined)
+}
+
+export async function cancelRestEnd(): Promise<void> {
+  if (!phoneFeaturesAvailable) return
+  await Notifications.cancelScheduledNotificationAsync(REST_END_ID).catch(() => undefined)
+}
+
 /** On sign-out: no reminders, no badge, no notifications for the person who left. */
 export async function forgetPhoneSession(request: ApiRequest, token: string, role: PushRole = 'member'): Promise<void> {
+  showOnWidget(SIGNED_OUT_LINES)
   if (!phoneFeaturesAvailable) return
   await turnOffPush(request, token, role).catch(() => undefined)
-  await Promise.all(REMINDER_IDENTIFIERS.map((identifier) => Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined)))
+  await Promise.all(REMINDER_IDENTIFIERS.concat(REST_END_ID).map((identifier) => Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined)))
   await AsyncStorage.removeItem(REMINDERS_KEY)
   await Notifications.setBadgeCountAsync(0).catch(() => undefined)
 }

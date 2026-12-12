@@ -1,0 +1,117 @@
+import { Ionicons } from '@expo/vector-icons'
+import { useEffect, useState } from 'react'
+import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
+
+import { cancelRestEnd, scheduleRestEnd } from '@/lib/phone'
+import { phoneStore } from '@/lib/phoneStore'
+import { REST_LENGTHS, clockText, parseRestSeconds, restProgress, secondsLeft } from '@/lib/restTimer'
+import { colors, radius, space } from '@/lib/theme'
+
+const LENGTH_KEY = 's2000.restSeconds'
+
+/**
+ * A small rest timer for between sets: one row, the length picked from a few chips, a tap starts it and another
+ * stops it. When it ends the phone vibrates and, locked or not, a notification says so.
+ */
+export function RestTimer() {
+  const [length, setLength] = useState(90)
+  const [endsAt, setEndsAt] = useState<number | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    void phoneStore.getItem(LENGTH_KEY).then((raw) => setLength(parseRestSeconds(raw)))
+  }, [])
+
+  // Redraws while running; the time left comes from the end time, so a slow tick never drifts.
+  useEffect(() => {
+    if (endsAt === null) return
+    const tick = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(tick)
+  }, [endsAt])
+
+  const left = endsAt === null ? length : secondsLeft(endsAt, now)
+  const finished = endsAt !== null && left === 0
+
+  useEffect(() => {
+    if (finished) Vibration.vibrate([0, 400, 200, 400])
+  }, [finished])
+
+  const start = () => {
+    const at = Date.now()
+    setNow(at)
+    setEndsAt(at + length * 1000)
+    void scheduleRestEnd(length)
+  }
+
+  const stop = () => {
+    setEndsAt(null)
+    void cancelRestEnd()
+  }
+
+  const pick = (seconds: number) => {
+    setLength(seconds)
+    void phoneStore.setItem(LENGTH_KEY, String(seconds))
+  }
+
+  const running = endsAt !== null && !finished
+  const label = finished ? 'Dinlenme bitti' : running ? 'Dinleniyorsun' : 'Dinlenme sayacı'
+
+  return (
+    <View style={[styles.bar, finished && styles.barDone]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={running ? `Dinlenme sayacını durdur, ${clockText(left)} kaldı` : `Dinlenme sayacını başlat, ${clockText(length)}`}
+        onPress={running || finished ? stop : start}
+        style={({ pressed }) => [styles.main, pressed && { opacity: 0.8 }]}
+      >
+        <View style={[styles.button, running && styles.buttonRunning]}>
+          <Ionicons name={running ? 'stop' : finished ? 'checkmark' : 'play'} size={16} color={running ? colors.textPrimary : colors.canvas} />
+        </View>
+        <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
+          <Text style={styles.label} numberOfLines={1}>{label}</Text>
+          {running ? (
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${restProgress(endsAt, now, length) * 100}%` }]} />
+            </View>
+          ) : null}
+        </View>
+        <Text style={[styles.clock, finished && { color: colors.primary }]}>{clockText(left)}</Text>
+      </Pressable>
+
+      {running || finished ? null : (
+        <View style={styles.chips}>
+          {REST_LENGTHS.map((seconds) => (
+            <Pressable
+              key={seconds}
+              accessibilityRole="button"
+              accessibilityState={{ selected: seconds === length }}
+              accessibilityLabel={`${seconds} saniye`}
+              onPress={() => pick(seconds)}
+              hitSlop={4}
+              style={[styles.chip, seconds === length && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, seconds === length && styles.chipTextOn]}>{seconds}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: space.sm, paddingHorizontal: space.sm },
+  barDone: { borderColor: colors.primary },
+  main: { flex: 1, flexBasis: 0, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  button: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  buttonRunning: { backgroundColor: colors.surfaceHigh },
+  label: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
+  clock: { color: colors.textPrimary, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  track: { height: 4, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.primary },
+  chips: { flexDirection: 'row', gap: 4 },
+  chip: { paddingHorizontal: 7, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh },
+  chipOn: { backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary },
+  chipText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
+  chipTextOn: { color: colors.primary },
+})

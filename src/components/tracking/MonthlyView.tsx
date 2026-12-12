@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { Stepper } from '@/components/form'
@@ -8,7 +8,10 @@ import { decimalText, emptyMonthlyDraft, firstFreeMonth, monthLabel, recentMonth
 import { useCreateMonthlyRecord, useMonthlyRecords } from '@/lib/trackingQueries'
 import { upper } from '@/lib/text'
 import { colors, space } from '@/lib/theme'
+import { monthlySeries } from '@/lib/trend'
 import { FIGURES, type MonthlyRecord } from '@/types/monthlyRecord'
+
+import { TrendChart } from './TrendChart'
 
 /**
  * The monthly table, as on the website's Ölçümlerim: filled once a month and fixed after a confirmed save (only the coach
@@ -18,7 +21,8 @@ export function MonthlyView() {
   const records = useMonthlyRecords()
   const create = useCreateMonthlyRecord()
   const months = recentMonths(24)
-  const existing = records.data ?? []
+  const existing = useMemo(() => records.data ?? [], [records.data])
+  const series = useMemo(() => monthlySeries(existing), [existing])
   const [period, setPeriod] = useState<string | null>(null)
   const current = period ?? firstFreeMonth(existing)
   const index = Math.max(0, months.indexOf(current))
@@ -43,6 +47,7 @@ export function MonthlyView() {
   if (records.isLoading) return <Loading />
   return (
     <>
+      <TrendChart title="Aylık ölçü değişimi" series={series} />
       <Card style={{ gap: space.lg }}>
         <Stepper
           caption={upper('Ay')}
