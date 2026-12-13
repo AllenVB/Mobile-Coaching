@@ -13,9 +13,10 @@ import { useOwnPlans } from '@/lib/ownPlanQueries'
 import { exercisesOf } from '@/lib/plan'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
+import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
 import { buildWorkout, copyWeights, dateLabel, kgText, previousSets, previousText, seedCells, shiftDay, shortDate, todayIso, type Cell } from '@/lib/workout'
-import type { PlanDay, WorkoutLog } from '@/types/training'
+import type { PlanDay, SetType, WorkoutLog } from '@/types/training'
 
 /**
  * Logging a training day: pick the date (today, or an earlier day), write kg and reps per set, save. A date that already
@@ -200,7 +201,12 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
                       {upper(`${index + 1}. set`)}
                       {best?.index === index ? ' ★' : ''}
                     </Text>
-                    {target ? <Text style={styles.target}>{target.reps.replace(' tekrar', '')}{target.kind !== 'çalışma' ? ` · ${target.kind}` : ''}</Text> : null}
+                    {target ? (
+                      <Text style={styles.target}>
+                        {target.reps.replace(' tekrar', '')}
+                        {target.kind !== 'çalışma' ? <Text style={[styles.targetKind, { color: kindColor(target.type) }]}> · {target.kind}</Text> : null}
+                      </Text>
+                    ) : null}
                   </View>
                   <TextInput
                     value={cell.weightKg}
@@ -295,6 +301,7 @@ const styles = StyleSheet.create({
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   setLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   target: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  targetKind: { fontWeight: '800' },
   input: {
     // flexBasis 0 and minWidth 0: the kg and reps boxes share the row equally instead of the first one taking it.
     flex: 1,
@@ -311,3 +318,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 })
+
+/** The kind's word under the set number; the deep shade is a fill colour, so as text it uses the brand's deep orange. */
+function kindColor(type: SetType): string {
+  const tone = setToneOf(type)
+  return tone === 'hard' ? colors.primaryDeep : SET_TONE_COLORS[tone].fg
+}

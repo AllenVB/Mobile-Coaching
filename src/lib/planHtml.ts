@@ -1,5 +1,6 @@
 import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan } from '@/types/cardio'
 import { DAY_TYPES, hasTargets, mealCalories, mealsOfDay, targetsOf, type NutritionPlan } from '@/types/nutrition'
+import { SET_TONE_PAPER, setToneOf } from '@/lib/setTone'
 import {
   SET_TYPES,
   clusterText,
@@ -87,14 +88,14 @@ export function exerciseNotes(exercise: PlanExercise, nextName?: string): Exerci
   return notes
 }
 
-/** The colour of a set's box by its kind, on paper. */
+/** The colour of a set's box by its kind, on paper: warm-up/feel pale, working orange, failure/drop deep. */
 export const SET_COLORS: Record<SetType, { bg: string; fg: string }> = {
-  NORMAL: { bg: '#f5f2ef', fg: '#181615' },
-  ISINMA: { bg: '#fff4d6', fg: '#8a5a00' },
-  HISSETME: { bg: '#e6f1ff', fg: '#1d5aa6' },
-  TUKENIS: { bg: '#ffe3dc', fg: '#b3361a' },
-  BACKOFF: { bg: '#e7f6ec', fg: '#1f7a42' },
-  DROP: { bg: '#f1e6ff', fg: '#6b2fb3' },
+  NORMAL: SET_TONE_PAPER[setToneOf('NORMAL')],
+  ISINMA: SET_TONE_PAPER[setToneOf('ISINMA')],
+  HISSETME: SET_TONE_PAPER[setToneOf('HISSETME')],
+  TUKENIS: SET_TONE_PAPER[setToneOf('TUKENIS')],
+  BACKOFF: SET_TONE_PAPER[setToneOf('BACKOFF')],
+  DROP: SET_TONE_PAPER[setToneOf('DROP')],
 }
 
 function longDate(date: Date): string {

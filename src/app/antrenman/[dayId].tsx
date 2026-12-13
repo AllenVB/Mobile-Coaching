@@ -5,7 +5,9 @@ import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { exercisesOf } from '@/lib/plan'
 import { useTrainingPlan } from '@/lib/queries'
 import { upper } from '@/lib/text'
+import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
+import type { SetType } from '@/types/training'
 
 /** One training day to read in the gym: each exercise as a card, one line per set, then its notes. */
 export default function TrainingDay() {
@@ -44,7 +46,7 @@ export default function TrainingDay() {
                     <Text style={styles.setLabel}>{upper(set.label)}</Text>
                     <Text style={styles.setReps}>{set.reps}</Text>
                     {set.weight ? <Text style={styles.setWeight}>{set.weight}</Text> : null}
-                    <Text style={styles.setKind}>{set.kind}</Text>
+                    <Text style={[styles.setKind, toneStyle(set.type)]}>{set.kind}</Text>
                     {set.drop ? <Text style={styles.drop}>↳ {set.drop}</Text> : null}
                   </View>
                 ))}
@@ -88,9 +90,14 @@ const styles = StyleSheet.create({
   setLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1, width: 52 },
   setReps: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   setWeight: { color: colors.primary, fontSize: 14, fontWeight: '800' },
-  setKind: { color: colors.textSecondary, fontSize: 13, fontWeight: '600', marginLeft: 'auto' },
+  setKind: { fontSize: 12, fontWeight: '800', marginLeft: 'auto', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   drop: { color: colors.textSecondary, fontSize: 13, width: '100%', paddingLeft: 64 },
   note: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md },
   noteLabel: { color: colors.primary, fontSize: 13, fontWeight: '800', minWidth: 64 },
   noteText: { flex: 1, color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
 })
+
+function toneStyle(type: SetType) {
+  const tone = SET_TONE_COLORS[setToneOf(type)]
+  return { color: tone.fg, backgroundColor: tone.bg, borderColor: tone.border }
+}

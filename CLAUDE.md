@@ -62,6 +62,7 @@ dokunmaz). Geçen seferin en ağır setleri çalışma setidir; hepsi tekrar hed
 +2,5 kg (100 kg'dan itibaren +5), RPE > 9 ise aynı kilo, alt hedefin altındaysa aynı kiloda tekrar artır. Tekrar hedefi
 set başına yazıldıysa çalışma setlerinin ortak hedefi (`repTargetOf`; piramitte öneri yok). Koç öğrenci dosyasında
 Takip → Antrenman'ın üstünde "Sonraki antrenman önerileri" (`nextLoads`, aktif plan).
+Set türü renkleri (`src/lib/setTone.ts`): ısınma ve hissetme soluk turuncu, çalışma ve backoff ortalama turuncu, tükeniş ve drop koyu turuncu (dolu, beyaz yazı); antrenman günü, kayıt ekranı, plan düzenleyici ve PDF aynı tonları kullanır.
 Kendi programlarım (Planlarım → Antrenman → "Kendi programlarım", `src/app/programlarim/`): öğrenci koçun planının
 yanında en çok 10 program yazar (en çok 7 gün); hareketler yalnızca koçun katalogundan (`/api/member/exercises`), set
 sayısı + aynı tekrar hedefi + dinlenme + not (`src/lib/ownPlan.ts`). Hiçbiri aktif plan olmaz; kayıt ekranı

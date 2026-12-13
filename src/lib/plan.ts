@@ -6,6 +6,7 @@ import {
   weightPercentText,
   type PlanDay,
   type PlanExercise,
+  type SetType,
 } from '@/types/training'
 
 /** "90 sn", "2 dk", "2 dk 30 sn". */
@@ -29,6 +30,7 @@ export interface SetRow {
   weight: string | null
   /** "çalışma", "ısınma"… — every set is named. */
   kind: string
+  type: SetType
   /** The drop set's instructions under the set. */
   drop: string | null
 }
@@ -44,6 +46,7 @@ export function setRowsOf(exercise: PlanExercise): SetRow[] {
       reps: repsText(reps || exercise.reps),
       weight: percent != null ? weightPercentText(percent, exercise.targetWeightKg) : null,
       kind: setTypeName(exercise.setTypes?.[index]),
+      type: exercise.setTypes?.[index] ?? 'NORMAL',
       drop: drop ? dropText(drop) : null,
     }
   })

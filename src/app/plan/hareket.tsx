@@ -9,8 +9,9 @@ import { confirmAction } from '@/lib/confirm'
 import { addSet, draftOfExercise, emptyExerciseDraft, exerciseInput, removeSet, withSetType, type ExerciseDraft, type SetDraft } from '@/lib/exerciseDraft'
 import { usePlans, useTrainingPlanEdits } from '@/lib/planQueries'
 import { upper } from '@/lib/text'
+import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
-import { DROP_PERCENTS, MAX_DROPS, MAX_SETS, SET_TYPES, setTypeDescription, type TrainingPlan } from '@/types/training'
+import { DROP_PERCENTS, MAX_DROPS, MAX_SETS, SET_TYPES, setTypeDescription, type SetType, type TrainingPlan } from '@/types/training'
 
 /**
  * One exercise of a training day, new or existing: its sets row by row (reps, kind, weight share; a drop set's drops),
@@ -88,9 +89,9 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
                   accessibilityRole="button"
                   accessibilityLabel={`${index + 1}. set türü: ${SET_TYPES.find((entry) => entry.value === set.type)?.label}`}
                   onPress={() => setOpen(open === index ? null : index)}
-                  style={[styles.kind, set.type !== 'NORMAL' && styles.kindMarked]}
+                  style={[styles.kind, kindBox(set.type)]}
                 >
-                  <Text style={[styles.kindText, set.type !== 'NORMAL' && { color: colors.primary }]} numberOfLines={1}>
+                  <Text style={[styles.kindText, { color: SET_TONE_COLORS[setToneOf(set.type)].fg }]} numberOfLines={1}>
                     {set.type === 'NORMAL' ? 'çalışma' : SET_TYPES.find((entry) => entry.value === set.type)?.short}
                   </Text>
                 </Pressable>
@@ -243,7 +244,6 @@ const styles = StyleSheet.create({
   setNo: { width: 36, color: colors.textPrimary, fontSize: 15, fontWeight: '800', textAlign: 'center' },
   input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, fontSize: 15 },
   kind: { width: 92, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  kindMarked: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.1)' },
   kindText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   kindPanel: { gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center' },
@@ -259,3 +259,8 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.sm, minHeight: 36 },
   stepLabel: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
 })
+
+function kindBox(type: SetType) {
+  const tone = SET_TONE_COLORS[setToneOf(type)]
+  return { backgroundColor: tone.bg, borderColor: tone.border }
+}
