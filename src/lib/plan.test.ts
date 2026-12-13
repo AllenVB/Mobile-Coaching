@@ -26,12 +26,11 @@ describe('plan reading', () => {
     expect(repsText('max')).toBe('max')
   })
 
-  it('gives one row per set with its kind, weight share and drop', () => {
+  it('gives one row per set with its kind and drop', () => {
     const rows = setRowsOf(
       exercise({
         setReps: ['10', '8', '8'],
         setTypes: ['ISINMA', 'NORMAL', 'DROP'],
-        setWeightPercents: [70, 100, null],
         drops: [null, null, { count: 2, reps: '8-10', percent: 25 }],
         targetWeightKg: 80,
       }),
@@ -41,7 +40,6 @@ describe('plan reading', () => {
       ['2. set', '8 tekrar', 'çalışma'],
       ['3. set', '8 tekrar', 'drop'],
     ])
-    expect(rows[0].weight).toContain('%70')
     expect(rows[2].drop).toContain('2 düşüş')
   })
 

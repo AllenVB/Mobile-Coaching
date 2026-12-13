@@ -6,7 +6,7 @@ import type { PlanExercise } from '@/types/training'
 const base = () => ({ ...emptyExerciseDraft(), name: 'Squat' })
 
 describe('exercise editor', () => {
-  it('sends sets, kinds, weights and the rest as the server takes them', () => {
+  it('sends sets, kinds and the rest as the server takes them', () => {
     const draft = { ...base(), targetWeight: '62,5', rest: '120', note: ' Dizler dışa ' }
     draft.sets[0] = withSetType(draft.sets[0], 'ISINMA')
     expect(exerciseInput(draft)).toEqual({
@@ -14,7 +14,6 @@ describe('exercise editor', () => {
         exerciseName: 'Squat',
         setReps: ['10', '10', '10'],
         setTypes: ['ISINMA', 'NORMAL', 'NORMAL'],
-        setWeightPercents: [80, null, null],
         drops: [null, null, null],
         clusters: [],
         supersetWithNext: false,
@@ -25,10 +24,8 @@ describe('exercise editor', () => {
     })
   })
 
-  it('fills the usual weight share once, and starts a drop set with two 20 % drops of its reps', () => {
-    const set = { reps: '8', type: 'NORMAL' as const, weight: '', drop: null }
-    expect(withSetType(set, 'BACKOFF').weight).toBe('70')
-    expect(withSetType({ ...set, weight: '65' }, 'BACKOFF').weight).toBe('65')
+  it('starts a drop set with two 20 % drops of its reps', () => {
+    const set = { reps: '8', type: 'NORMAL' as const, drop: null }
     expect(withSetType(set, 'DROP')).toMatchObject({ type: 'DROP', drop: { count: 2, reps: '8', percent: 20 } })
     expect(withSetType(withSetType(set, 'DROP'), 'NORMAL').drop).toBeNull()
   })
@@ -38,9 +35,6 @@ describe('exercise editor', () => {
     const noReps = base()
     noReps.sets[1] = { ...noReps.sets[1], reps: '' }
     expect(exerciseInput(noReps)).toEqual({ error: '2. set: tekrarı yaz (örn. 8-10).' })
-    const badWeight = base()
-    badWeight.sets[0] = { ...badWeight.sets[0], weight: '250' }
-    expect(exerciseInput(badWeight)).toHaveProperty('error', '1. set: ağırlık yüzdesi 1 ile 200 arasında tam sayı olmalı.')
     const badDrop = base()
     badDrop.sets[2] = { ...withSetType(badDrop.sets[2], 'DROP'), drop: { count: 2, reps: '8', percent: 80 } }
     expect(exerciseInput(badDrop)).toHaveProperty('error', '3. set drop set: ağırlık düşüşü %5 ile %60 arasında olmalı.')
