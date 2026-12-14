@@ -9,14 +9,23 @@ import { colors, radius, space } from '@/lib/theme'
 
 const LENGTH_KEY = 's2000.restSeconds'
 
+/** Asks a running screen's timer to start: `seconds` (null: the length picked on the chips); a new `id` each time. */
+export interface RestRequest {
+  id: number
+  seconds: number | null
+}
+
 /**
  * A small rest timer for between sets: one row, the length picked from a few chips, a tap starts it and another
- * stops it. When it ends the phone vibrates and, locked or not, a notification says so.
+ * stops it. When it ends the phone vibrates and, locked or not, a notification says so. The log screen also starts it
+ * itself when a set is ticked (`request`), with that exercise's rest.
  */
-export function RestTimer() {
+export function RestTimer({ request }: { request?: RestRequest | null }) {
   const [length, setLength] = useState(90)
   const [endsAt, setEndsAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
+  // The length of the rest running now: the picked one, or the exercise's when the log screen started it.
+  const [runLength, setRunLength] = useState(90)
 
   useEffect(() => {
     void phoneStore.getItem(LENGTH_KEY).then((raw) => setLength(parseRestSeconds(raw)))
@@ -36,12 +45,21 @@ export function RestTimer() {
     if (finished) Vibration.vibrate([0, 400, 200, 400])
   }, [finished])
 
-  const start = () => {
+  const start = (seconds = length) => {
     const at = Date.now()
     setNow(at)
-    setEndsAt(at + length * 1000)
-    void scheduleRestEnd(length)
+    setEndsAt(at + seconds * 1000)
+    setRunLength(seconds)
+    void scheduleRestEnd(seconds)
   }
+
+  // A set ticked on the log screen: rest starts with that exercise's time, without changing the picked length.
+  useEffect(() => {
+    if (!request) return
+    start(request.seconds ?? length)
+    // Only a new request starts it; `length` changing on its own must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request?.id])
 
   const stop = () => {
     setEndsAt(null)
@@ -61,7 +79,7 @@ export function RestTimer() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={running ? `Dinlenme sayacını durdur, ${clockText(left)} kaldı` : `Dinlenme sayacını başlat, ${clockText(length)}`}
-        onPress={running || finished ? stop : start}
+        onPress={running || finished ? stop : () => start()}
         style={({ pressed }) => [styles.main, pressed && { opacity: 0.8 }]}
       >
         <View style={[styles.button, running && styles.buttonRunning]}>
@@ -71,7 +89,7 @@ export function RestTimer() {
           <Text style={styles.label} numberOfLines={1}>{label}</Text>
           {running ? (
             <View style={styles.track}>
-              <View style={[styles.fill, { width: `${restProgress(endsAt, now, length) * 100}%` }]} />
+              <View style={[styles.fill, { width: `${restProgress(endsAt, now, runLength) * 100}%` }]} />
             </View>
           ) : null}
         </View>

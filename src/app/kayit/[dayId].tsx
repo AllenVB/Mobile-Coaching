@@ -1,26 +1,33 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { useMemo, useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { RestTimer, type RestRequest } from '@/components/RestTimer'
 import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
+import { useAuth } from '@/lib/auth'
 import { inform } from '@/lib/confirm'
 import { fillWeight, repTargetOf, sessionsBefore, suggestLoad, workingSets } from '@/lib/loadSuggestion'
 import { isNetworkError } from '@/lib/offline'
 import { bestCell, bestSet, bestSetText } from '@/lib/oneRepMax'
 import { useOwnPlans } from '@/lib/ownPlanQueries'
 import { exercisesOf } from '@/lib/plan'
+import { phoneStore } from '@/lib/phoneStore'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
+import { completeSet, isSetDone, setFill, volumeChangeText, workoutProgress } from '@/lib/setEntry'
 import { upper } from '@/lib/text'
 import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
 import { buildWorkout, copyWeights, dateLabel, kgText, previousSets, previousText, seedCells, shiftDay, shortDate, todayIso, type Cell } from '@/lib/workout'
+import { draftStillWanted, fitDraft, isBlank, readDraft, removeDraft, signatureOf, writeDraft } from '@/lib/workoutDraft'
 import type { PlanDay, SetType, WorkoutLog } from '@/types/training'
 
 /**
- * Logging a training day: pick the date (today, or an earlier day), write kg and reps per set, save. A date that already
- * has a log for this day opens filled in, and saving replaces it.
+ * Logging a training day: pick the date (today, or an earlier day), write kg and reps per set. Each set's ✓ fills its
+ * empty boxes with what they show greyed and starts the rest timer at the bottom. Every change is kept on the phone,
+ * and leaving the screen or the app sends it to the server (a re-send replaces the day's log), so nothing is lost
+ * without pressing a button. A date that already has a log for this day opens filled in.
  */
 export default function LogWorkout() {
   const { dayId, tarih } = useLocalSearchParams<{ dayId: string; tarih?: string }>()
@@ -41,6 +48,7 @@ export default function LogWorkout() {
   // Offline with nothing kept from before: log without last time's numbers rather than not at all.
   const pastLogs = logs.data ?? (logs.isError && isNetworkError(logs.error) ? [] : undefined)
   const existing = pastLogs?.find((log) => log.dayId === dayId && log.performedOn === date)
+  const [rest, setRest] = useState<RestRequest | null>(null)
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -85,8 +93,13 @@ export default function LogWorkout() {
         {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
         {logs.isError && !pastLogs ? <ErrorText>{logs.error.message}</ErrorText> : null}
         {!finding && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
-        {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={pastLogs} /> : null}
+        {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={pastLogs} onRest={(seconds) => setRest({ id: Date.now(), seconds })} /> : null}
       </ScrollView>
+      {day ? (
+        <View style={styles.restBar}>
+          <RestTimer request={rest} />
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   )
 }
@@ -101,12 +114,111 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   )
 }
 
-function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; existing?: WorkoutLog; logs: WorkoutLog[] }) {
+type SaveState = { kind: 'idle' } | { kind: 'sent'; at: number } | { kind: 'queued' } | { kind: 'failed' }
+
+function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: string; existing?: WorkoutLog; logs: WorkoutLog[]; onRest: (seconds: number | null) => void }) {
   const save = useSaveWorkout()
+  const { session } = useAuth()
+  const memberId = session?.role === 'member' ? session.member.id : null
   const [cells, setCells] = useState<Record<string, Cell[]>>(() => seedCells(day, existing))
   const [note, setNote] = useState(existing?.note ?? '')
   const [error, setError] = useState<string | null>(null)
+  const [saveState, setSaveState] = useState<SaveState>({ kind: 'idle' })
+  // Until the phone's draft has been read, nothing is written over it.
+  const [restored, setRestored] = useState(false)
   const items = useMemo(() => exercisesOf(day), [day])
+
+  // The latest values for what runs on leaving (focus lost, app sent to the background, screen closed).
+  const latest = useRef({ cells, note })
+  latest.current = { cells, note }
+  const sent = useRef<string | null>(null)
+  const finishing = useRef(false)
+  // What is on its way to the server: leaving fires more than one event, and one send is enough.
+  const sending = useRef<string | null>(null)
+
+  // A draft left on the phone (the app closed mid-workout) opens where it was left.
+  useEffect(() => {
+    if (!memberId) {
+      setRestored(true)
+      return
+    }
+    let live = true
+    void readDraft(phoneStore, memberId, day.id, date)
+      .then((draft) => {
+        if (!live || !draft || !draftStillWanted(draft, existing !== undefined)) return
+        setCells(fitDraft(day, draft.cells))
+        setNote(draft.note)
+        sent.current = draft.sentSignature
+        if (draft.sentSignature !== null) setSaveState({ kind: 'sent', at: draft.savedAt })
+      })
+      .catch(() => undefined)
+      .finally(() => live && setRestored(true))
+    return () => {
+      live = false
+    }
+    // Read once per day and date; the log list refetching after a save must not reload it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memberId, day.id, date])
+
+  // Every change is kept on the phone a moment after the last keystroke.
+  useEffect(() => {
+    if (!restored || !memberId || finishing.current) return
+    const timer = setTimeout(() => {
+      if (finishing.current) return
+      if (isBlank(cells, note) && sent.current === null) {
+        void removeDraft(phoneStore, memberId, day.id, date).catch(() => undefined)
+        return
+      }
+      void writeDraft(phoneStore, memberId, day.id, date, { cells, note, savedAt: Date.now(), sentSignature: sent.current }).catch(() => undefined)
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [cells, note, restored, memberId, day.id, date])
+
+  /** Sends what is written when it changed since the last send; quietly, the member is on their way elsewhere. */
+  const sendQuietly = useRef(() => {})
+  sendQuietly.current = () => {
+    if (!restored || finishing.current) return
+    const result = buildWorkout(day, date, latest.current.cells, latest.current.note)
+    if ('error' in result) return
+    const signature = signatureOf(result.input)
+    if (signature === sent.current || signature === sending.current) return
+    sending.current = signature
+    save
+      .mutateAsync(result.input)
+      .then(({ queued }) => {
+        // Offline it waits in the queue, which sends it later; the draft stays "not sent" until then.
+        if (queued) {
+          setSaveState({ kind: 'queued' })
+          return
+        }
+        sent.current = signature
+        setSaveState({ kind: 'sent', at: Date.now() })
+        if (memberId) {
+          void writeDraft(phoneStore, memberId, day.id, date, { ...latest.current, savedAt: Date.now(), sentSignature: signature }).catch(() => undefined)
+        }
+      })
+      .catch(() => setSaveState({ kind: 'failed' }))
+      .finally(() => {
+        if (sending.current === signature) sending.current = null
+      })
+  }
+
+  // Leaving the screen (another tab, back) or the app going to the background saves without a button.
+  useFocusEffect(
+    useCallback(() => {
+      return () => sendQuietly.current()
+    }, []),
+  )
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') sendQuietly.current()
+    })
+    return () => {
+      subscription.remove()
+      // Another date or day picked: what was written for this one goes too.
+      sendQuietly.current()
+    }
+  }, [])
 
   if (items.length === 0) return <Empty title="Bu güne henüz hareket eklenmedi" />
 
@@ -116,25 +228,54 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
     setCells((current) => ({ ...current, [exerciseId]: current[exerciseId].map((cell, at) => (at === index ? { ...cell, ...patch } : cell)) }))
   }
 
-  const submit = () => {
+  const finish = () => {
     setError(null)
     const result = buildWorkout(day, date, cells, note)
     if ('error' in result) {
       setError(result.error)
       return
     }
+    finishing.current = true
     save.mutate(result.input, {
       onSuccess: ({ queued }) => {
+        if (memberId) void removeDraft(phoneStore, memberId, day.id, date).catch(() => undefined)
         // Offline: the workout waits on the phone; Kayıtlarım says so until it has gone.
         if (queued) inform('İnternet yok', 'Antrenmanın telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.')
         router.replace('/gecmis/antrenman')
       },
+      onError: () => {
+        finishing.current = false
+      },
     })
   }
 
+  const progress = workoutProgress(day, cells, logs, date)
+  const volumeChange = volumeChangeText(progress)
+
   return (
     <View style={{ gap: space.md }}>
-      {existing ? <Text style={styles.warning}>Bu tarihte bu gün için kaydın var; değerler onunla dolu. Kaydedersen güncellenir.</Text> : null}
+      <View style={styles.progressCard}>
+        <View style={styles.progressHead}>
+          <Text style={styles.progressTitle}>
+            {progress.doneSets}/{progress.totalSets} set
+          </Text>
+          {progress.volumeKg > 0 ? <Text style={styles.progressVolume}>{kgText(progress.volumeKg)} kg hacim</Text> : null}
+        </View>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${progress.totalSets > 0 ? (progress.doneSets / progress.totalSets) * 100 : 0}%` }]} />
+        </View>
+        {volumeChange || progress.records > 0 ? (
+          <Text style={styles.progressText}>
+            {volumeChange}
+            {volumeChange && progress.records > 0 ? ' · ' : ''}
+            {progress.records > 0 ? <Text style={{ color: colors.primary, fontWeight: '800' }}>★ {progress.records} harekette gelişim kaydı</Text> : null}
+          </Text>
+        ) : null}
+        <Text style={styles.saveText}>{saveText(saveState)}</Text>
+      </View>
+      {existing && sent.current === null && saveState.kind === 'idle' ? (
+        <Text style={styles.warning}>Bu tarihte bu gün için kaydın var; değerler onunla dolu. Değiştirdiklerin kendiliğinden kaydedilir.</Text>
+      ) : null}
       {items.map(({ exercise, badge, sets }) => {
         const previous = previousSets(logs, { planExerciseId: exercise.id, name: exercise.exercise.name }, date)
         const row = cells[exercise.id] ?? []
@@ -146,6 +287,8 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
         const load = previous ? suggestLoad(previous, repTargetOf(exercise), sessionsBefore(logs, exerciseRef, date)) : null
         const working = workingSets(exercise, row.length)
         const filled = load?.nextWeightKg != null && row.every((cell, index) => !working[index] || cell.weightKg.trim() !== '')
+        const types = sets.map((set) => set.type)
+        const suggestedKg = load && load.kind !== 'INSUFFICIENT' ? load.nextWeightKg : null
         return (
           <Card key={exercise.id} style={{ gap: space.md }}>
             <View style={styles.head}>
@@ -153,6 +296,9 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
                 <Text style={styles.badgeText}>{badge}</Text>
               </View>
               <Text style={styles.name}>{exercise.exercise.name}</Text>
+              <Text style={styles.count}>
+                {row.filter(isSetDone).length}/{row.length}
+              </Text>
             </View>
             {previous ? (
               <View style={styles.previous}>
@@ -191,11 +337,30 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
               <Text style={[styles.colLabel, { width: 74 }]}>{upper('Set')}</Text>
               <Text style={[styles.colLabel, styles.headCell]}>{upper('Kilo (kg)')}</Text>
               <Text style={[styles.colLabel, styles.headCell]}>{upper('Tekrar')}</Text>
+              <View style={{ width: 44 }} />
             </View>
             {row.map((cell, index) => {
               const target = sets[index]
+              const targetReps = target ? target.reps.replace(' tekrar', '') : null
+              const fill = setFill({ row, index, types, target: targetReps, previous, suggestedKg })
+              const done = isSetDone(cell)
+              const tick = () => {
+                if (done) {
+                  // Untick: the reps go, the weight stays for the next try.
+                  change(exercise.id, index, { reps: '' })
+                  return
+                }
+                if (fill.reps === '') {
+                  inform('Tekrar sayısını yaz', 'Bu set için önceden bir tekrar bilgisi yok; kaç tekrar yaptığını kutuya yaz.')
+                  return
+                }
+                setError(null)
+                setCells((current) => ({ ...current, [exercise.id]: completeSet(current[exercise.id], index, fill) }))
+                const last = exercise === items[items.length - 1].exercise && index === row.length - 1
+                if (!last) onRest(exercise.restSeconds ?? null)
+              }
               return (
-                <View key={index} style={styles.setRow}>
+                <View key={index} style={[styles.setRow, done && styles.setRowDone]}>
                   <View style={{ width: 74 }}>
                     <Text style={[styles.setLabel, best?.index === index && { color: colors.primary }]}>
                       {upper(`${index + 1}. set`)}
@@ -203,7 +368,7 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
                     </Text>
                     {target ? (
                       <Text style={styles.target}>
-                        {target.reps.replace(' tekrar', '')}
+                        {targetReps}
                         {target.kind !== 'çalışma' ? <Text style={[styles.targetKind, { color: kindColor(target.type) }]}> · {target.kind}</Text> : null}
                       </Text>
                     ) : null}
@@ -212,22 +377,34 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
                     value={cell.weightKg}
                     onChangeText={(text) => change(exercise.id, index, { weightKg: text.replace(/[^\d.,]/g, '') })}
                     keyboardType="decimal-pad"
-                    placeholder={previous?.sets.find((set) => set.setNumber === index + 1)?.weightKg?.toLocaleString('tr-TR') ?? 'kg'}
+                    placeholder={fill.weightKg || 'kg'}
                     placeholderTextColor={colors.textMuted}
                     accessibilityLabel={`${exercise.exercise.name} ${index + 1}. set kilo`}
                     style={styles.input}
                     maxLength={6}
+                    selectTextOnFocus
                   />
                   <TextInput
                     value={cell.reps}
                     onChangeText={(text) => change(exercise.id, index, { reps: text.replace(/\D/g, '') })}
                     keyboardType="number-pad"
-                    placeholder={target ? target.reps.replace(' tekrar', '') : 'tekrar'}
+                    placeholder={fill.reps || 'tekrar'}
                     placeholderTextColor={colors.textMuted}
                     accessibilityLabel={`${exercise.exercise.name} ${index + 1}. set tekrar`}
                     style={styles.input}
                     maxLength={4}
+                    selectTextOnFocus
                   />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={done ? `${exercise.exercise.name} ${index + 1}. set yapıldı, geri al` : `${exercise.exercise.name} ${index + 1}. set yapıldı olarak işaretle`}
+                    accessibilityState={{ checked: done }}
+                    onPress={tick}
+                    hitSlop={4}
+                    style={({ pressed }) => [styles.tick, done && styles.tickDone, pressed && { opacity: 0.8 }]}
+                  >
+                    <Ionicons name="checkmark" size={22} color={done ? colors.canvas : colors.textMuted} />
+                  </Pressable>
                 </View>
               )
             })}
@@ -263,14 +440,30 @@ function Logger({ day, date, existing, logs }: { day: PlanDay; date: string; exi
         />
       </View>
       {error ? <ErrorText>{error}</ErrorText> : null}
-      {save.isError ? <ErrorText>{save.error.message}</ErrorText> : null}
-      <Button label={existing ? 'Kaydı güncelle' : 'Antrenmanı kaydet'} onPress={submit} busy={save.isPending} />
+      {save.isError && saveState.kind !== 'failed' ? <ErrorText>{save.error.message}</ErrorText> : null}
+      <Button label="Antrenmanı bitir" onPress={finish} busy={save.isPending && finishing.current} />
+      <Text style={styles.finishHint}>Bitirmesen de yazdıkların kaybolmaz: telefonda saklanır, ekrandan çıkınca kendiliğinden kaydedilir.</Text>
     </View>
   )
 }
 
+/** The line under the progress bar: where what is written stands. */
+function saveText(state: SaveState): string {
+  switch (state.kind) {
+    case 'sent':
+      return `✓ Kaydedildi · ${new Date(state.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`
+    case 'queued':
+      return 'İnternet yok: telefonda bekliyor, bağlantı gelince gönderilecek'
+    case 'failed':
+      return 'Sunucuya kaydedilemedi; yazdıkların telefonda duruyor'
+    default:
+      return 'Yazdıkların telefonda saklanıyor; ekrandan çıkınca kendiliğinden kaydedilir'
+  }
+}
+
 const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.md, paddingBottom: 120 },
+  content: { padding: space.lg, gap: space.md, paddingBottom: 40 },
+  restBar: { paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.md, backgroundColor: colors.canvas, borderTopWidth: 1, borderTopColor: colors.border },
   step: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: -space.xs },
   chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center', maxWidth: '100%' },
@@ -298,7 +491,20 @@ const styles = StyleSheet.create({
   record: { borderLeftWidth: 3, borderLeftColor: colors.primary, paddingLeft: space.md, gap: 2 },
   recordText: { color: colors.textPrimary, fontSize: 13, lineHeight: 19 },
   recordHint: { color: colors.textMuted, fontSize: 12 },
-  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.md, marginHorizontal: -6, paddingHorizontal: 6, paddingVertical: 2 },
+  setRowDone: { backgroundColor: 'rgba(255, 107, 44, 0.07)' },
+  tick: { width: 44, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  tickDone: { backgroundColor: colors.primary, borderColor: colors.primary },
+  count: { color: colors.textMuted, fontSize: 13, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  progressCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.md, gap: space.sm },
+  progressHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm },
+  progressTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  progressVolume: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  progressText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
+  track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.primary },
+  saveText: { color: colors.textMuted, fontSize: 12 },
+  finishHint: { color: colors.textMuted, fontSize: 12, textAlign: 'center', lineHeight: 17 },
   setLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   target: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
   targetKind: { fontWeight: '800' },
