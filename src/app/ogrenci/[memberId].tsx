@@ -43,7 +43,7 @@ import { dateLabel, kgText, shortDate, todayIso, workoutSummary } from '@/lib/wo
 import { CHECK_IN_SCALES } from '@/types/checkIn'
 import { slotLabel } from '@/types/mealPhoto'
 import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type Member, type MemberGender } from '@/types/member'
-import { FIGURES } from '@/types/monthlyRecord'
+import { FIGURES, formatDay } from '@/types/monthlyRecord'
 import type { WorkoutLog } from '@/types/training'
 
 const SECTIONS: { value: StudentSection; label: string }[] = [
@@ -309,20 +309,20 @@ function Measurements({ memberId }: { memberId: string }) {
             return <Row key={row.id} label={shortDate(row.measuredOn)} value={`${decimalText(row.weightKg)} kg${extras.length ? ` · ${extras.join(' / ')} cm` : ''}`} />
           })}
       </Section>
-      <Section title="Aylık tablolar">
+      <Section title="Ölçü tabloları">
         {monthly.isLoading ? <Loading /> : null}
-        {monthly.data?.length === 0 ? <Muted>Henüz aylık tablo yok.</Muted> : null}
+        {monthly.data?.length === 0 ? <Muted>Henüz ölçü tablosu yok.</Muted> : null}
         {[...(monthly.data ?? [])]
-          .sort((a, b) => b.period.localeCompare(a.period))
+          .sort((a, b) => b.recordedOn.localeCompare(a.recordedOn))
           .map((record) => (
             <View key={record.id} style={{ gap: space.xs }}>
-              <Text style={styles.title}>{monthLabel(record.period)}</Text>
+              <Text style={styles.title}>{formatDay(record.recordedOn)}</Text>
               {FIGURES.filter((figure) => record[figure.key] !== null).map((figure) => (
                 <Row key={figure.key} label={figure.label} value={`${decimalText(record[figure.key] as number)} ${figure.unit}`} />
               ))}
             </View>
           ))}
-        <Muted>Aylık tablodaki bir yanlışı şimdilik sitedeki panelden düzeltebilirsin.</Muted>
+        <Muted>Tablodaki bir yanlışı şimdilik sitedeki panelden düzeltebilirsin.</Muted>
       </Section>
     </>
   )

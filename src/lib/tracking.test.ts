@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   emptyMonthlyDraft,
-  firstFreeMonth,
   mealDays,
   missingPoses,
   photosByMonth,
   mondayOf,
-  recentMonths,
   recentWeeks,
+  countInMonth,
   validateMonthly,
   validateWeeklyCheck,
   weighInDate,
@@ -48,23 +47,30 @@ describe('weekly check', () => {
   })
 })
 
-describe('monthly table', () => {
-  it('lists months back from this one across the new year', () => {
-    expect(recentMonths(3, '2026-01-15')).toEqual(['2026-01', '2025-12', '2025-11'])
+describe('body table', () => {
+  const day = (recordedOn: string) => ({ period: recordedOn.slice(0, 7), recordedOn })
+
+  it('counts the tables a month holds', () => {
+    expect(countInMonth([day('2026-12-02'), day('2026-12-09'), day('2026-11-30')], '2026-12')).toBe(2)
   })
 
-  it('suggests the newest month without a table', () => {
-    expect(firstFreeMonth([{ period: '2026-12' }, { period: '2026-11' }], '2026-12-02')).toBe('2026-10')
-    expect(firstFreeMonth([], '2026-12-02')).toBe('2026-12')
-  })
-
-  it('needs at least one figure, a number in each filled one, and refuses a month already saved', () => {
+  it('needs at least one figure, a number in each filled one, and refuses a day already saved', () => {
     const draft = emptyMonthlyDraft()
-    expect(validateMonthly('2026-12', draft, [])).toEqual({ error: 'En az bir değer gir.' })
-    expect(validateMonthly('2026-12', { ...draft, waistCm: 'abc' }, [])).toEqual({ error: 'Bel Çevresi için geçerli bir sayı gir.' })
-    expect(validateMonthly('2026-12', { ...draft, weightKg: '80' }, [{ period: '2026-12' }])).toHaveProperty('error')
-    const ok = validateMonthly('2026-12', { ...draft, weightKg: '80,4', waistCm: '84' }, [])
-    expect(ok).toMatchObject({ input: { period: '2026-12', weightKg: 80.4, waistCm: 84, heightCm: null } })
+    expect(validateMonthly('2026-12-02', draft, [], '2026-12-16')).toEqual({ error: 'En az bir değer gir.' })
+    expect(validateMonthly('2026-12-02', { ...draft, waistCm: 'abc' }, [], '2026-12-16')).toEqual({ error: 'Bel Çevresi için geçerli bir sayı gir.' })
+    expect(validateMonthly('2026-12-02', { ...draft, weightKg: '80' }, [day('2026-12-02')], '2026-12-16')).toHaveProperty('error')
+    const ok = validateMonthly('2026-12-02', { ...draft, weightKg: '80,4', waistCm: '84' }, [], '2026-12-16')
+    expect(ok).toMatchObject({ input: { recordedOn: '2026-12-02', weightKg: 80.4, waistCm: 84, heightCm: null } })
+  })
+
+  it('allows four a month and refuses a fifth, and a day in the future', () => {
+    const draft = { ...emptyMonthlyDraft(), weightKg: '80' }
+    const four = [day('2026-12-02'), day('2026-12-07'), day('2026-12-11'), day('2026-12-15')]
+    expect(validateMonthly('2026-12-16', draft, four.slice(0, 3), '2026-12-16')).toHaveProperty('input')
+    expect(validateMonthly('2026-12-16', draft, four, '2026-12-16')).toEqual({
+      error: '12/2026 için en fazla 4 kayıt girilebilir. Düzeltme için koçuna yaz.',
+    })
+    expect(validateMonthly('2026-12-17', draft, [], '2026-12-16')).toEqual({ error: 'Gelecekteki bir gün için veri girilemez.' })
   })
 })
 

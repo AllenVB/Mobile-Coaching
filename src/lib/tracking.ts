@@ -1,4 +1,4 @@
-import { parseFigure, FIGURES, type FigureKey, type MonthlyRecord, type MonthlyRecordInput } from '@/types/monthlyRecord'
+import { parseFigure, FIGURES, MAX_PER_MONTH, formatDay, formatPeriod, type FigureKey, type MonthlyRecord, type MonthlyRecordInput } from '@/types/monthlyRecord'
 import { todayIso } from '@/lib/workout'
 
 /**
@@ -13,7 +13,7 @@ export interface WeekRange {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-function shift(iso: string, days: number): string {
+export function shift(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d) + days * DAY_MS).toISOString().slice(0, 10)
 }
@@ -79,19 +79,9 @@ export function monthOf(today: string = todayIso()): string {
   return today.slice(0, 7)
 }
 
-/** This month and the `count - 1` before it, newest first ("2026-12", "2026-11", …). The future cannot be entered. */
-export function recentMonths(count: number, today: string = todayIso()): string[] {
-  const [year, month] = monthOf(today).split('-').map(Number)
-  return Array.from({ length: count }, (_, index) => {
-    const date = new Date(Date.UTC(year, month - 1 - index, 1))
-    return date.toISOString().slice(0, 7)
-  })
-}
-
-/** The newest month that has no table yet. */
-export function firstFreeMonth(existing: readonly Pick<MonthlyRecord, 'period'>[], today: string = todayIso()): string {
-  const taken = new Set(existing.map((row) => row.period))
-  return recentMonths(240, today).find((month) => !taken.has(month)) ?? monthOf(today)
+/** How many tables a month already holds. */
+export function countInMonth(existing: readonly Pick<MonthlyRecord, 'period'>[], period: string): number {
+  return existing.filter((row) => row.period === period).length
 }
 
 /** "Aralık 2026" */
@@ -106,19 +96,24 @@ export function emptyMonthlyDraft(): MonthlyDraft {
 }
 
 /**
- * The monthly table: every figure is optional but at least one is needed, and a month that already has a table is
- * refused (a saved table can only be corrected by the coach).
+ * A body table: every figure is optional but at least one is needed. A day that already has a table is refused, and
+ * so is a fifth table in one month (a saved table can only be corrected by the coach); the server checks the same.
  */
 export function validateMonthly(
-  period: string,
+  date: string,
   draft: MonthlyDraft,
-  existing: readonly Pick<MonthlyRecord, 'period'>[],
+  existing: readonly Pick<MonthlyRecord, 'period' | 'recordedOn'>[],
+  today: string = todayIso(),
 ): { input: MonthlyRecordInput } | { error: string } {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return { error: 'Bir ay seç.' }
-  if (existing.some((row) => row.period === period)) {
-    return { error: `${monthLabel(period)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçuna yaz.` }
+  if (!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date)) return { error: 'Ölçümü yaptığın günü seç.' }
+  if (date > today) return { error: 'Gelecekteki bir gün için veri girilemez.' }
+  if (existing.some((row) => row.recordedOn === date)) {
+    return { error: `${formatDay(date)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçuna yaz.` }
   }
-  const input = { period } as MonthlyRecordInput
+  if (countInMonth(existing, date.slice(0, 7)) >= MAX_PER_MONTH) {
+    return { error: `${formatPeriod(date.slice(0, 7))} için en fazla ${MAX_PER_MONTH} kayıt girilebilir. Düzeltme için koçuna yaz.` }
+  }
+  const input = { recordedOn: date } as MonthlyRecordInput
   let filled = 0
   for (const figure of FIGURES) {
     const parsed = parseFigure(draft[figure.key])
