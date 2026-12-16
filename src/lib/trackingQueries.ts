@@ -33,7 +33,7 @@ export const useCheckIns = () =>
 export const useMeasurements = () => useMemberList<Measurement>('measurements', '/api/member/measurements')
 
 export const useMonthlyRecords = () =>
-  useMemberList<MonthlyRecord>('monthly-records', '/api/member/monthly-records', (list) => [...list].sort((a, b) => b.period.localeCompare(a.period)))
+  useMemberList<MonthlyRecord>('monthly-records', '/api/member/monthly-records', (list) => [...list].sort((a, b) => b.recordedOn.localeCompare(a.recordedOn)))
 
 export const useProgressPhotos = () =>
   useMemberList<ProgressPhoto>('photos', '/api/member/photos', (list) => [...list].sort((a, b) => b.takenOn.localeCompare(a.takenOn)))

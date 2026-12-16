@@ -1,5 +1,5 @@
 import { decimalText } from '@/lib/tracking'
-import { FIGURES, formatPeriod, type FigureKey, type MonthlyRecord } from '@/types/monthlyRecord'
+import { FIGURES, type FigureKey, type MonthlyRecord } from '@/types/monthlyRecord'
 import { MEASURE_FIELDS, type MeasureKey, type Measurement } from '@/types/measurement'
 
 /**
@@ -38,7 +38,7 @@ export function measurementSeries(rows: readonly Measurement[]): TrendSeries[] {
 
 /** The monthly table's figures as series, height left out (it does not change). */
 export function monthlySeries(records: readonly MonthlyRecord[]): TrendSeries[] {
-  const sorted = [...records].sort((a, b) => a.period.localeCompare(b.period))
+  const sorted = [...records].sort((a, b) => a.recordedOn.localeCompare(b.recordedOn))
   return FIGURES.filter((figure) => figure.key !== 'heightCm')
     .map((figure) => ({
       key: figure.key,
@@ -46,7 +46,7 @@ export function monthlySeries(records: readonly MonthlyRecord[]): TrendSeries[] 
       unit: figure.unit,
       points: sorted
         .filter((record) => record[figure.key as FigureKey] !== null)
-        .map((record) => ({ label: formatPeriod(record.period), value: Number(record[figure.key as FigureKey]) })),
+        .map((record) => ({ label: `${record.recordedOn.slice(8, 10)}.${record.recordedOn.slice(5, 7)}`, value: Number(record[figure.key as FigureKey]) })),
     }))
     .filter((series) => series.points.length > 0)
 }

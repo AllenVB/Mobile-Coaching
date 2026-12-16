@@ -82,7 +82,7 @@ paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgu
 kuralı `src/lib/password.ts` (siteden kopya).
 Kilo ve ölçü grafikleri (`src/components/tracking/TrendChart.tsx`, kütüphanesiz; mantık `src/lib/trend.ts`): Haftalık sekmesinin üstünde haftalık ölçümler (kilo, bel, göğüs…; `useMeasurements`), Aylık sekmesinde aylık tablo; koçta öğrenci dosyası → Takip → Ölçüm'de ikisi de. Seri başına çip, son değer ve ilk-son farkı, son 12 nokta.
 Öğrenci Ölçüm sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
-enerji/açlık/uyum/not, koç yanıtı; `src/components/tracking/WeeklyCheckView.tsx`), değiştirilemez aylık tablo
+enerji/açlık/uyum/not, koç yanıtı; `src/components/tracking/WeeklyCheckView.tsx`), değiştirilemez ölçü tablosu (ayda en çok 4, her biri kendi gününde; grafik güne göre)
 (`tracking/MonthlyView.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `tracking/PhotosView.tsx`); eski
 `takip/haftalik|olcumler|fotograflar` yolları sekmeye yönlenir. Öğün
 fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/lib/tracking.ts`, sorgular
