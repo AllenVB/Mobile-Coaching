@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
 import type { Member, UpdateMyProfileBody } from '@/types/member'
+import type { Membership } from '@/types/membership'
 
 /**
  * The member's own account, as the website's profile page uses it (s2000Coaching → frontend/src/api/memberAuthApi.ts).
@@ -74,5 +75,16 @@ export function useChangeCoachPassword() {
   return useMutation({
     mutationFn: (body: { currentPassword: string; newPassword: string }) => request<void>('/api/admin/auth/password', { method: 'POST', body, keepSessionOn401: true }),
     onSuccess: () => signOut(),
+  })
+}
+
+/** The member's packages, newest first; empty until the coach (or a purchase on the website) adds one. */
+export function useMemberships() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'memberships'],
+    queryFn: async () => (await request<Membership[]>('/api/member/memberships')) ?? [],
+    enabled: session?.role === 'member',
   })
 }

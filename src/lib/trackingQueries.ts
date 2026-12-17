@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApi, useAuth } from '@/lib/auth'
 import { appendFile } from '@/lib/photoFile'
 import type { CheckIn, UpsertCheckInInput } from '@/types/checkIn'
+import type { Intake } from '@/types/intake'
 import type { MealPhoto, MealSlot } from '@/types/mealPhoto'
 import type { Measurement, UpsertMeasurementInput } from '@/types/measurement'
 import type { PhotoPose, ProgressPhoto } from '@/types/member'
@@ -90,3 +91,6 @@ export function useDeleteMealPhoto() {
   const request = useApi()
   return useInvalidating(['meal-photos'], (id: string) => request<void>(`/api/member/meal-photos/${id}`, { method: 'DELETE' }))
 }
+
+/** The daily food and water log (calories, macros, water, training or rest day), read for Ana Menü's calorie card and last records. */
+export const useIntake = () => useMemberList<Intake>('intake', '/api/member/intake')

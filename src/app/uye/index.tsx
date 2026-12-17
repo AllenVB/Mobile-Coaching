@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { MonthSummary, RecentRecords, RenewalNotice, TodayCards } from '@/components/home/HomeCards'
 import { NotificationBell } from '@/components/NotificationBell'
 import { RestTimer } from '@/components/RestTimer'
 import { MuscleEmblem } from '@/components/muscle/MuscleEmblem'
@@ -27,6 +28,7 @@ export default function Home() {
   const today = useTodayWorkout()
   const load = useMuscleLoad(7)
   const unread = useUnread().data?.unread ?? 0
+  const consented = Boolean(session?.member.healthDataConsentAt)
   const tints = useMemo(() => weekTints(load.data), [load.data])
 
   // The home-screen widget shows the same next day; it is refreshed whenever the app works it out again.
@@ -70,6 +72,8 @@ export default function Home() {
           <NotificationBell />
         </View>
 
+        <RenewalNotice />
+
         <MuscleEmblem tints={tints} caption={emblemCaption(load.data)} onPress={() => router.push('/kas-haritasi')} />
 
         <View style={styles.grid}>
@@ -96,6 +100,14 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
+
+        {consented ? (
+          <>
+            <TodayCards />
+            <RecentRecords today={today.today} />
+            <MonthSummary today={today.today} />
+          </>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   )
