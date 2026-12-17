@@ -25,7 +25,7 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: en üstte ince dinlenme sayacı şeridi (`src/components/RestTimer.tsx`, mantık `src/lib/restTimer.ts`: 60/90/120/180 sn, seçim telefonda kalır; basınca akar, bitince titrer ve telefon kilitliyse yerel bildirim `scheduleRestEnd`), selam + zil, altında kendi
 kendine dönen kas figürü amblemi (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün hedef renkleri `weekTints`, alt
 satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra altı kutu: Antrenmanı kaydet
-(önerilen gün; `useTodayWorkout`), Planlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Profil. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
+(önerilen gün; `useTodayWorkout`), Planlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Profil. Kutuların altında sitenin Ana Menü'sündeki kartlar (`src/components/home/HomeCards.tsx`, mantık `src/lib/homeData.ts`; yalnızca sağlık verisi rızası varsa): Bugünün antrenmanı, Bugünün kalorisi (`useIntake`, `/api/member/intake`), haftanın 7 dairesi, Son kayıtlarım (antrenman · beslenme), Son 30 gün; üstte üyelik bitiyorsa tek satır uyarı (`useMemberships`, ödeme bağlantısı yok). Randevu şeridi henüz yok. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
 fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
 (`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
