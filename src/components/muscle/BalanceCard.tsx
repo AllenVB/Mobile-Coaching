@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Card } from '@/components/ui'
 import { setsText } from '@/lib/muscleMap'
 import { balances } from '@/lib/muscleVolume'

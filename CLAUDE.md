@@ -31,7 +31,7 @@ fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.t
 (`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
 ölçüm formu yok). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
 (`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
-indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
+indir, hesabımı sil); koçun Site sekmesi de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
 günleri çip olarak (gün değişince `router.setParams`). Renk: sitenin canlı turuncusu (`#ff6b2c`,
 `primarySoft` ikon/çip zemini); kullanıcı yumuşatılmış tonu beğenmedi, geri dönüldü.
 Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
@@ -109,13 +109,13 @@ ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
 iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçta da var (`/api/admin/push/devices`; sunucu tarafı s2000Coaching
 `feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
-Koç Panel sekmesi (`src/app/koc/panel.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
+Koç Panel sekmesi (`src/app/koc/index.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
 ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
 Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet (aktif planlar, son durum),
 Planlar, Takip (Antrenman · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Fotoğraf (ilerleme + öğün) · Form (koç yanıtı)),
 Bilgiler (düzenleme + koç notları). `?sekme=haftalik` gibi eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`).
 Sorgular `src/lib/coachQueries.ts`. Hesap onayı/şifre/silme henüz sitede.
-Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Profil → Plan şablonları (`src/app/sablonlar.tsx`), ikisi de
+Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki şablonlar (`src/app/koc/planlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama
 `/layout`), hareket (`src/app/plan/hareket.tsx`: set tekrar/tür, drop, küme, süper set, dinlenme; doğrulama
@@ -127,13 +127,14 @@ yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "
 (`src/components/ThreadTools.tsx`, Chat'in `composerTools`'u); Mesajlar → Araçlar (`src/app/iletisim.tsx`): toplu duyuru
 (şimdi ya da zamanlı), tüm zamanlanmış mesajlar, hazır cevaplar, karşılama mesajı. Zaman doğrulaması `src/lib/schedule.ts`
 (en az 1 dk ileri, en çok 60 gün).
-Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
+Koç alt menüsü sitedeki gibi Panel · Öğrenci · Plan · Mesaj · Site (`src/app/koc/_layout.tsx`; Satış sitede kalır). Site şimdilik hesap (bildirim, şifre, çıkış; `koc/site.tsx`).
+Koç: Öğrenciler (arama; `koc/ogrenciler.tsx`), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Ana ekran widget'ı (`expo-widgets` + `@expo/ui`, `app.json` eklentisi, iOS küçük boy + Android 2×2; App Group `group.me.s2000coaching.app`): "Sıradaki antrenman" / "Kaydın hazır ✓" ve "Bu hafta x/y antrenman". Görünüm `src/widgets/TodayWidget.ios.tsx` (SwiftUI) ve `.android.tsx` (Compose), web'de boş `TodayWidget.tsx`; satırlar `src/lib/widgetData.ts`. Ana Menü açılınca `showOnWidget` ile yazılır, çıkışta "Giriş yap"a döner; modül tembel yüklenir (yerel parçası olmayan derlemede çökmez). Widget fonksiyonu ayrı pakette çalışır: yalnızca props ve UI bileşenlerini kullanabilir. Gerçek cihazda doğrulanmadı.
 Mağaza derlemesi: EAS (`eas.json`: `preview` iç dağıtım, `production` mağaza; derleme numaraları EAS'te, otomatik artar),
 `app.config.js` Firebase dosyasını EAS dosya değişkeni `GOOGLE_SERVICES_JSON`'dan alır; sürüm 2.0.0. Adım adım rehber
 `docs/magaza.md`. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
-Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
+Görünüm: sitenin yazı tipleri — başlık ve büyük sayılar Bricolage Grotesque (`fontFamily: DISPLAY`), gövde Plus Jakarta Sans (`src/lib/fonts.ts`, dosyalar `src/lib/fontAssets.ts`, kök `_layout` `useFonts` ile yükler). React Native'in `Text`/`TextInput`'u yerine her yerde `@/components/Text` kullanılır (fontWeight'e göre doğru font dosyasını seçer). İkonlar sitenin SVG çizgi ikonları (`src/components/icons.tsx`, `<Icon name=… />`, `react-native-svg`); Ionicons kullanılmıyor. Alt menü sitedeki kapsül (`TabBar`, `src/components/tabs.tsx`: cam kapsül, seçili bölüm baloncukta, öğrencide ortada yükseltilmiş Ana Menü). `assets/` altında ikon, adaptive ikon, açılış ekranı.
 Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
 değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.
 

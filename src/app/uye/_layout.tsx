@@ -4,7 +4,7 @@ import NetInfo from '@react-native-community/netinfo'
 import { AppState } from 'react-native'
 import { Tabs } from 'expo-router/tabs'
 
-import { centerTabIcon, tabIcon, tabScreenOptions } from '@/components/tabs'
+import { TabBar, tabScreenOptions } from '@/components/tabs'
 import { useApi, useAuth } from '@/lib/auth'
 import { useFlushPendingLogs, useUnread } from '@/lib/queries'
 import { homeOf } from '@/lib/session'
@@ -22,12 +22,26 @@ export default function MemberLayout() {
   if (session === undefined) return null
   if (session?.role !== 'member') return <Redirect href={homeOf(session)} />
   return (
-    <Tabs screenOptions={tabScreenOptions}>
-      <Tabs.Screen name="planlar" options={{ title: 'Planlar', tabBarIcon: tabIcon('barbell', 'barbell-outline') }} />
-      <Tabs.Screen name="takip" options={{ title: 'Ölçüm', tabBarIcon: tabIcon('pulse', 'pulse-outline') }} />
-      <Tabs.Screen name="index" options={{ title: 'Ana Menü', tabBarIcon: centerTabIcon, tabBarAccessibilityLabel: 'Ana Menü' }} />
-      <Tabs.Screen name="mesajlar" options={{ title: 'Mesajlar', tabBarIcon: tabIcon('chatbubbles', 'chatbubbles-outline'), tabBarBadge: unread > 0 ? unread : undefined }} />
-      <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: tabIcon('person', 'person-outline') }} />
+    <Tabs
+      screenOptions={tabScreenOptions}
+      tabBar={(props) => (
+        <TabBar
+          {...props}
+          items={[
+            { name: 'planlar', label: 'Planlar', icon: 'dumbbell' },
+            { name: 'takip', label: 'Ölçüm', icon: 'chart' },
+            { name: 'index', label: 'Ana Menü', icon: 'home', center: true },
+            { name: 'mesajlar', label: 'Mesajlar', icon: 'chat', badge: unread },
+            { name: 'profil', label: 'Profil', icon: 'user' },
+          ]}
+        />
+      )}
+    >
+      <Tabs.Screen name="planlar" options={{ title: 'Planlar' }} />
+      <Tabs.Screen name="takip" options={{ title: 'Ölçüm' }} />
+      <Tabs.Screen name="index" options={{ title: 'Ana Menü' }} />
+      <Tabs.Screen name="mesajlar" options={{ title: 'Mesajlar' }} />
+      <Tabs.Screen name="profil" options={{ title: 'Profil' }} />
     </Tabs>
   )
 }

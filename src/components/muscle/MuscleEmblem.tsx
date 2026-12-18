@@ -1,8 +1,9 @@
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import type * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
+import { Text } from '@/components/Text'
 import { colors, radius, space } from '@/lib/theme'
 import type { Muscle } from '@/types/training'
 

@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon, type IconName } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { DayTimePicker, TemplatePicker } from '@/components/comms'
 import { Button, ErrorText } from '@/components/ui'
 import { useCancelScheduled, useScheduleMessage, useScheduledMessages } from '@/lib/commsQueries'
@@ -48,7 +49,7 @@ export function ThreadTools({ memberId, draft, setDraft }: { memberId: string; d
     <View style={styles.box}>
       {(scheduled.data ?? []).map((message) => (
         <View key={message.id} style={styles.pending}>
-          <Ionicons name="time-outline" size={16} color={colors.primary} />
+          <Icon name="clock" size={16} color={colors.primary} />
           <View style={{ flex: 1, flexBasis: 0, minWidth: 0 }}>
             <Text style={styles.when}>{sendAtLabel(message.sendAt)}</Text>
             <Text style={styles.body} numberOfLines={2}>
@@ -61,8 +62,8 @@ export function ThreadTools({ memberId, draft, setDraft }: { memberId: string; d
         </View>
       ))}
       <View style={styles.tabs}>
-        <Tab label="Hazır cevap" icon="albums-outline" active={open === 'templates'} onPress={() => setOpen(open === 'templates' ? null : 'templates')} />
-        <Tab label="Zamanla" icon="alarm-outline" active={open === 'schedule'} onPress={() => setOpen(open === 'schedule' ? null : 'schedule')} />
+        <Tab label="Hazır cevap" icon="copy" active={open === 'templates'} onPress={() => setOpen(open === 'templates' ? null : 'templates')} />
+        <Tab label="Zamanla" icon="alarm" active={open === 'schedule'} onPress={() => setOpen(open === 'schedule' ? null : 'schedule')} />
       </View>
       {open === 'templates' ? (
         <TemplatePicker
@@ -86,10 +87,10 @@ export function ThreadTools({ memberId, draft, setDraft }: { memberId: string; d
   )
 }
 
-function Tab({ label, icon, active, onPress }: { label: string; icon: keyof typeof Ionicons.glyphMap; active: boolean; onPress: () => void }) {
+function Tab({ label, icon, active, onPress }: { label: string; icon: IconName; active: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: active }} onPress={onPress} style={[styles.tab, active && styles.tabOn]}>
-      <Ionicons name={icon} size={15} color={active ? colors.primary : colors.textSecondary} />
+      <Icon name={icon} size={15} color={active ? colors.primary : colors.textSecondary} />
       <Text style={[styles.tabText, active && { color: colors.primary }]}>{upper(label)}</Text>
     </Pressable>
   )

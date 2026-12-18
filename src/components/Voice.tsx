@@ -1,8 +1,9 @@
-import { Ionicons } from '@expo/vector-icons'
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder } from 'expo-audio'
 import { useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { useWebBlob } from '@/components/AuthedImage'
 import { useAuth } from '@/lib/auth'
 import { MAX_VOICE_SECONDS, durationText } from '@/lib/chat'
@@ -32,7 +33,7 @@ export function VoiceNote({ path, seconds, mine }: { path: string; seconds: numb
   const total = seconds ?? status.duration
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={status.playing ? 'Sesli mesajı durdur' : 'Sesli mesajı dinle'} onPress={toggle} style={styles.note}>
-      <Ionicons name={status.playing ? 'pause' : 'play'} size={22} color={tint} />
+      <Icon name={status.playing ? 'pause' : 'play'} size={22} color={tint} />
       <Text style={[styles.noteTime, { color: tint }]}>
         {status.playing || status.currentTime > 0 ? `${durationText(status.currentTime)} / ` : ''}
         {durationText(total || 0)}
@@ -125,10 +126,10 @@ export function VoiceRecorder({ onDone, onCancel, onError }: { onDone: (voice: R
         {durationText(elapsed)} / {durationText(MAX_VOICE_SECONDS)}
       </Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Kaydı iptal et" onPress={() => void cancel()} style={styles.recordButton}>
-        <Ionicons name="trash-outline" size={20} color={colors.textSecondary} />
+        <Icon name="trash" size={20} color={colors.textSecondary} />
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Kaydı bitir" onPress={() => void finish()} style={[styles.recordButton, styles.stop]}>
-        <Ionicons name="stop" size={20} color={colors.canvas} />
+        <Icon name="stop" size={20} color={colors.canvas} />
       </Pressable>
     </View>
   )

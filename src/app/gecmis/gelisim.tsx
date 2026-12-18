@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text } from '@/components/Text'
 import { Body, Empty, ErrorText, Loading } from '@/components/ui'
 import { bestSetText } from '@/lib/oneRepMax'
 import { useTrainingStats } from '@/lib/queries'

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
 import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'

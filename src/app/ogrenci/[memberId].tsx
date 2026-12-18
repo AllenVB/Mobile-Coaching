@@ -1,8 +1,9 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
 import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
@@ -30,6 +31,7 @@ import {
   useUpdateStudent,
 } from '@/lib/coachQueries'
 import { confirmAction } from '@/lib/confirm'
+import { DISPLAY } from '@/lib/fonts'
 import { nextLoads } from '@/lib/loadSuggestion'
 import { TrendChart } from '@/components/tracking/TrendChart'
 import { ownPlanSummary, prescriptionText } from '@/lib/ownPlan'
@@ -518,7 +520,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: { color: colors.textPrimary, fontSize: 22, fontWeight: '900' },
+  name: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 22, fontWeight: '900' },
   date: { color: colors.primary, fontSize: 12, fontWeight: '800' },
   title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   loadRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

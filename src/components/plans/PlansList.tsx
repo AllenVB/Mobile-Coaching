@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Chips } from '@/components/form'
 import { Body, Button, Card, ErrorText, Field, Loading, Pill } from '@/components/ui'
 import { confirmAction, inform } from '@/lib/confirm'

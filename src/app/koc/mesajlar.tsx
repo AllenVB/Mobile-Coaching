@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text } from '@/components/Text'
 import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
 import { dayLabel, dayOf, timeText } from '@/lib/chat'
 import { useConversations } from '@/lib/queries'

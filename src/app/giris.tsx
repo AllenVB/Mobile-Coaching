@@ -1,7 +1,8 @@
 import { Redirect, router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, ErrorText, Eyebrow, Field, Screen, Segmented, Title } from '@/components/ui'
 import {
   biometricEnabled,
@@ -17,6 +18,7 @@ import {
 import { ApiError } from '@/lib/api'
 import { api } from '@/lib/client'
 import { useAuth } from '@/lib/auth'
+import { DISPLAY } from '@/lib/fonts'
 import { PASSWORD_RULES_MESSAGE, isStrongPassword } from '@/lib/password'
 import { homeOf, type Session } from '@/lib/session'
 import { colors, space } from '@/lib/theme'
@@ -252,7 +254,7 @@ function ResetForm({ email, onSignedIn, onBack }: { email: string; onSignedIn: (
 
 const styles = StyleSheet.create({
   brand: { gap: space.sm, paddingTop: space.xxl, paddingBottom: space.lg },
-  wordmark: { color: colors.textPrimary, fontSize: 44, fontWeight: '900', letterSpacing: -1, lineHeight: 48 },
+  wordmark: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 44, fontWeight: '900', letterSpacing: -1, lineHeight: 48 },
   tagline: { color: colors.primary, fontSize: 16, fontWeight: '800', marginTop: -space.xs },
   form: { gap: space.lg },
   hint: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center' },

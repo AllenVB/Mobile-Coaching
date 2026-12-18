@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text } from '@/components/Text'
 import { Chat } from '@/components/Chat'
 import { Eyebrow, Title } from '@/components/ui'
 import { useSendMessage, useThread } from '@/lib/queries'

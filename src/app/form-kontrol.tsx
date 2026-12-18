@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as WebBrowser from 'expo-web-browser'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
 import { useApi, useAuth } from '@/lib/auth'
 import { youtubeVideo } from '@/lib/chat'

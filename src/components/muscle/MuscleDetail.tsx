@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Card } from '@/components/ui'
 import { setsText } from '@/lib/muscleMap'
 import {

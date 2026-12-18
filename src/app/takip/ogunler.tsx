@@ -1,7 +1,8 @@
 import { Image } from 'expo-image'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
 import { HealthConsent } from '@/components/HealthConsent'
 import { Chips, Stepper } from '@/components/form'

@@ -1,0 +1,90 @@
+# Site ↔ KoçHub eksik özellik envanteri
+
+Kaynak: s2000Coaching `master` (3d4341f) — `frontend/src/pages/member`, `pages/admin`, `components`, `api`.
+Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; kod körlemesine kopyalanmaz).
+İşaretler: ✅ mobilde var · 🟡 kısmen · ❌ yok · ⛔ uygulamaya girmeyecek.
+
+## Öğrenci (site `/uye`)
+
+| Site | Mobil | Durum | Not |
+|---|---|---|---|
+| Alt menü: Planlar · Ölçüm · **Ana Menü** · Mesajlar · Profil | aynı | ✅ | Görünüm: kapsül alt menü + SVG ikon (bkz. Görünüm) |
+| Ana Menü: selam, zil, kas amblemi, kutular | var | 🟡 | |
+| Ana Menü: **Yaklaşan randevu şeridi** (`UpcomingAppointmentBanner`) | yok | ❌ | `/api/member/appointments` `mine` |
+| Ana Menü: **Üyelik bitiyor uyarısı** (`RenewalNotice`) | yok | ❌ | Uygulamada yalnızca tarih/kalan gün; satın alma bağlantısı yok (Apple) |
+| Ana Menü: **Bugün kartı** (`TodayCard`: bugünkü antrenman, kalori hedefi/kalan, haftanın 7 dairesi) | yok | ❌ | Rıza varsa; `/api/member/intake` gerekir |
+| Ana Menü: **Programlarım** kutusu | yok (Planlarım içinde) | ❌ | `programlarim/` ekranına kısayol |
+| Ana Menü: **Hesapla** kutusu (1RM, protein, kalori) | yok | ❌ | Sitede `lib/calculators.ts` (Epley/Brzycki/Lombardi, ISSN protein, Mifflin kalori, BMI) |
+| Ana Menü: **Son kayıtlarım** (`RecentRecordsCard`), **Son 30 gün** (`MonthSummaryCard`) | yok | ❌ | Rıza varsa |
+| Planlarım: antrenman/beslenme/kardiyo planı, PDF, kendi programlarım | var | ✅ | |
+| Planlarım → Beslenme: **Günlük kalori/makro/su girişi** (`DailyIntakeLog`, `/api/member/intake`) + geçmişi | yok | ❌ | Bugün kartının da kaynağı |
+| Planlarım → Beslenme: öğün fotoğrafı | var | ✅ | |
+| Planlarım → Beslenme: **Haftalık beslenme albümü** (`WeeklyNutritionAlbum`, `/api/member/weekly-nutrition`) | yok | ❌ | Hafta toplam kalori + makro % + 1 foto |
+| Planlarım → Kardiyo: **Adım/kardiyo dakikası girişi** (`ActivityLog`, `/api/member/activity`) + geçmişi | yok (yalnız otomatik adım aktarımı) | ❌ | |
+| Antrenman günü: **hareket görseli ve videosu** (`ExerciseImage`, `ExerciseVideo`; tipte `hasImage`, `videoUrl` var) | yok | ❌ | Kayıt ekranında da |
+| Ölçüm: haftalık · aylık · fotoğraf, grafikler | var | ✅ | |
+| Mesajlar: yazı/foto/ses | var | ✅ | |
+| Mesajlar: **üç bölüm** Mesaj · Hareket formu · Randevu | form ayrı ekran, randevu yok | ❌ | Konu çipleri ("Antrenman sorusu" …) de eklenecek |
+| Mesajlar → **Randevu**: boş saatler, al/iptal, takvime ekle (.ics), görüşme bağlantısı | yok | ❌ | `/api/member/appointments`, `/{id}/booking` POST/DELETE |
+| Profil: Bilgilerim, Şifre, Bildirimler, Gizlilik (rıza, indir, sil) | var | ✅ | |
+| Profil: **Üyelik kartı** (`MembershipCard`, `/api/member/memberships`) | yok | ❌ | Satın alma bağlantısı yok |
+| Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | yok | ❌ | Koç önerince görünür |
+| Profil: uygulama ayarları (Face ID, rozet, hatırlatma, adım) | var (`hesap/telefon`) | ✅ | |
+| Günlük ruh hali sorusu (`/api/member/mood`) | — | ⛔ | Sitede de Ana Menü'den kaldırıldı |
+
+## Koç (site `/yonetim`)
+
+| Site | Mobil | Durum | Not |
+|---|---|---|---|
+| Alt menü: Panel · Öğrenci · Plan · Mesaj · Site (Satış hariç) | aynı | ✅ | Site şimdilik yalnızca hesap |
+| Panel: sayılar, Dikkat, yanıt/onay bekleyen, silme talepleri, haftalık rapor | var | ✅ | |
+| Panel: **Bugün ajandası** (`TodayAgendaCard`: günün randevuları + bugün gidecek zamanlı mesajlar) | yok | ❌ | |
+| Panel: **İletişim kartı** (`CommunicationCard`, `/api/admin/communication/metrics`) | yok | ❌ | |
+| Panel: **Son hareketler zili** (`CoachActivityBell`, `/api/admin/activity`) | yok | ❌ | |
+| **Randevular** (`AdminAppointmentsPage`: saat aç, toplu aç, bağlantı yaz, sil) | yok | ❌ | `/api/admin/appointments` |
+| Öğrenciler listesi + arama | var | ✅ | |
+| **Yeni öğrenci** (`CreateMemberForm`; boy/kilo yok) + doğrulama kodu yeniden gönder + kaydı tamamla | yok | ❌ | `/api/admin/members` POST, `/verification-code`, `/verification` |
+| **Toplu veriler / öğrenci veri gezgini** (`MemberDataPage`: tablolar + istenen değerin grafiği, vücut yağı/FFMI tahmini) | yok | ❌ | `lib/bodyMetrics.ts` |
+| Öğrenci dosyası: Özet, Planlar, Takip (antrenman/haftalık/ölçüm/foto/form), Bilgiler + notlar | var | ✅ | |
+| Dosya: **Beslenme kayıtları** (günlük giriş geçmişi, haftalık albüm) | öğün fotoğrafı var | 🟡 | `/members/{id}/intake`, `/weekly-nutrition`, `/activity` |
+| Dosya: **Analiz** (`MemberAnalysisTab`, `/members/{id}/analysis`) | yok | ❌ | |
+| Dosya: **Değişimlerim** (başarı hikâyesi: yaz → öğrenciye gönder → onay → yayınla) | yok | ❌ | `/api/admin/success-stories` |
+| Dosya → Bilgiler: **üyelik ver/sil**, **başlangıç anketi**, **öğrenci şifresi belirle**, **öğrenciyi sil**, doğrulama | yok | ❌ | Siparişler hariç (⛔) |
+| Dosya → Özet: ruh hali eğilimi, ilerleme raporu PDF | yok | 🟡 | Ruh hali ⛔ (veri artık toplanmıyor); PDF raporu sonra |
+| Plan araçları: düzenleme, şablonlar, şablonu öğrencilere ver | var | ✅ | |
+| Plan: **geçmiş sürümler / geri yükleme** (`PlanHistoryDialog`), **öğrenciye değişikliği bildir** (`NotifyStudentDialog`, `/change-summary`) | yok | ❌ | |
+| **Egzersiz kataloğu** (`ExerciseCatalogPage`: ekle/düzenle/sil, görsel, video, kas payları, kas önerisi) | yok | ❌ | `/api/admin/exercises` |
+| Mesajlar: gelen kutusu, yazışma, toplu duyuru, zamanlı, hazır cevap, karşılama | var | ✅ | |
+| Mesajlar: **yanıt süresi istatistiği** (`/api/admin/messages/stats`) | yok | ❌ | |
+| **Lead'ler / başvurular** (`LeadsPage`: durum, sil) | yok | ❌ | Fiyat/ödeme içermez; Satış sekmesi yerine Panel'den |
+| Siparişler, kuponlar, paketler | — | ⛔ | Apple kuralı |
+| Site → **Ziyaretçiler** (`VisitorsPage`, `/api/admin/analytics`, `/analytics/people`) | yok | ❌ | |
+| Site → **İçerik**: sosyal bağlantılar, istatistikler, **yasal metinler** (`SiteSettingsEditor`) + **Tecrübelerim** | yok | ❌ | `/api/admin/site-settings/*`, `/api/experience-categories` |
+| Site → **Hesap**: şifre, test e-postası, telefon bildirimi | şifre + bildirim var (Profil) | 🟡 | `/api/admin/mail/test` eklenecek |
+
+## Görünüm
+
+| Site / referans | Mobil | Durum |
+|---|---|---|
+| Fontlar: Bricolage Grotesque (başlık), Plus Jakarta Sans (gövde) | aynı | ✅ |
+| SVG çizgi ikonlar (sitenin `ui/icons.tsx`) | aynı (`components/icons.tsx`) | ✅ |
+| Kapsül (cam) alt menü, ortada yükseltilmiş Ana Menü | aynı | ✅ |
+| Kartlar ve renkler (`#ff6b2c`, koyu tema) | aynı palet | ✅ (kartlar fonta göre yeniden ayarlanacak) |
+
+## Eklenen bağımlılıklar (onaylandı)
+
+- `react-native-svg` **15.16.0** (SDK 58 `bundledNativeModules` sürümü) — SVG ikonlar.
+- `@expo-google-fonts/plus-jakarta-sans` **0.4.2** (2025-09) ve `@expo-google-fonts/bricolage-grotesque` **0.4.1**
+  (0.4.2 2026-12-09'da çıktı, 2 haftalık kuralına takılıyor). `expo-font` zaten var.
+- Takvime ekleme: yeni paket yok; `.ics` dosyası `expo-file-system` + `expo-sharing` ile paylaşılır (sitedeki `lib/ics.ts`).
+
+## Önerilen sıra
+
+1. Görünüm temeli: fontlar, SVG ikonlar, kapsül alt menü, koçta 5 sekme (Panel · Öğrenci · Plan · Mesaj · Site).
+2. Öğrenci Mesajlar: üç bölüm + Randevu (al/iptal, takvime ekle, bağlantı) · koç Randevular + Panel'de Bugün ajandası.
+3. Öğrenci Ana Menü: randevu şeridi, üyelik uyarısı, Bugün kartı, Programlarım ve Hesapla kutuları (+ Hesapla ekranı), Son kayıtlarım / Son 30 gün.
+4. Öğrenci Planlarım: günlük beslenme girişi, haftalık beslenme albümü, kardiyo/adım girişi; Profil'de üyelik kartı ve hikâye onayı.
+5. Koç Öğrenci: yeni öğrenci formu, Bilgiler'de üyelik/anket/şifre/silme, Analiz, Değişimlerim, beslenme kayıtları, toplu veri gezgini.
+6. Koç Plan: egzersiz kataloğu, plan geçmişi/geri yükleme, öğrenciye bildir.
+7. Koç Site: ziyaretçiler, içerik (sosyal, istatistik, yasal metinler, tecrübelerim), hesap (test e-postası); Panel'de lead'ler, iletişim kartı, son hareketler, mesaj istatistiği.
+8. Yayın hazırlığı: `docs/magaza.md` (build/yükleme komutları, App Review notu şablonu, 6,9" ekran görüntüleri, mağaza metinleri).

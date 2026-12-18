@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { SettingsList } from '@/components/SettingsList'
 import { Body, Button, Eyebrow, Screen, Title } from '@/components/ui'
 import { useMe } from '@/lib/accountQueries'
@@ -39,13 +40,13 @@ export default function MemberProfile() {
 
       <SettingsList
         items={[
-          { title: 'Bilgilerim', hint: 'Yaş, boy, kilo, telefon, spor geçmişi', icon: 'person-outline', href: '/hesap/profil' },
-          { title: member.hasPassword ? 'Şifre' : 'Şifre belirle', hint: member.hasPassword ? 'Şifreni değiştir' : 'E-posta koduyla giriyorsun', icon: 'key-outline', href: '/hesap/sifre' },
-          { title: 'Bildirimler ve hatırlatmalar', hint: 'Bildirim, hatırlatma, adım, Face ID, e-posta', icon: 'notifications-outline', href: '/hesap/telefon' },
+          { title: 'Bilgilerim', hint: 'Yaş, boy, kilo, telefon, spor geçmişi', icon: 'user', href: '/hesap/profil' },
+          { title: member.hasPassword ? 'Şifre' : 'Şifre belirle', hint: member.hasPassword ? 'Şifreni değiştir' : 'E-posta koduyla giriyorsun', icon: 'key', href: '/hesap/sifre' },
+          { title: 'Bildirimler ve hatırlatmalar', hint: 'Bildirim, hatırlatma, adım, Face ID, e-posta', icon: 'bell', href: '/hesap/telefon' },
           {
             title: 'Gizlilik ve verilerim',
             hint: 'Açık rıza, verilerimi indir, hesabı sil',
-            icon: 'shield-checkmark-outline',
+            icon: 'shield',
             href: '/hesap/gizlilik',
             note: member.deletionRequestedAt ? 'Silme talebi' : undefined,
           },

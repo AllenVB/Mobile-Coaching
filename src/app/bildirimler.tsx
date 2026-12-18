@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useEffect } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Button, Empty, ErrorText, Loading } from '@/components/ui'
 import { timeText } from '@/lib/chat'
 import { confirmAction } from '@/lib/confirm'

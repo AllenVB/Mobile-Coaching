@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { HealthConsent } from '@/components/HealthConsent'
 import { Body, Button, Card, ErrorText } from '@/components/ui'
 import { useDeletionRequest } from '@/lib/accountQueries'

@@ -1,8 +1,9 @@
-import { Ionicons } from '@expo/vector-icons'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text, TextInput } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
 import { confirmAction } from '@/lib/confirm'
@@ -123,7 +124,7 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
               <TextInput accessibilityLabel="Küme dinlenme saniyesi" value={cluster.rest} onChangeText={(rest) => setDraft({ ...draft, clusters: draft.clusters.map((entry, at) => (at === index ? { ...entry, rest } : entry)) })} keyboardType="number-pad" placeholder="sn" placeholderTextColor={colors.textMuted} style={[styles.input, { width: 60 }]} />
               <TextInput accessibilityLabel="Küme tekrar farkı" value={cluster.step} onChangeText={(step) => setDraft({ ...draft, clusters: draft.clusters.map((entry, at) => (at === index ? { ...entry, step } : entry)) })} keyboardType="numbers-and-punctuation" placeholder="±tekrar" placeholderTextColor={colors.textMuted} style={[styles.input, { width: 76 }]} />
               <Pressable accessibilityRole="button" accessibilityLabel="Kümeyi sil" hitSlop={8} onPress={() => setDraft({ ...draft, clusters: draft.clusters.filter((_entry, at) => at !== index) })}>
-                <Ionicons name="trash-outline" size={18} color={colors.error} />
+                <Icon name="trash" size={18} color={colors.error} />
               </Pressable>
             </View>
           ))}
@@ -213,11 +214,11 @@ function Stepper({ label, onMinus, onPlus }: { label: string; onMinus: () => voi
   return (
     <View style={styles.stepper}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label} azalt`} onPress={onMinus} hitSlop={6}>
-        <Ionicons name="remove" size={16} color={colors.textPrimary} />
+        <Icon name="minus" size={16} color={colors.textPrimary} />
       </Pressable>
       <Text style={styles.stepLabel}>{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label} artır`} onPress={onPlus} hitSlop={6}>
-        <Ionicons name="add" size={16} color={colors.textPrimary} />
+        <Icon name="plus" size={16} color={colors.textPrimary} />
       </Pressable>
     </View>
   )

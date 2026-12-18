@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'

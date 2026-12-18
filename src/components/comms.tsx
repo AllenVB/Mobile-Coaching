@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text, TextInput } from '@/components/Text'
 import { Button, ErrorText } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
 import { useMessageTemplates, useReactToWorkout } from '@/lib/commsQueries'

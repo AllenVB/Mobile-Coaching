@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Platform, ScrollView, StyleSheet, Switch, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
 import { useSetReminders } from '@/lib/accountQueries'
 import { useApi, useAuth, useMemberSession } from '@/lib/auth'

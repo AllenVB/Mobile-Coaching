@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { useNotificationUnread } from '@/lib/queries'
 import { colors, space } from '@/lib/theme'
 
@@ -16,7 +17,7 @@ export function NotificationBell() {
       style={styles.bell}
       hitSlop={6}
     >
-      <Ionicons name="notifications-outline" size={24} color={colors.textPrimary} />
+      <Icon name="bell" size={24} color={colors.textPrimary} />
       {unread > 0 ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{unread > 99 ? '99+' : unread}</Text>

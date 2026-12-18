@@ -1,8 +1,9 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text } from '@/components/Text'
 import { Button, Empty, ErrorText, Loading } from '@/components/ui'
 import { useDeleteWorkout, useFlushPendingLogs, usePendingLogs, useWorkoutLogs } from '@/lib/queries'
 import { colors, radius, space } from '@/lib/theme'

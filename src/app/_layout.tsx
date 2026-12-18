@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useFonts } from 'expo-font'
 import * as Notifications from 'expo-notifications'
 import { Stack, router } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -6,6 +7,8 @@ import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AuthProvider } from '@/lib/auth'
+import { FONT_ASSETS } from '@/lib/fontAssets'
+import { HEADER_FONT } from '@/lib/fonts'
 import { appRouteFor } from '@/lib/notificationLinks'
 import { phoneFeaturesAvailable, showNotificationsInForeground } from '@/lib/phone'
 import { colors } from '@/lib/theme'
@@ -39,6 +42,10 @@ export default function RootLayout() {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
   )
+  // The website's typefaces, from the app bundle. Nothing is drawn until they are in (a split second); if they cannot
+  // be loaded the app goes on in the phone's own font rather than stay blank.
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS)
+  if (!fontsLoaded && !fontError) return null
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -50,7 +57,7 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: colors.canvas },
               headerStyle: { backgroundColor: colors.canvas },
               headerTintColor: colors.textPrimary,
-              headerTitleStyle: { fontWeight: '700' },
+              headerTitleStyle: { fontFamily: HEADER_FONT },
             }}
           >
             <Stack.Screen name="antrenman/[dayId]" options={{ headerShown: true, title: 'Antrenman', headerBackTitle: 'Geri' }} />
@@ -59,7 +66,6 @@ export default function RootLayout() {
             <Stack.Screen name="plan/hareket" options={{ headerShown: true, title: 'Hareket', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="iletisim" options={{ headerShown: true, title: 'İletişim araçları', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="rapor" options={{ headerShown: true, title: 'Haftalık rapor', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="sablonlar" options={{ headerShown: true, title: 'Şablonlar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/[memberId]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />
