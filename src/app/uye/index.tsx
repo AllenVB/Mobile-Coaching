@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { MonthSummaryCard, RecentRecordsCard, RenewalNotice, TodayCard, UpcomingAppointmentStrip } from '@/components/home'
 import { Icon, type IconName } from '@/components/icons'
 import { Text } from '@/components/Text'
 import { NotificationBell } from '@/components/NotificationBell'
@@ -19,8 +20,10 @@ import { widgetLines, workoutsThisWeek } from '@/lib/widgetData'
 
 
 /**
- * "Ana Menü": where the app opens. Only a signpost: a greeting, the muscle figure as the app's emblem (coloured by the
- * last week, a tap opens the muscle map), and one tile per section. Details live on the screens they lead to.
+ * "Ana Menü": where the app opens (website: MemberHomePage). A greeting, the period's end when it is near, a call with
+ * the coach within two days, the muscle figure as the app's emblem (coloured by the last week, a tap opens the muscle
+ * map), today's workout and calories with the week's circles, one tile per section, and the last days' records. The
+ * cards that read health data wait for the consent.
  */
 export default function Home() {
   const session = useMemberSession()
@@ -28,6 +31,7 @@ export default function Home() {
   const load = useMuscleLoad(7)
   const unread = useUnread().data?.unread ?? 0
   const tints = useMemo(() => weekTints(load.data), [load.data])
+  const consented = Boolean(session?.member.healthDataConsentAt)
 
   // The home-screen widget shows the same next day; it is refreshed whenever the app works it out again.
   const dayName = today.day?.name ?? null
@@ -48,9 +52,11 @@ export default function Home() {
   const tiles: { title: string; hint: string; icon: IconName; href?: Href; onPress?: () => void; badge?: number }[] = [
     { title: 'Antrenmanı kaydet', hint: todayHint, icon: 'plusCircle', onPress: openToday },
     { title: 'Planlarım', hint: 'Antrenman ve beslenme', icon: 'dumbbell', href: '/uye/planlar' },
+    { title: 'Programlarım', hint: 'Kendi yazdığın programlar', icon: 'clipboard', href: '/programlarim' },
     { title: 'Ölçümlerim', hint: 'Kilo ve vücut ölçüleri', icon: 'pulse', href: '/uye/takip' },
     { title: 'Fotoğraflarım', hint: 'İlerleme fotoğrafları', icon: 'camera', href: '/uye/takip?sekme=fotograf' },
     { title: 'Mesajlar', hint: 'Koçuna yaz', icon: 'chat', href: '/uye/mesajlar', badge: unread },
+    { title: 'Hesapla', hint: '1RM, protein, kalori', icon: 'calculator', href: '/hesapla' },
     { title: 'Profil', hint: 'Bilgilerin ve ayarlar', icon: 'user', href: '/uye/profil' },
   ]
 
@@ -70,7 +76,14 @@ export default function Home() {
           <NotificationBell />
         </View>
 
+        <RenewalNotice />
+        <UpcomingAppointmentStrip />
+
         <MuscleEmblem tints={tints} caption={emblemCaption(load.data)} onPress={() => router.push('/kas-haritasi')} />
+
+        {consented ? (
+          <TodayCard nextDayName={today.loggedToday ? null : (today.day?.name ?? null)} loggedDayName={today.loggedToday ? (today.day?.name ?? null) : null} onLog={openToday} />
+        ) : null}
 
         <View style={styles.grid}>
           {tiles.map((tile) => (
@@ -96,6 +109,9 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
+
+        {consented ? <RecentRecordsCard /> : null}
+        {consented ? <MonthSummaryCard onLog={openToday} /> : null}
       </ScrollView>
     </SafeAreaView>
   )

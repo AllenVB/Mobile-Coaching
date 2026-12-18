@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApi, useAuth } from '@/lib/auth'
 import { appendFile } from '@/lib/photoFile'
 import type { CheckIn, UpsertCheckInInput } from '@/types/checkIn'
+import type { Intake } from '@/types/intake'
 import type { MealPhoto, MealSlot } from '@/types/mealPhoto'
+import type { Membership } from '@/types/membership'
 import type { Measurement, UpsertMeasurementInput } from '@/types/measurement'
 import type { PhotoPose, ProgressPhoto } from '@/types/member'
 import type { MonthlyRecord, MonthlyRecordInput } from '@/types/monthlyRecord'
@@ -39,6 +41,12 @@ export const useProgressPhotos = () =>
   useMemberList<ProgressPhoto>('photos', '/api/member/photos', (list) => [...list].sort((a, b) => b.takenOn.localeCompare(a.takenOn)))
 
 export const useMealPhotos = () => useMemberList<MealPhoto>('meal-photos', '/api/member/meal-photos')
+
+/** The member's daily calorie and water entries (website: intakeApi). */
+export const useIntake = () => useMemberList<Intake>('intake', '/api/member/intake')
+
+/** The periods the member has had, newest first; these need no health-data consent. */
+export const useMemberships = () => useMemberList<Membership>('memberships', '/api/member/memberships')
 
 function useInvalidating<TInput, TResult>(keys: string[], send: (input: TInput) => Promise<TResult>) {
   const queryClient = useQueryClient()
