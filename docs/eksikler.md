@@ -9,13 +9,13 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Site | Mobil | Durum | Not |
 |---|---|---|---|
 | Alt menü: Planlar · Ölçüm · **Ana Menü** · Mesajlar · Profil | aynı | ✅ | Görünüm: kapsül alt menü + SVG ikon (bkz. Görünüm) |
-| Ana Menü: selam, zil, kas amblemi, kutular | var | 🟡 | |
-| Ana Menü: **Yaklaşan randevu şeridi** (`UpcomingAppointmentBanner`) | yok | ❌ | `/api/member/appointments` `mine` |
-| Ana Menü: **Üyelik bitiyor uyarısı** (`RenewalNotice`) | yok | ❌ | Uygulamada yalnızca tarih/kalan gün; satın alma bağlantısı yok (Apple) |
-| Ana Menü: **Bugün kartı** (`TodayCard`: bugünkü antrenman, kalori hedefi/kalan, haftanın 7 dairesi) | yok | ❌ | Rıza varsa; `/api/member/intake` gerekir |
-| Ana Menü: **Programlarım** kutusu | yok (Planlarım içinde) | ❌ | `programlarim/` ekranına kısayol |
-| Ana Menü: **Hesapla** kutusu (1RM, protein, kalori) | yok | ❌ | Sitede `lib/calculators.ts` (Epley/Brzycki/Lombardi, ISSN protein, Mifflin kalori, BMI) |
-| Ana Menü: **Son kayıtlarım** (`RecentRecordsCard`), **Son 30 gün** (`MonthSummaryCard`) | yok | ❌ | Rıza varsa |
+| Ana Menü: selam, zil, kas amblemi, kutular | var | ✅ | |
+| Ana Menü: **Yaklaşan randevu şeridi** (`UpcomingAppointmentBanner`) | aynı | ✅ | |
+| Ana Menü: **Üyelik bitiyor uyarısı** (`RenewalNotice`) | aynı, yalnızca tarih/kalan gün | ✅ | Satın alma bağlantısı yok (Apple) |
+| Ana Menü: **Bugün kartı** (`TodayCard`: bugünkü antrenman, kalori hedefi/kalan, haftanın 7 dairesi) | aynı | ✅ | Günlük kalori girişi ekranı 4. adımda |
+| Ana Menü: **Programlarım** kutusu | aynı | ✅ | |
+| Ana Menü: **Hesapla** kutusu (1RM, protein, kalori) | aynı (`app/hesapla.tsx`) | ✅ | Sitedeki makro dağılımı ve vücut kompozisyonu hesapları yok |
+| Ana Menü: **Son kayıtlarım** (`RecentRecordsCard`), **Son 30 gün** (`MonthSummaryCard`) | aynı | ✅ | Son 30 gün'deki "Raporu indir (PDF)" yok |
 | Planlarım: antrenman/beslenme/kardiyo planı, PDF, kendi programlarım | var | ✅ | |
 | Planlarım → Beslenme: **Günlük kalori/makro/su girişi** (`DailyIntakeLog`, `/api/member/intake`) + geçmişi | yok | ❌ | Bugün kartının da kaynağı |
 | Planlarım → Beslenme: öğün fotoğrafı | var | ✅ | |

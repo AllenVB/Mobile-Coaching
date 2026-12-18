@@ -24,8 +24,15 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 Öğrenci alt menüsü sitedeki gibi (s2000Coaching #109): Planlar · Ölçüm · **Ana Menü** (ortada yükseltilmiş düğme, uygulama
 burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: en üstte ince dinlenme sayacı şeridi (`src/components/RestTimer.tsx`, mantık `src/lib/restTimer.ts`: 60/90/120/180 sn, seçim telefonda kalır; basınca akar, bitince titrer ve telefon kilitliyse yerel bildirim `scheduleRestEnd`), selam + zil, altında kendi
 kendine dönen kas figürü amblemi (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün hedef renkleri `weekTints`, alt
-satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra altı kutu: Antrenmanı kaydet
-(önerilen gün; `useTodayWorkout`), Planlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Profil. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
+satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra sekiz kutu: Antrenmanı kaydet
+(önerilen gün; `useTodayWorkout`), Planlarım, Programlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Hesapla, Profil. Sitedeki
+gibi kartlar (`src/components/home.tsx`, mantık `src/lib/home.ts`): selamın altında üyelik bitiyor/bitti uyarısı (son 14 gün;
+yalnızca tarih, satın alma bağlantısı yok, `/api/member/memberships`), 48 saat içindeki randevu şeridi (katıl, takvime ekle);
+rıza varsa amblemin altında "Bugün" (bugünün antrenmanı, kalori hedefi ve kalanı `/api/member/intake`, haftanın 7 dairesi)
+ve kutuların altında "Son kayıtlarım" (antrenman / beslenme) ve "Son 30 gün" (antrenman günü, aktif hafta, aylık tablodan
+kilo). Hesapla (`src/app/hesapla.tsx`, mantık `src/lib/calculators.ts`, sitedeki hesaplayıcılar): Kalori (Mifflin–St Jeor
++ VKİ) · Protein (ISSN aralıkları) · 1RM (Epley/Brzycki/Lombardi ortalaması, yüzde tablosu); profil bilgileriyle dolu gelir,
+hiçbir şey kaydedilmez. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
 fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
 (`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
