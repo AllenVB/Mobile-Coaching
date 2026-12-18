@@ -101,7 +101,8 @@ export function Chips<T extends string>({
   bleed,
 }: {
   options: readonly { value: T; label: string }[]
-  value: T
+  /** Null while nothing is chosen yet. */
+  value: T | null
   onChange: (next: T) => void
   label: string
   bleed?: number

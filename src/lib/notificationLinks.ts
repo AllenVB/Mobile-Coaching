@@ -19,7 +19,8 @@ export function appRouteFor(linkPath: string | null | undefined): string {
       return '/takip/ogunler'
     case '/uye/planlarim':
       // The website's entry and history views: "+" (gorunum=gir) and "Geçmiş verilerim" (gorunum=gecmis).
-      if (tab === 'beslenme' && params.get('gorunum')) return '/takip/ogunler'
+      if (tab === 'beslenme' && params.get('gorunum')) return '/takip/beslenme'
+      if (tab === 'kardiyo' && params.get('gorunum')) return '/takip/aktivite'
       if (params.get('gorunum') === 'gecmis') return '/gecmis/antrenman'
       return '/uye/planlar'
     case '/uye/mesajlar':

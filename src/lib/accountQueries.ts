@@ -1,7 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
 import type { Member, UpdateMyProfileBody } from '@/types/member'
+import type { Story } from '@/types/story'
 
 /**
  * The member's own account, as the website's profile page uses it (s2000Coaching → frontend/src/api/memberAuthApi.ts).
@@ -74,5 +75,27 @@ export function useChangeCoachPassword() {
   return useMutation({
     mutationFn: (body: { currentPassword: string; newPassword: string }) => request<void>('/api/admin/auth/password', { method: 'POST', body, keepSessionOn401: true }),
     onSuccess: () => signOut(),
+  })
+}
+
+/** Success stories the coach proposed to the member; empty until there is one (website: storyApi). */
+export function useMyStories() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'stories'],
+    queryFn: async () => (await request<Story[]>('/api/member/success-stories')) ?? [],
+    enabled: session?.role === 'member',
+  })
+}
+
+/** The member's answer to a story. Consent has to carry an explicit `agreed: true`; the server refuses it otherwise. */
+export function useStoryDecision() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, decision }: { id: string; decision: 'consent' | 'decline' | 'revoke' }) =>
+      request<Story>(`/api/member/success-stories/${id}/${decision}`, { method: 'POST', ...(decision === 'consent' ? { body: { agreed: true } } : {}) }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['member', 'stories'] }),
   })
 }

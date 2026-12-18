@@ -17,18 +17,18 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Ana Menü: **Hesapla** kutusu (1RM, protein, kalori) | aynı (`app/hesapla.tsx`) | ✅ | Sitedeki makro dağılımı ve vücut kompozisyonu hesapları yok |
 | Ana Menü: **Son kayıtlarım** (`RecentRecordsCard`), **Son 30 gün** (`MonthSummaryCard`) | aynı | ✅ | Son 30 gün'deki "Raporu indir (PDF)" yok |
 | Planlarım: antrenman/beslenme/kardiyo planı, PDF, kendi programlarım | var | ✅ | |
-| Planlarım → Beslenme: **Günlük kalori/makro/su girişi** (`DailyIntakeLog`, `/api/member/intake`) + geçmişi | yok | ❌ | Bugün kartının da kaynağı |
+| Planlarım → Beslenme: **Günlük kalori/makro/su girişi** (`DailyIntakeLog`, `/api/member/intake`) + geçmişi | aynı (`takip/beslenme`) | ✅ | |
 | Planlarım → Beslenme: öğün fotoğrafı | var | ✅ | |
-| Planlarım → Beslenme: **Haftalık beslenme albümü** (`WeeklyNutritionAlbum`, `/api/member/weekly-nutrition`) | yok | ❌ | Hafta toplam kalori + makro % + 1 foto |
-| Planlarım → Kardiyo: **Adım/kardiyo dakikası girişi** (`ActivityLog`, `/api/member/activity`) + geçmişi | yok (yalnız otomatik adım aktarımı) | ❌ | |
-| Antrenman günü: **hareket görseli ve videosu** (`ExerciseImage`, `ExerciseVideo`; tipte `hasImage`, `videoUrl` var) | yok | ❌ | Kayıt ekranında da |
+| Planlarım → Beslenme: **Haftalık beslenme albümü** (`WeeklyNutritionAlbum`, `/api/member/weekly-nutrition`) | aynı | ✅ | Sitedeki "tarihten hafta seç" yerine ‹ › ile 52 hafta |
+| Planlarım → Kardiyo: **Adım/kardiyo dakikası girişi** (`ActivityLog`, `/api/member/activity`) + geçmişi | aynı (`takip/aktivite`) | ✅ | |
+| Antrenman günü: **hareket görseli ve videosu** (`ExerciseImage`, `ExerciseVideo`; tipte `hasImage`, `videoUrl` var) | var; video YouTube'da açılır | ✅ | Uygulama içi oynatıcı yok (yeni paket gerekmesin diye) |
 | Ölçüm: haftalık · aylık · fotoğraf, grafikler | var | ✅ | |
 | Mesajlar: yazı/foto/ses | var | ✅ | |
 | Mesajlar: **üç bölüm** Mesaj · Hareket formu · Randevu | aynı, konu çipleriyle | ✅ | |
 | Mesajlar → **Randevu**: boş saatler, al/iptal, takvime ekle (.ics), görüşme bağlantısı | aynı | ✅ | |
 | Profil: Bilgilerim, Şifre, Bildirimler, Gizlilik (rıza, indir, sil) | var | ✅ | |
-| Profil: **Üyelik kartı** (`MembershipCard`, `/api/member/memberships`) | yok | ❌ | Satın alma bağlantısı yok |
-| Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | yok | ❌ | Koç önerince görünür |
+| Profil: **Üyelik kartı** (`MembershipCard`, `/api/member/memberships`) | aynı | ✅ | Satın alma bağlantısı yok |
+| Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | aynı | ✅ | Koç önerince görünür |
 | Profil: uygulama ayarları (Face ID, rozet, hatırlatma, adım) | var (`hesap/telefon`) | ✅ | |
 | Günlük ruh hali sorusu (`/api/member/mood`) | — | ⛔ | Sitede de Ana Menü'den kaldırıldı |
 

@@ -98,7 +98,7 @@ export function TodayCard({ nextDayName, loggedDayName, onLog }: { nextDayName: 
   const today = todayIso()
   const trainedDates = new Set((logs.data ?? []).map((log) => log.performedOn))
   const calories = todayCalories(nutrition.data, intakes.data ?? [], today, trainedDates.has(today))
-  const openNutrition = () => router.push('/takip/ogunler')
+  const openNutrition = () => router.push('/takip/beslenme')
 
   return (
     <View style={{ gap: space.md }}>
@@ -123,7 +123,7 @@ export function TodayCard({ nextDayName, loggedDayName, onLog }: { nextDayName: 
           {calories.state === 'no-plan' ? (
             <>
               <Text style={styles.muted}>Koçun beslenme planını hazırlıyor.</Text>
-              <SmallLink label="Öğün ekle" onPress={openNutrition} />
+              <SmallLink label="Bugünü gir" onPress={openNutrition} />
             </>
           ) : calories.state === 'both' ? (
             <>
@@ -135,7 +135,7 @@ export function TodayCard({ nextDayName, loggedDayName, onLog }: { nextDayName: 
                 <Text style={styles.small}>Dinlenme günü</Text>
                 <Text style={[styles.body, { fontWeight: '800' }]}>{kcal(calories.rest)}</Text>
               </View>
-              <SmallLink label="Öğün ekle" onPress={openNutrition} />
+              <SmallLink label="Bugünü gir" onPress={openNutrition} />
             </>
           ) : (
             <>
@@ -148,7 +148,7 @@ export function TodayCard({ nextDayName, loggedDayName, onLog }: { nextDayName: 
                   {calories.left >= 0 ? `Kalan: ${amountText(calories.left)} kcal` : `${amountText(-calories.left)} kcal aştın`}
                 </Text>
               ) : (
-                <SmallLink label="Öğün ekle" onPress={openNutrition} />
+                <SmallLink label="Bugünü gir" onPress={openNutrition} />
               )}
             </>
           )}
@@ -284,7 +284,7 @@ function RecentNutrition() {
   return (
     <>
       {rows.length === 0 ? (
-        <Text style={styles.empty}>Son 7 günde beslenme kaydın yok. Öğünlerinin fotoğrafını ekle; burada görünür.</Text>
+        <Text style={styles.empty}>Son 7 günde beslenme kaydın yok. Öğünlerinin fotoğrafını ya da günün kalorisini gir; burada görünür.</Text>
       ) : (
         rows.map((row) => (
           <View key={row.date} style={styles.row}>
@@ -300,7 +300,7 @@ function RecentNutrition() {
           </View>
         ))
       )}
-      <SeeAll label={rows.length ? 'Tüm beslenme kayıtlarım' : 'Öğün ekle'} onPress={() => router.push('/takip/ogunler')} />
+      <SeeAll label={rows.length ? 'Tüm beslenme kayıtlarım' : 'Beslenme gir'} onPress={() => router.push('/takip/beslenme')} />
     </>
   )
 }

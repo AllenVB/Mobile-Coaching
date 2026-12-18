@@ -36,7 +36,15 @@ hiçbir şey kaydedilmez. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
 fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
 (`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
-ölçüm formu yok). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
+ölçüm formu yok). Beslenme kaydı (`src/app/takip/beslenme.tsx`, Planlarım → Beslenme "+" ve "Geçmiş verilerim", `?sekme=haftalik`,
+`?tarih=`): Günlük (gün türü, kalori, su, makrolar; koçun hedefine kalan ve kalan makro; girilen günler düzenle/sil;
+`/api/member/intake`) · Haftalık albüm (hafta toplam kalori + makro %, toplam 100; gram ve günlük ortalama; haftaya bir
+fotoğraf; girilmemiş son haftalar; `/api/member/weekly-nutrition`). Adım ve kardiyo (`src/app/takip/aktivite.tsx`,
+Planlarım → Kardiyo "+" ve geçmiş; `/api/member/activity`). Mantık `src/lib/nutritionLog.ts`. Antrenman gününde hareket
+görseli ve "Nasıl yapılır? Videoyu izle" (YouTube uygulamada/tarayıcıda açılır, uygulama içinde oynatıcı yok; kayıt ekranında
+"Görsel" / "Video"; `src/components/ExerciseMedia.tsx`, `src/lib/exerciseMedia.ts`). Profil'de "Paketim" (yalnızca tarih ve
+kalan gün) ve koç önerdiyse "Başarı hikâyem" onayı (onayla / kabul etme / geri çek; `src/components/profile.tsx`,
+`src/lib/story.ts`, `/api/member/success-stories`). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
 (`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
 indir, hesabımı sil); koçun Site sekmesi de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
 günleri çip olarak (gün değişince `router.setParams`). Renk: sitenin canlı turuncusu (`#ff6b2c`,

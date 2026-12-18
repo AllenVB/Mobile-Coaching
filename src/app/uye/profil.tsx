@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
+import { MembershipCard, StoryConsentPanel } from '@/components/profile'
 import { Text } from '@/components/Text'
 import { SettingsList } from '@/components/SettingsList'
 import { Body, Button, Eyebrow, Screen, Title } from '@/components/ui'
@@ -9,8 +10,9 @@ import { colors, radius, space } from '@/lib/theme'
 import { formatMemberNumber } from '@/types/member'
 
 /**
- * The member's profile as a short settings list: who they are at the top, then one row each for their details, the
- * password, notifications and reminders, and privacy and their data. Signing out at the bottom.
+ * The member's profile as a short settings list: who they are at the top, the period they are in, then one row each for
+ * their details, the password, notifications and reminders, and privacy and their data; a success story the coach
+ * proposed, when there is one. Signing out at the bottom.
  */
 export default function MemberProfile() {
   const session = useMemberSession()
@@ -38,6 +40,8 @@ export default function MemberProfile() {
         ))}
       </View>
 
+      <MembershipCard />
+
       <SettingsList
         items={[
           { title: 'Bilgilerim', hint: 'Yaş, boy, kilo, telefon, spor geçmişi', icon: 'user', href: '/hesap/profil' },
@@ -52,6 +56,8 @@ export default function MemberProfile() {
           },
         ]}
       />
+
+      <StoryConsentPanel />
 
       <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut(true)} />
     </Screen>

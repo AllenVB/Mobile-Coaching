@@ -2,13 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
 import { appendFile } from '@/lib/photoFile'
+import type { Activity, UpsertActivityInput } from '@/types/activity'
 import type { CheckIn, UpsertCheckInInput } from '@/types/checkIn'
-import type { Intake } from '@/types/intake'
+import type { Intake, UpsertIntakeInput } from '@/types/intake'
 import type { MealPhoto, MealSlot } from '@/types/mealPhoto'
 import type { Membership } from '@/types/membership'
 import type { Measurement, UpsertMeasurementInput } from '@/types/measurement'
 import type { PhotoPose, ProgressPhoto } from '@/types/member'
 import type { MonthlyRecord, MonthlyRecordInput } from '@/types/monthlyRecord'
+import type { SaveWeeklyNutritionInput, WeeklyNutrition } from '@/types/weeklyNutrition'
 
 /**
  * The member's tracking: weekly check-ins, measurements, the monthly table, progress photos and meal photos — the same
@@ -44,6 +46,13 @@ export const useMealPhotos = () => useMemberList<MealPhoto>('meal-photos', '/api
 
 /** The member's daily calorie and water entries (website: intakeApi). */
 export const useIntake = () => useMemberList<Intake>('intake', '/api/member/intake')
+
+/** Steps and cardio minutes per day (website: activityApi). */
+export const useActivity = () => useMemberList<Activity>('activity', '/api/member/activity')
+
+/** The weekly food album, newest week first (website: weeklyNutritionApi). */
+export const useWeeklyNutrition = () =>
+  useMemberList<WeeklyNutrition>('weekly-nutrition', '/api/member/weekly-nutrition', (list) => [...list].sort((a, b) => b.weekStart.localeCompare(a.weekStart)))
 
 /** The periods the member has had, newest first; these need no health-data consent. */
 export const useMemberships = () => useMemberList<Membership>('memberships', '/api/member/memberships')
@@ -97,4 +106,47 @@ export function useUploadMealPhoto() {
 export function useDeleteMealPhoto() {
   const request = useApi()
   return useInvalidating(['meal-photos'], (id: string) => request<void>(`/api/member/meal-photos/${id}`, { method: 'DELETE' }))
+}
+
+/** A day's calories, macros and water; the same day again replaces it. */
+export function useSaveIntake() {
+  const request = useApi()
+  return useInvalidating(['intake'], (body: UpsertIntakeInput) => request<Intake>('/api/member/intake', { method: 'POST', body }))
+}
+
+export function useDeleteIntake() {
+  const request = useApi()
+  return useInvalidating(['intake'], (id: string) => request<void>(`/api/member/intake/${id}`, { method: 'DELETE' }))
+}
+
+/** A day's steps and cardio minutes; the same day again replaces it. */
+export function useSaveActivity() {
+  const request = useApi()
+  return useInvalidating(['activity'], (body: UpsertActivityInput) => request<Activity>('/api/member/activity', { method: 'POST', body }))
+}
+
+export function useDeleteActivity() {
+  const request = useApi()
+  return useInvalidating(['activity'], (id: string) => request<void>(`/api/member/activity/${id}`, { method: 'DELETE' }))
+}
+
+/** A week of the food album, with at most one photo (sent as the website does: a 1600 px JPEG). */
+export function useSaveWeeklyNutrition() {
+  const request = useApi()
+  return useInvalidating(['weekly-nutrition'], async (input: SaveWeeklyNutritionInput) => {
+    const form = new FormData()
+    form.append('weekStart', input.weekStart)
+    form.append('calories', String(input.calories))
+    form.append('carbsPercent', String(input.carbsPercent))
+    form.append('fatPercent', String(input.fatPercent))
+    form.append('proteinPercent', String(input.proteinPercent))
+    if (input.photoUri) await appendFile(form, 'photo', { uri: input.photoUri, name: 'haftalik.jpg', type: 'image/jpeg' })
+    if (input.removePhoto) form.append('removePhoto', 'true')
+    return request<WeeklyNutrition>('/api/member/weekly-nutrition', { method: 'PUT', body: form })
+  })
+}
+
+export function useDeleteWeeklyNutrition() {
+  const request = useApi()
+  return useInvalidating(['weekly-nutrition'], (id: string) => request<void>(`/api/member/weekly-nutrition/${id}`, { method: 'DELETE' }))
 }

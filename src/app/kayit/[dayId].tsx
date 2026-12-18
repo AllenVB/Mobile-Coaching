@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Icon } from '@/components/icons'
+import { ExerciseMedia } from '@/components/ExerciseMedia'
 import { Text, TextInput } from '@/components/Text'
 import { RestTimer, type RestRequest } from '@/components/RestTimer'
 import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
@@ -301,6 +302,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
                 {row.filter(isSetDone).length}/{row.length}
               </Text>
             </View>
+            <ExerciseMedia exercise={exercise.exercise} compact />
             {previous ? (
               <View style={styles.previous}>
                 <Text style={styles.previousText}>
