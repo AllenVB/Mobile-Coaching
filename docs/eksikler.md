@@ -24,8 +24,8 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Antrenman günü: **hareket görseli ve videosu** (`ExerciseImage`, `ExerciseVideo`; tipte `hasImage`, `videoUrl` var) | yok | ❌ | Kayıt ekranında da |
 | Ölçüm: haftalık · aylık · fotoğraf, grafikler | var | ✅ | |
 | Mesajlar: yazı/foto/ses | var | ✅ | |
-| Mesajlar: **üç bölüm** Mesaj · Hareket formu · Randevu | form ayrı ekran, randevu yok | ❌ | Konu çipleri ("Antrenman sorusu" …) de eklenecek |
-| Mesajlar → **Randevu**: boş saatler, al/iptal, takvime ekle (.ics), görüşme bağlantısı | yok | ❌ | `/api/member/appointments`, `/{id}/booking` POST/DELETE |
+| Mesajlar: **üç bölüm** Mesaj · Hareket formu · Randevu | aynı, konu çipleriyle | ✅ | |
+| Mesajlar → **Randevu**: boş saatler, al/iptal, takvime ekle (.ics), görüşme bağlantısı | aynı | ✅ | |
 | Profil: Bilgilerim, Şifre, Bildirimler, Gizlilik (rıza, indir, sil) | var | ✅ | |
 | Profil: **Üyelik kartı** (`MembershipCard`, `/api/member/memberships`) | yok | ❌ | Satın alma bağlantısı yok |
 | Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | yok | ❌ | Koç önerince görünür |
@@ -38,10 +38,10 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 |---|---|---|---|
 | Alt menü: Panel · Öğrenci · Plan · Mesaj · Site (Satış hariç) | aynı | ✅ | Site şimdilik yalnızca hesap |
 | Panel: sayılar, Dikkat, yanıt/onay bekleyen, silme talepleri, haftalık rapor | var | ✅ | |
-| Panel: **Bugün ajandası** (`TodayAgendaCard`: günün randevuları + bugün gidecek zamanlı mesajlar) | yok | ❌ | |
+| Panel: **Bugün ajandası** (`TodayAgendaCard`: günün randevuları + bugün gidecek zamanlı mesajlar) | aynı | ✅ | |
 | Panel: **İletişim kartı** (`CommunicationCard`, `/api/admin/communication/metrics`) | yok | ❌ | |
 | Panel: **Son hareketler zili** (`CoachActivityBell`, `/api/admin/activity`) | yok | ❌ | |
-| **Randevular** (`AdminAppointmentsPage`: saat aç, toplu aç, bağlantı yaz, sil) | yok | ❌ | `/api/admin/appointments` |
+| **Randevular** (`AdminAppointmentsPage`: saat aç, toplu aç, bağlantı yaz, sil) | aynı (`app/randevular.tsx`) | ✅ | |
 | Öğrenciler listesi + arama | var | ✅ | |
 | **Yeni öğrenci** (`CreateMemberForm`; boy/kilo yok) + doğrulama kodu yeniden gönder + kaydı tamamla | yok | ❌ | `/api/admin/members` POST, `/verification-code`, `/verification` |
 | **Toplu veriler / öğrenci veri gezgini** (`MemberDataPage`: tablolar + istenen değerin grafiği, vücut yağı/FFMI tahmini) | yok | ❌ | `lib/bodyMetrics.ts` |

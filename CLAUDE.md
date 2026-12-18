@@ -90,8 +90,17 @@ fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/
 onay `src/lib/confirm.ts`. `api.ts` FormData gövdesini multipart gönderir.
 Mesajlar (öğrenci ve koç, `src/components/Chat.tsx`): yazı, fotoğraf (kamera/galeri) ve sesli mesaj (expo-audio, en çok
 90 sn; `src/components/Voice.tsx`). Ekler `useSendAttachment` ile multipart gider; sunucu eksiz ekin gövdesine
-"📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Form kontrol (`src/app/form-kontrol.tsx`, Mesajlar
-başlığındaki düğme): YouTube bağlantısı + not, koç yanıtı, silme (sunucu yalnızca YouTube kabul ediyor).
+"📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Öğrencinin Mesajlar ekranı sitedeki gibi üç bölüm
+(`src/app/uye/mesajlar.tsx`, `?sekme=form|randevu`): Mesaj (konu çipleri kutuyu doldurur, `Chat` `initialDraft`) · Hareket
+formu (`src/components/FormCheckPanel.tsx`: YouTube bağlantısı + not, koç yanıtı, silme; sunucu yalnızca YouTube kabul
+ediyor) · Randevu (`MemberAppointments`, `src/components/appointments.tsx`: koçun açtığı saatler güne göre, dokununca
+alınır; tek bir yaklaşan randevu; "Görüşmeye katıl" (yalnızca https bağlantı, yoksa koçun yazdığı metin), "Takvime ekle"
+(.ics paylaşma, 30 dk önce alarm; `src/lib/shareCalendar.ts`), başlamadan iptal). Sunucu 2 saatten yakın saatleri
+öğrenciye göstermez. Koç Randevular (`src/app/randevular.tsx`, Panel'den ve "Bugün" kartından): gün çipleri + başlangıç/
+bitiş + süre (15–60 dk) ile arka arkaya saat açar (en çok 50, geçmiş saatler atlanır), alınan saate bağlantı yazar
+(öğrenciye bildirim gider), siler. Panel'in üstünde "Bugün" kartı (`TodayAgendaCard`: günün randevuları, bugün gidecek
+zamanlı mesajlar). Mantık ve .ics `src/lib/appointments.ts`, sorgular `src/lib/appointmentQueries.ts`
+(`/api/member/appointments`, `/api/admin/appointments`).
 Çevrimdışı (`src/lib/offline.ts`, `src/lib/phoneStore.ts`): antrenman planı ve geçmiş kayıtlar telefonda tutulur
 (bağlantı yokken okunur); bağlantı yokken kaydedilen antrenman kuyruğa girer, uygulama açılınca / öne gelince / bağlantı
 dönünce (NetInfo) gönderilir; aynı gün+tarih kuyrukta yenisiyle değişir, sunucunun reddettiği atılır. Kayıtlarım'da

@@ -15,6 +15,7 @@ export const colors = {
   textMuted: '#938379',
   success: '#3ddc84',
   error: '#ff5a5a',
+  warning: '#f6b63c',
 } as const
 
 export const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const

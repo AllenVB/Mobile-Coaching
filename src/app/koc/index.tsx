@@ -2,7 +2,8 @@ import { router } from 'expo-router'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Icon } from '@/components/icons'
+import { TodayAgendaCard } from '@/components/appointments'
+import { Icon, type IconName } from '@/components/icons'
 import { Text } from '@/components/Text'
 import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
 import { attentionRoute, severityTone, studentRoute } from '@/lib/attentionLinks'
@@ -58,21 +59,10 @@ export default function Panel() {
           </View>
         ) : null}
 
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Haftalık rapor"
-          onPress={() => router.push('/rapor')}
-          style={({ pressed }) => [styles.report, pressed && { opacity: 0.85 }]}
-        >
-          <View style={styles.reportIcon}>
-            <Icon name="chart" size={20} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
-            <Text style={styles.name}>Haftalık rapor</Text>
-            <Text style={styles.detail}>Her öğrencinin haftası: antrenman, takip, kilo, rekorlar</Text>
-          </View>
-          <Icon name="chevronRight" size={18} color={colors.textMuted} />
-        </Pressable>
+        <TodayAgendaCard />
+
+        <LinkCard icon="chart" title="Haftalık rapor" detail="Her öğrencinin haftası: antrenman, takip, kilo, rekorlar" onPress={() => router.push('/rapor')} />
+        <LinkCard icon="calendar" title="Randevular" detail="Görüşme saati aç, alınan saatlere bağlantı ekle" onPress={() => router.push('/randevular')} />
 
         {deletions.length > 0 ? (
           <Section title="Hesap silme talepleri">
@@ -144,6 +134,22 @@ export default function Panel() {
         ) : null}
       </ScrollView>
     </SafeAreaView>
+  )
+}
+
+/** A row that opens another screen: an icon in a soft square, a title and a line under it. */
+function LinkCard({ icon, title, detail, onPress }: { icon: IconName; title: string; detail: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.report, pressed && { opacity: 0.85 }]}>
+      <View style={styles.reportIcon}>
+        <Icon name={icon} size={20} color={colors.primary} />
+      </View>
+      <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
+        <Text style={styles.name}>{title}</Text>
+        <Text style={styles.detail}>{detail}</Text>
+      </View>
+      <Icon name="chevronRight" size={18} color={colors.textMuted} />
+    </Pressable>
   )
 }
 

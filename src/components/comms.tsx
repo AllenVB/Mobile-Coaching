@@ -10,8 +10,8 @@ import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { WORKOUT_REACTIONS, type WorkoutLog } from '@/types/training'
 
-/** The next two weeks as chips (Bugün, Yarın, 5 Ara …) and a time box: when a scheduled message goes. */
-export function DayTimePicker({ day, time, onDay, onTime }: { day: string; time: string; onDay: (day: string) => void; onTime: (time: string) => void }) {
+/** The next fourteen days as chips: "Bugün", "Yarın", then the date (5 Ara …). */
+export function DayChips({ day, onDay }: { day: string; onDay: (day: string) => void }) {
   const days = useMemo(() => {
     const now = new Date()
     return Array.from({ length: 14 }, (_v, index) => {
@@ -21,20 +21,27 @@ export function DayTimePicker({ day, time, onDay, onTime }: { day: string; time:
     })
   }, [])
   return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+      {days.map((entry) => (
+        <Pressable
+          key={entry.value}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: entry.value === day }}
+          onPress={() => onDay(entry.value)}
+          style={[styles.chip, entry.value === day && styles.chipOn]}
+        >
+          <Text style={[styles.chipText, entry.value === day && { color: colors.primary }]}>{entry.label}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  )
+}
+
+/** The day chips and a time box: when a scheduled message goes. */
+export function DayTimePicker({ day, time, onDay, onTime }: { day: string; time: string; onDay: (day: string) => void; onTime: (time: string) => void }) {
+  return (
     <View style={{ gap: space.sm }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-        {days.map((entry) => (
-          <Pressable
-            key={entry.value}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: entry.value === day }}
-            onPress={() => onDay(entry.value)}
-            style={[styles.chip, entry.value === day && styles.chipOn]}
-          >
-            <Text style={[styles.chipText, entry.value === day && { color: colors.primary }]}>{entry.label}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      <DayChips day={day} onDay={onDay} />
       <TextInput
         accessibilityLabel="Saat"
         value={time}

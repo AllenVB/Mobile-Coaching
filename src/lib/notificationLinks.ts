@@ -23,7 +23,7 @@ export function appRouteFor(linkPath: string | null | undefined): string {
       if (params.get('gorunum') === 'gecmis') return '/gecmis/antrenman'
       return '/uye/planlar'
     case '/uye/mesajlar':
-      return tab === 'form' ? '/form-kontrol' : '/uye/mesajlar'
+      return tab === 'form' || tab === 'randevu' ? `/uye/mesajlar?sekme=${tab}` : '/uye/mesajlar'
     case '/uye/gecmis':
       return '/gecmis/antrenman'
     case '/uye/profil':
@@ -40,6 +40,7 @@ function coachRouteFor(path: string, params: URLSearchParams): string {
   const member = params.get('uye')
   const clean = path.replace(/\/+$/, '')
   if (clean === '/yonetim/mesajlar') return member ? `/sohbet/${member}` : '/koc/mesajlar'
+  if (clean === '/yonetim/randevular') return '/randevular'
   // "/yonetim/ogrenciler/<id>/haftalik": the student's file, on the matching tab where there is one.
   const student = clean.match(/^\/yonetim\/ogrenciler\/([^/]+)(?:\/([^/]+))?/)
   if (student) {

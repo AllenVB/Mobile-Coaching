@@ -29,6 +29,7 @@ export function Chat({
   keyboardOffset = 0,
   memberId,
   composerTools,
+  initialDraft,
 }: {
   messages: Message[] | undefined
   me: MessageSender
@@ -43,8 +44,10 @@ export function Chat({
   memberId?: string
   /** Extra tools above the writing bar (the coach's saved replies and scheduling); they can read and set the draft. */
   composerTools?: (draft: string, setDraft: (text: string) => void) => React.ReactNode
+  /** What the writing box starts with (a topic chip's opening); give the Chat a new key to start over with another. */
+  initialDraft?: string
 }) {
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialDraft ?? '')
   const [recording, setRecording] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)

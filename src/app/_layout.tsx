@@ -65,6 +65,7 @@ export default function RootLayout() {
             <Stack.Screen name="plan/[kind]/[planId]" options={{ headerShown: true, title: 'Plan', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="plan/hareket" options={{ headerShown: true, title: 'Hareket', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="iletisim" options={{ headerShown: true, title: 'İletişim araçları', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="randevular" options={{ headerShown: true, title: 'Randevular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="rapor" options={{ headerShown: true, title: 'Haftalık rapor', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/[memberId]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />
@@ -79,7 +80,6 @@ export default function RootLayout() {
             <Stack.Screen name="hesap/gizlilik" options={{ headerShown: true, title: 'Gizlilik ve verilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="kas-haritasi" options={{ headerShown: true, title: 'Kas haritam', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="form-kontrol" options={{ headerShown: true, title: 'Form kontrol', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>
         </AuthProvider>

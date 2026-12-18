@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as WebBrowser from 'expo-web-browser'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
@@ -29,10 +29,10 @@ function useFormCheckChange<T>(send: (input: T) => Promise<unknown>) {
 }
 
 /**
- * Form check videos, as on the website: the member films 1–3 reps, uploads them to YouTube as unlisted and sends the
+ * "Hareket formu" in the student's Mesajlar (website: FormCheckPanel). Form check videos, as on the website: the member films 1–3 reps, uploads them to YouTube as unlisted and sends the
  * link with the exercise; the coach answers on the card. The server takes YouTube links only.
  */
-export default function FormChecks() {
+export function FormCheckPanel() {
   const request = useApi()
   const checks = useFormChecks()
   const create = useFormCheckChange((body: CreateFormCheckInput) => request<FormCheck>('/api/member/form-checks', { method: 'POST', body }))
@@ -65,8 +65,7 @@ export default function FormChecks() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <View style={{ gap: space.lg }}>
         <Card style={{ gap: space.md }}>
           <Text style={styles.heading}>{upper('Nasıl gönderilir?')}</Text>
           <Body muted>1. Hareketi yandan ya da önden, tüm vücudun görünecek şekilde 1–3 tekrar çek.</Body>
@@ -124,14 +123,11 @@ export default function FormChecks() {
             </Pressable>
           </Card>
         ))}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.canvas },
-  content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   title: { color: colors.textPrimary, fontSize: 16, fontWeight: '800', flexShrink: 1 },
