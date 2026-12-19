@@ -38,11 +38,11 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 
 | Site | Mobil | Durum | Not |
 |---|---|---|---|
-| Alt menü: Panel · Öğrenci · Plan · Mesaj · Site (Satış hariç) | aynı | ✅ | Site şimdilik yalnızca hesap |
+| Alt menü: Panel · Öğrenci · Plan · Mesaj · Site (Satış hariç) | aynı | ✅ | |
 | Panel: sayılar, Dikkat, yanıt/onay bekleyen, silme talepleri, haftalık rapor | var | ✅ | |
 | Panel: **Bugün ajandası** (`TodayAgendaCard`: günün randevuları + bugün gidecek zamanlı mesajlar) | aynı | ✅ | |
-| Panel: **İletişim kartı** (`CommunicationCard`, `/api/admin/communication/metrics`) | yok | ❌ | |
-| Panel: **Son hareketler zili** (`CoachActivityBell`, `/api/admin/activity`) | yok | ❌ | |
+| Panel: **İletişim kartı** (`CommunicationCard`, `/api/admin/communication/metrics`) | aynı | ✅ | Ruh hali satırı yok (veri toplanmıyor) |
+| Panel: **Son hareketler zili** (`CoachActivityBell`, `/api/admin/activity`) | Panel başlığında zil → `son-girilenler` | ✅ | Okundu ve temizlenenler telefonda |
 | **Randevular** (`AdminAppointmentsPage`: saat aç, toplu aç, bağlantı yaz, sil) | aynı (`app/randevular.tsx`) | ✅ | |
 | Öğrenciler listesi + arama | var | ✅ | |
 | **Yeni öğrenci** (`CreateMemberForm`; boy/kilo yok) + doğrulama kodu yeniden gönder + kaydı tamamla | aynı (`ogrenci/yeni`, Bilgiler'de kod) | ✅ | `/api/admin/members` POST, `/verification-code`, `/verification` |
@@ -57,12 +57,12 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Plan: **geçmiş sürümler / geri yükleme** (`PlanHistoryDialog`), **öğrenciye değişikliği bildir** (`NotifyStudentDialog`, `/change-summary`) | planın "Geçmiş" ve aktif planda "Öğrenciye bildir" | ✅ | `plan/gecmis`, `plan/bildir` |
 | **Egzersiz kataloğu** (`ExerciseCatalogPage`: ekle/düzenle/sil, görsel, video, kas payları, kas önerisi) | Plan → Hareketler | ✅ | Hareket düzenleyicide ad yazarken katalogdan öneri |
 | Mesajlar: gelen kutusu, yazışma, toplu duyuru, zamanlı, hazır cevap, karşılama | var | ✅ | |
-| Mesajlar: **yanıt süresi istatistiği** (`/api/admin/messages/stats`) | yok | ❌ | |
-| **Lead'ler / başvurular** (`LeadsPage`: durum, sil) | yok | ❌ | Fiyat/ödeme içermez; Satış sekmesi yerine Panel'den |
+| Mesajlar: **yanıt süresi istatistiği** (`/api/admin/messages/stats`) | Mesajlar başlığının altında | ✅ | |
+| **Lead'ler / başvurular** (`LeadsPage`: durum, sil) | Panel → Başvurular (`basvurular`) | ✅ | Ara, WhatsApp, dönüş yapıldı, sil |
 | Siparişler, kuponlar, paketler | — | ⛔ | Apple kuralı |
-| Site → **Ziyaretçiler** (`VisitorsPage`, `/api/admin/analytics`, `/analytics/people`) | yok | ❌ | |
-| Site → **İçerik**: sosyal bağlantılar, istatistikler, **yasal metinler** (`SiteSettingsEditor`) + **Tecrübelerim** | yok | ❌ | `/api/admin/site-settings/*`, `/api/experience-categories` |
-| Site → **Hesap**: şifre, test e-postası, telefon bildirimi | şifre + bildirim var (Profil) | 🟡 | `/api/admin/mail/test` eklenecek |
+| Site → **Ziyaretçiler** (`VisitorsPage`, `/api/admin/analytics`, `/analytics/people`) | aynı | ✅ | Satış hunisinin paket/ödeme adımları ve "ödeme yaptı" etiketi uygulamada yok (Apple) |
+| Site → **İçerik**: sosyal bağlantılar, **yasal metinler** (`SiteSettingsEditor`, hazır metinler) + **Tecrübelerim** | aynı | ✅ | Sitede de istatistik düzenleyici yok; Tecrübelerim salt okunur |
+| Site → **Hesap**: şifre, test e-postası, telefon bildirimi | aynı | ✅ | |
 
 ## Görünüm
 

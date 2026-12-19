@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { TodayAgendaCard } from '@/components/appointments'
+import { ActivityBell, CommunicationCard } from '@/components/coachPanel'
 import { Icon, type IconName } from '@/components/icons'
 import { Text } from '@/components/Text'
 import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
@@ -11,6 +12,7 @@ import { useAttention, useDashboard } from '@/lib/coachQueries'
 import { DISPLAY } from '@/lib/fonts'
 import { longDate } from '@/lib/profileForm'
 import { useStudents } from '@/lib/queries'
+import { useLeads } from '@/lib/siteQueries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import type { Member } from '@/types/member'
@@ -25,6 +27,8 @@ export default function Panel() {
   const dashboard = useDashboard()
   const attention = useAttention()
   const students = useStudents()
+  const leads = useLeads()
+  const newLeads = (leads.data ?? []).filter((lead) => lead.status === 'NEW').length
   const deletions = (students.data ?? []).filter((member) => member.deletionRequestedAt)
   const refreshing = dashboard.isRefetching || attention.isRefetching
 
@@ -44,9 +48,12 @@ export default function Panel() {
           />
         }
       >
-        <View style={{ gap: space.xs }}>
-          <Eyebrow>Koç</Eyebrow>
-          <Title>Panel</Title>
+        <View style={styles.header}>
+          <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+            <Eyebrow>Koç</Eyebrow>
+            <Title>Panel</Title>
+          </View>
+          <ActivityBell />
         </View>
 
         {dashboard.isLoading ? <Loading /> : null}
@@ -60,9 +67,16 @@ export default function Panel() {
         ) : null}
 
         <TodayAgendaCard />
+        <CommunicationCard />
 
         <LinkCard icon="chart" title="Haftalık rapor" detail="Her öğrencinin haftası: antrenman, takip, kilo, rekorlar" onPress={() => router.push('/rapor')} />
         <LinkCard icon="calendar" title="Randevular" detail="Görüşme saati aç, alınan saatlere bağlantı ekle" onPress={() => router.push('/randevular')} />
+        <LinkCard
+          icon="users"
+          title={newLeads > 0 ? `Başvurular (${newLeads} yeni)` : 'Başvurular'}
+          detail="Sitedeki ön değerlendirme formundan gelenler: ara, WhatsApp, dönüş yapıldı"
+          onPress={() => router.push('/basvurular')}
+        />
 
         {deletions.length > 0 ? (
           <Section title="Hesap silme talepleri">
@@ -192,6 +206,7 @@ function MemberRow({ member, onPress }: { member: Member; onPress: () => void })
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
+  header: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   stats: { flexDirection: 'row', gap: space.sm },
   stat: { flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md, gap: 2 },
   statValue: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 24, fontWeight: '900' },

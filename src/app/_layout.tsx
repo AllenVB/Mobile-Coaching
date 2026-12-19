@@ -70,6 +70,8 @@ export default function RootLayout() {
             <Stack.Screen name="hesapla" options={{ headerShown: true, title: 'Hesapla', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="randevular" options={{ headerShown: true, title: 'Randevular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="rapor" options={{ headerShown: true, title: 'Haftalık rapor', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="son-girilenler" options={{ headerShown: true, title: 'Son girilenler', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="basvurular" options={{ headerShown: true, title: 'Başvurular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/[memberId]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/yeni" options={{ headerShown: true, title: 'Yeni öğrenci', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />

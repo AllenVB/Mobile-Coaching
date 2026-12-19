@@ -57,7 +57,7 @@ export function mailDeliveryNotice(delivery: MailDelivery, what = 'Onay kodu'): 
   }
   return {
     tone: 'error',
-    text: `${what} e-postayla gönderilemedi. Öğrenci oluşturuldu ama kodu alamadı, giriş yapamaz. Sitede Ayarlar → Test e-postası ile nedenini gör, düzelt ve "Kodu tekrar gönder"e bas.`,
+    text: `${what} e-postayla gönderilemedi. Öğrenci oluşturuldu ama kodu alamadı, giriş yapamaz. Site → Hesap → "Test e-postası gönder" ile nedenini gör, düzelt ve "Kodu tekrar gönder"e bas.`,
   }
 }
 

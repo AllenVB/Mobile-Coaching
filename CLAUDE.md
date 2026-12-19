@@ -163,7 +163,16 @@ yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "
 (`src/components/ThreadTools.tsx`, Chat'in `composerTools`'u); Mesajlar → Araçlar (`src/app/iletisim.tsx`): toplu duyuru
 (şimdi ya da zamanlı), tüm zamanlanmış mesajlar, hazır cevaplar, karşılama mesajı. Zaman doğrulaması `src/lib/schedule.ts`
 (en az 1 dk ileri, en çok 60 gün).
-Koç alt menüsü sitedeki gibi Panel · Öğrenci · Plan · Mesaj · Site (`src/app/koc/_layout.tsx`; Satış sitede kalır). Site şimdilik hesap (bildirim, şifre, çıkış; `koc/site.tsx`).
+Koç alt menüsü sitedeki gibi Panel · Öğrenci · Plan · Mesaj · Site (`src/app/koc/_layout.tsx`; Satış sitede kalır). Site
+(`koc/site.tsx`) üç bölüm: Ziyaretçiler (`components/site/Visitors.tsx`: 7/30/90 gün, günlük çubuk, ziyaretten öğrenciye
+(paket/ödeme adımları yok), sayfa/kaynak/ülke/şehir/cihaz/tarayıcı, son başvuranlar ve kayıt olanlar, gizlilik notu) · İçerik
+(`components/site/Content.tsx`: sosyal bağlantılar, yasal sayfalar + hazır metinler `src/lib/legalTemplates.ts` (siteden kopya;
+bilgiler telefonda `s2000.legalDetails`), Tecrübelerim salt okunur) · Hesap (`components/site/Account.tsx`: bildirim, şifre,
+test e-postası, çıkış). Panel başlığında zil (`ActivityBell`, `src/components/coachPanel.tsx`): öğrencilerin kaydettiği
+antrenmanlar, son bakıştan beri sayı; liste `src/app/son-girilenler.tsx` (okundu ve temizlenenler telefonda,
+`useStoredJson`). Panel'de "İletişim" kartı (`/api/admin/communication/metrics`) ve "Başvurular" (`src/app/basvurular.tsx`:
+ara, WhatsApp, dönüş yapıldı, sil). Mesajlar başlığının altında ortalama cevap süresi (`/api/admin/messages/stats`). Sorgular
+`src/lib/siteQueries.ts`, metinler `src/lib/coachInsights.ts`.
 Koç: Öğrenciler (arama; `koc/ogrenciler.tsx`), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Ana ekran widget'ı (`expo-widgets` + `@expo/ui`, `app.json` eklentisi, iOS küçük boy + Android 2×2; App Group `group.me.s2000coaching.app`): "Sıradaki antrenman" / "Kaydın hazır ✓" ve "Bu hafta x/y antrenman". Görünüm `src/widgets/TodayWidget.ios.tsx` (SwiftUI) ve `.android.tsx` (Compose), web'de boş `TodayWidget.tsx`; satırlar `src/lib/widgetData.ts`. Ana Menü açılınca `showOnWidget` ile yazılır, çıkışta "Giriş yap"a döner; modül tembel yüklenir (yerel parçası olmayan derlemede çökmez). Widget fonksiyonu ayrı pakette çalışır: yalnızca props ve UI bileşenlerini kullanabilir. Gerçek cihazda doğrulanmadı.
