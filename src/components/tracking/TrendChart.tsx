@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Card } from '@/components/ui'
+import { DISPLAY } from '@/lib/fonts'
 import { decimalText } from '@/lib/tracking'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
@@ -104,7 +106,7 @@ export function TrendChart({ title, series }: { title: string; series: readonly 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   title: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  value: { color: colors.textPrimary, fontSize: 22, fontWeight: '800' },
+  value: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 22, fontWeight: '800' },
   change: { color: colors.textSecondary, fontSize: 14, fontWeight: '700' },
   chips: { gap: space.xs },
   chip: { paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh },

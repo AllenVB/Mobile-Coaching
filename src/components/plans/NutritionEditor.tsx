@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field, Segmented } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'
 import { emptyItemDraft, itemInput, targetsDraftOf, targetsInput, type ItemDraft, type TargetsDraft } from '@/lib/planDrafts'
@@ -137,7 +138,7 @@ function MealCard({ meal, edits }: { meal: Meal; edits: ReturnType<typeof useNut
           hitSlop={8}
           onPress={() => confirmAction('Öğün silinsin mi?', `"${meal.name}" ve içindeki besinler silinecek.`, 'Evet, sil', () => edits.deleteMeal.mutate(meal.id))}
         >
-          <Ionicons name="trash-outline" size={18} color={colors.error} />
+          <Icon name="trash" size={18} color={colors.error} />
         </Pressable>
       </View>
       {items.map((entry) => (
@@ -151,7 +152,7 @@ function MealCard({ meal, edits }: { meal: Meal; edits: ReturnType<typeof useNut
             </Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={`${entry.name} sil`} hitSlop={8} onPress={() => edits.deleteItem.mutate(entry.id)}>
-            <Ionicons name="close" size={18} color={colors.textMuted} />
+            <Icon name="close" size={18} color={colors.textMuted} />
           </Pressable>
         </View>
       ))}

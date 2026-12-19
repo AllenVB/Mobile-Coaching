@@ -1,7 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text, TextInput } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'
 import { MAX_DAYS, prescriptionText } from '@/lib/ownPlan'

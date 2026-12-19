@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
+import { appendFile } from '@/lib/photoFile'
 import type { CardioPlan, CardioSession } from '@/types/cardio'
 import type { NutritionPlan, UpsertMealInput, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
-import type { TrainingPlan, UpsertPlanExerciseInput } from '@/types/training'
+import type { Exercise, MuscleGroup, MuscleSuggestion, TrainingPlan, UpsertExerciseInput, UpsertPlanExerciseInput } from '@/types/training'
 
 /**
  * The coach's plan tools on the phone, with the website's endpoints (s2000Coaching → frontend/src/api/trainingApi.ts,
@@ -156,4 +157,146 @@ export function useSaveCardioPlan(planId: string, memberId?: string) {
   return usePlanChange('kardiyo', memberId, (input: { name: string; note: string | null; sessions: CardioSession[] }) =>
     request<CardioPlan>(`/api/admin/cardio-plans/${planId}`, { method: 'PUT', body: input }),
   )
+}
+
+/* ---------- exercise catalogue ---------- */
+
+const CATALOGUE_KEY = ['coach', 'catalogue']
+
+/** The catalogue every plan draws from (website: trainingApi `useExercises`). */
+export function useCatalogue() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: CATALOGUE_KEY,
+    queryFn: async () => (await request<Exercise[]>('/api/admin/exercises')) ?? [],
+    enabled: session?.role === 'coach',
+  })
+}
+
+/** Plans embed the exercise, so a new video, image or split has to reach the plan lists too. */
+function useCatalogueChange<TInput, TResult>(send: (input: TInput) => Promise<TResult>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: send,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: CATALOGUE_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['coach', 'templates'] }),
+        queryClient.invalidateQueries({ queryKey: ['coach', 'member'] }),
+      ]),
+  })
+}
+
+export function useCreateExercise() {
+  const request = useApi()
+  return useCatalogueChange((input: UpsertExerciseInput) => request<Exercise>('/api/admin/exercises', { method: 'POST', body: input }))
+}
+
+/** The server replaces the whole exercise, so every call sends name, group, note and video along with the change. */
+export function useUpdateExercise() {
+  const request = useApi()
+  return useCatalogueChange(({ exerciseId, input }: { exerciseId: string; input: UpsertExerciseInput }) =>
+    request<Exercise>(`/api/admin/exercises/${exerciseId}`, { method: 'PUT', body: input }),
+  )
+}
+
+/** Refused (with the server's message) while a plan still uses the exercise. */
+export function useDeleteExercise() {
+  const request = useApi()
+  return useCatalogueChange((exerciseId: string) => request<void>(`/api/admin/exercises/${exerciseId}`, { method: 'DELETE' }))
+}
+
+/** A demonstration image (JPEG; the server re-encodes it), shown to the student at the start of the exercise. */
+export function useSetExerciseImage() {
+  const request = useApi()
+  return useCatalogueChange(async ({ exerciseId, uri }: { exerciseId: string; uri: string }) => {
+    const form = new FormData()
+    await appendFile(form, 'file', { uri, name: 'hareket.jpg', type: 'image/jpeg' })
+    return request<Exercise>(`/api/admin/exercises/${exerciseId}/image`, { method: 'PUT', body: form })
+  })
+}
+
+export function useRemoveExerciseImage() {
+  const request = useApi()
+  return useCatalogueChange((exerciseId: string) => request<Exercise>(`/api/admin/exercises/${exerciseId}/image`, { method: 'DELETE' }))
+}
+
+/** What the exercise's name (failing that, its group) says its muscle split is: the catalogue's "Ada göre öner". */
+export function useMuscleSuggestion() {
+  const request = useApi()
+  return useMutation({
+    mutationFn: ({ name, muscleGroup }: { name: string; muscleGroup: MuscleGroup | null }) => {
+      const query = `name=${encodeURIComponent(name)}${muscleGroup ? `&group=${muscleGroup}` : ''}`
+      return request<MuscleSuggestion>(`/api/admin/exercises/muscle-suggestion?${query}`)
+    },
+  })
+}
+
+/* ---------- plan history and change notice ---------- */
+
+/** A day the plan was changed; its snapshot is the plan as it stood at the end of that day (website: planHistoryApi). */
+export interface PlanHistoryEntry {
+  id: string
+  takenOn: string
+  updatedAt: string
+  name: string
+}
+
+export interface PlanSnapshot {
+  id: string
+  kind: 'TRAINING' | 'NUTRITION' | 'CARDIO'
+  planId: string
+  takenOn: string
+  name: string
+  /** The plan as the API returned it that day. */
+  content: unknown
+}
+
+export function usePlanHistory(planId: string) {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['coach', 'plan-history', planId],
+    queryFn: async () => (await request<PlanHistoryEntry[]>(`/api/admin/plans/${planId}/history`)) ?? [],
+    enabled: session?.role === 'coach',
+  })
+}
+
+export function usePlanSnapshot(snapshotId: string | null) {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['coach', 'plan-snapshot', snapshotId],
+    queryFn: () => request<PlanSnapshot>(`/api/admin/plan-history/${snapshotId}`),
+    enabled: session?.role === 'coach' && snapshotId !== null,
+    staleTime: Infinity,
+  })
+}
+
+/**
+ * Brings a day of the history back as a new plan beside the current one ("<name> · dd.mm.yyyy"); the plan the student
+ * sees stays active until the coach chooses otherwise.
+ */
+export function useRestorePlanSnapshot() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (snapshotId: string) => request<{ id: string; name: string }>(`/api/admin/plan-history/${snapshotId}/restore`, { method: 'POST' }),
+    onSuccess: () =>
+      Promise.all([queryClient.invalidateQueries({ queryKey: ['coach', 'templates'] }), queryClient.invalidateQueries({ queryKey: ['coach', 'member'] })]),
+  })
+}
+
+/** What changed in the plan since its previous day ("Bench 80 → 82,5 kg"), written by the server for "Öğrenciye bildir". */
+export function useChangeSummary(planId: string) {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['coach', 'plan-change-summary', planId],
+    queryFn: () => request<{ text: string }>(`/api/admin/plans/${planId}/change-summary`),
+    enabled: session?.role === 'coach',
+    staleTime: 0,
+    gcTime: 0,
+  })
 }

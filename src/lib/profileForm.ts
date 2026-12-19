@@ -20,8 +20,8 @@ export function profileDraftOf(member: Member): ProfileDraft {
   return {
     age: member.age === null ? '' : String(member.age),
     phone: member.phone ?? '',
-    heightCm: String(member.heightCm),
-    weightKg: String(member.weightKg).replace('.', ','),
+    heightCm: member.heightCm === null ? '' : String(member.heightCm),
+    weightKg: member.weightKg === null ? '' : String(member.weightKg).replace('.', ','),
     sportsBackground: member.sportsBackground ?? '',
   }
 }
@@ -39,7 +39,11 @@ function wholeNumber(text: string): number {
   return Number(trimmed)
 }
 
-export function validateProfile(draft: ProfileDraft): { body: UpdateMyProfileBody; errors: null } | { body: null; errors: ProfileErrors } {
+/**
+ * Height and weight are health data: checked and sent only while the member's consent stands (`consented`), null
+ * otherwise, as the server refuses them without it.
+ */
+export function validateProfile(draft: ProfileDraft, consented = true): { body: UpdateMyProfileBody; errors: null } | { body: null; errors: ProfileErrors } {
   const errors: ProfileErrors = {}
 
   const age = wholeNumber(draft.age)
@@ -50,6 +54,18 @@ export function validateProfile(draft: ProfileDraft): { body: UpdateMyProfileBod
   const phone = draft.phone.trim()
   if (phone.length > 40) errors.phone = 'Telefon en fazla 40 karakter olabilir'
 
+  const { heightCm, weightKg } = consented ? bodyOf(draft, errors) : { heightCm: null, weightKg: null }
+
+  const sportsBackground = draft.sportsBackground.trim()
+  if (sportsBackground.length < 3) errors.sportsBackground = 'Spor geçmişi en az 3 karakter olmalı'
+  else if (sportsBackground.length > 5000) errors.sportsBackground = 'Spor geçmişi en fazla 5000 karakter olabilir'
+
+  if (Object.keys(errors).length > 0) return { body: null, errors }
+  return { body: { age, phone, heightCm, weightKg, sportsBackground }, errors: null }
+}
+
+/** Height (whole cm, 100–250) and weight (kg, 30–300), the server's limits; a problem goes into `errors`. */
+export function bodyOf(draft: Pick<ProfileDraft, 'heightCm' | 'weightKg'>, errors: Partial<Record<'heightCm' | 'weightKg', string>>) {
   const heightCm = wholeNumber(draft.heightCm)
   if (Number.isNaN(heightCm)) errors.heightCm = draft.heightCm.trim() ? 'Boy tam sayı olmalı' : 'Boyu santimetre olarak gir'
   else if (heightCm < 100) errors.heightCm = 'Boy en az 100 cm olmalı'
@@ -59,13 +75,7 @@ export function validateProfile(draft: ProfileDraft): { body: UpdateMyProfileBod
   if (Number.isNaN(weightKg)) errors.weightKg = 'Kiloyu kilogram olarak gir'
   else if (weightKg < 30) errors.weightKg = 'Kilo en az 30 kg olmalı'
   else if (weightKg > 300) errors.weightKg = 'Kilo en fazla 300 kg olabilir'
-
-  const sportsBackground = draft.sportsBackground.trim()
-  if (sportsBackground.length < 3) errors.sportsBackground = 'Spor geçmişi en az 3 karakter olmalı'
-  else if (sportsBackground.length > 5000) errors.sportsBackground = 'Spor geçmişi en fazla 5000 karakter olabilir'
-
-  if (Object.keys(errors).length > 0) return { body: null, errors }
-  return { body: { age, phone, heightCm, weightKg, sportsBackground }, errors: null }
+  return { heightCm, weightKg }
 }
 
 export interface PasswordDraft {

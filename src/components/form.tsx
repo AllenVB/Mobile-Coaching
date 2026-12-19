@@ -1,6 +1,7 @@
 import { Children, useRef, type ComponentRef, type ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { colors, radius, space } from '@/lib/theme'
 
 /** A 1–5 answer as five buttons, with what each end means underneath: "Uyku — kötü … çok iyi". */
@@ -100,7 +101,8 @@ export function Chips<T extends string>({
   bleed,
 }: {
   options: readonly { value: T; label: string }[]
-  value: T
+  /** Null while nothing is chosen yet. */
+  value: T | null
   onChange: (next: T) => void
   label: string
   bleed?: number

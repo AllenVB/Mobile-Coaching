@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { DayTimePicker } from '@/components/comms'
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
 import {

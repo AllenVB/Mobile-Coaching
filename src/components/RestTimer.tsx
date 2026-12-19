@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
+import { Pressable, StyleSheet, Vibration, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { cancelRestEnd, scheduleRestEnd } from '@/lib/phone'
 import { phoneStore } from '@/lib/phoneStore'
 import { REST_LENGTHS, clockText, parseRestSeconds, restProgress, secondsLeft } from '@/lib/restTimer'
@@ -83,7 +84,7 @@ export function RestTimer({ request }: { request?: RestRequest | null }) {
         style={({ pressed }) => [styles.main, pressed && { opacity: 0.8 }]}
       >
         <View style={[styles.button, running && styles.buttonRunning]}>
-          <Ionicons name={running ? 'stop' : finished ? 'checkmark' : 'play'} size={16} color={running ? colors.textPrimary : colors.canvas} />
+          <Icon name={running ? 'stop' : finished ? 'check' : 'play'} size={16} color={running ? colors.textPrimary : colors.canvas} />
         </View>
         <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
           <Text style={styles.label} numberOfLines={1}>{label}</Text>

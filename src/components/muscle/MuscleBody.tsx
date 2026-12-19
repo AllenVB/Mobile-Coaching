@@ -1,8 +1,9 @@
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
-import { ActivityIndicator, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, PanResponder, Pressable, StyleSheet, View } from 'react-native'
 import type * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
+import { Text } from '@/components/Text'
 import { MODEL_REGIONS } from '@/lib/muscleMap'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'

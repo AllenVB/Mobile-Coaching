@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Chips } from '@/components/form'
 import { Body, Button, Card, ErrorText, Field, Loading, Pill } from '@/components/ui'
 import { confirmAction, inform } from '@/lib/confirm'
@@ -58,6 +59,11 @@ export function PlansList({ kind, memberId }: { kind: PlanKind; memberId?: strin
           <View style={styles.actions}>
             <Small label="Düzenle" onPress={() => open(plan.id)} />
             {memberId && !plan.active ? <Small label="Aktif yap" onPress={() => activate.mutate(plan.id)} /> : null}
+            {memberId && plan.active ? <Small label="Öğrenciye bildir" onPress={() => router.push({ pathname: '/plan/bildir', params: { planId: plan.id, uye: memberId } })} /> : null}
+            <Small
+              label="Geçmiş"
+              onPress={() => router.push({ pathname: '/plan/gecmis', params: memberId ? { planId: plan.id, kind, uye: memberId } : { planId: plan.id, kind } })}
+            />
             {!memberId ? <Small label="Öğrencilere ver" onPress={() => setAssigning(assigning === plan.id ? null : plan.id)} /> : null}
             <Small
               label="Sil"

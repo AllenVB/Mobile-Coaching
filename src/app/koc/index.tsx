@@ -1,109 +1,224 @@
 import { router } from 'expo-router'
-import { useMemo, useState } from 'react'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Empty, ErrorText, Eyebrow, Loading, Pill, Title } from '@/components/ui'
+import { TodayAgendaCard } from '@/components/appointments'
+import { ActivityBell, CommunicationCard } from '@/components/coachPanel'
+import { Icon, type IconName } from '@/components/icons'
+import { Text } from '@/components/Text'
+import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
+import { attentionRoute, severityTone, studentRoute } from '@/lib/attentionLinks'
+import { useAttention, useDashboard } from '@/lib/coachQueries'
+import { DISPLAY } from '@/lib/fonts'
+import { longDate } from '@/lib/profileForm'
 import { useStudents } from '@/lib/queries'
-import { fold } from '@/lib/text'
+import { useLeads } from '@/lib/siteQueries'
+import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import { formatMemberNumber, type Member } from '@/types/member'
+import type { Member } from '@/types/member'
 
-export default function Students() {
+const TONES = { error: colors.error, warning: '#f6b63c', muted: colors.textSecondary } as const
+
+/**
+ * The coach's panel, as on the website's /yonetim: the numbers, who asked for their account to be deleted, and the
+ * "Dikkat" list — students ranked by what needs the coach today — then who is waiting for an answer or for approval.
+ */
+export default function Panel() {
+  const dashboard = useDashboard()
+  const attention = useAttention()
   const students = useStudents()
-  const [query, setQuery] = useState('')
-  const shown = useMemo(() => {
-    const needle = fold(query.trim())
-    const list = students.data ?? []
-    if (!needle) return list
-    return list.filter((member) => fold(`${member.fullName} ${member.email} ${member.memberNumber}`).includes(needle))
-  }, [students.data, query])
+  const leads = useLeads()
+  const newLeads = (leads.data ?? []).filter((lead) => lead.status === 'NEW').length
+  const deletions = (students.data ?? []).filter((member) => member.deletionRequestedAt)
+  const refreshing = dashboard.isRefetching || attention.isRefetching
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <FlatList
-        data={shown}
-        keyExtractor={(member) => member.id}
+      <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl tintColor={colors.primary} refreshing={students.isRefetching} onRefresh={() => void students.refetch()} />}
-        ListHeaderComponent={
-          <View style={{ gap: space.md, marginBottom: space.md }}>
-            <View style={{ gap: space.xs }}>
-              <Eyebrow>Koç</Eyebrow>
-              <Title>Öğrenciler</Title>
-              {students.data ? <Text style={styles.muted}>{students.data.length} öğrenci</Text> : null}
-            </View>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Ad, e-posta ya da numara ara"
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel="Öğrenci ara"
-              autoCapitalize="none"
-              style={styles.search}
-            />
-            {students.isLoading ? <Loading /> : null}
-            {students.isError ? <ErrorText>{students.error.message}</ErrorText> : null}
-          </View>
+        refreshControl={
+          <RefreshControl
+            tintColor={colors.primary}
+            refreshing={refreshing}
+            onRefresh={() => {
+              void dashboard.refetch()
+              void attention.refetch()
+              void students.refetch()
+            }}
+          />
         }
-        ItemSeparatorComponent={() => <View style={{ height: space.sm }} />}
-        renderItem={({ item }) => <StudentRow member={item} />}
-        ListEmptyComponent={students.data ? <Empty title={query ? 'Aramaya uyan öğrenci yok' : 'Henüz öğrenci yok'} /> : undefined}
-      />
+      >
+        <View style={styles.header}>
+          <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+            <Eyebrow>Koç</Eyebrow>
+            <Title>Panel</Title>
+          </View>
+          <ActivityBell />
+        </View>
+
+        {dashboard.isLoading ? <Loading /> : null}
+        {dashboard.isError ? <ErrorText>{dashboard.error.message}</ErrorText> : null}
+        {dashboard.data ? (
+          <View style={styles.stats}>
+            <Stat value={dashboard.data.activeMembers} label="Aktif öğrenci" />
+            <Stat value={dashboard.data.totalMembers} label="Toplam" />
+            <Stat value={dashboard.data.awaitingReply.length} label="Yanıt bekleyen" highlight={dashboard.data.awaitingReply.length > 0} />
+          </View>
+        ) : null}
+
+        <TodayAgendaCard />
+        <CommunicationCard />
+
+        <LinkCard icon="chart" title="Haftalık rapor" detail="Her öğrencinin haftası: antrenman, takip, kilo, rekorlar" onPress={() => router.push('/rapor')} />
+        <LinkCard icon="calendar" title="Randevular" detail="Görüşme saati aç, alınan saatlere bağlantı ekle" onPress={() => router.push('/randevular')} />
+        <LinkCard
+          icon="users"
+          title={newLeads > 0 ? `Başvurular (${newLeads} yeni)` : 'Başvurular'}
+          detail="Sitedeki ön değerlendirme formundan gelenler: ara, WhatsApp, dönüş yapıldı"
+          onPress={() => router.push('/basvurular')}
+        />
+
+        {deletions.length > 0 ? (
+          <Section title="Hesap silme talepleri">
+            {deletions.map((member) => (
+              <Row
+                key={member.id}
+                title={member.fullName}
+                detail={`${longDate(member.deletionRequestedAt!)} tarihinde istedi. Siteden (Öğrenciler → Bilgiler) silebilirsin.`}
+                tone="error"
+                onPress={() => router.push(studentRoute(member.id, 'bilgiler'))}
+              />
+            ))}
+          </Section>
+        ) : null}
+
+        <Section title="Dikkat">
+          {attention.isLoading ? <Loading /> : null}
+          {attention.isError ? <ErrorText>{attention.error.message}</ErrorText> : null}
+          {attention.data?.items.length === 0 ? <Empty title="Her şey yolunda">Bugün ilgilenmen gereken bir öğrenci yok.</Empty> : null}
+          {attention.data?.items.map((item) => (
+            <View key={item.memberId} style={styles.attention}>
+              <Pressable accessibilityRole="link" onPress={() => router.push(studentRoute(item.memberId))}>
+                <Text style={styles.name}>{item.fullName}</Text>
+              </Pressable>
+              <View style={styles.reasons}>
+                {[...item.reasons]
+                  .sort((a, b) => b.severity - a.severity)
+                  .map((reason) => {
+                    const color = TONES[severityTone(reason.severity)]
+                    return (
+                      <Pressable
+                        key={reason.code}
+                        accessibilityRole="link"
+                        accessibilityLabel={`${item.fullName}: ${reason.label}`}
+                        onPress={() => router.push(attentionRoute(reason.code, item.memberId))}
+                        style={[styles.reason, { borderColor: color }]}
+                      >
+                        <Text style={[styles.reasonText, { color }]}>{reason.label}</Text>
+                      </Pressable>
+                    )
+                  })}
+              </View>
+            </View>
+          ))}
+        </Section>
+
+        {dashboard.data && dashboard.data.awaitingReply.length > 0 ? (
+          <Section title="Mesajına yanıt bekleyenler">
+            {dashboard.data.awaitingReply.map((member) => (
+              <MemberRow key={member.id} member={member} onPress={() => router.push(`/sohbet/${member.id}`)} />
+            ))}
+          </Section>
+        ) : null}
+
+        {dashboard.data && dashboard.data.pendingMembers.length > 0 ? (
+          <Section title="Onay bekleyenler">
+            {dashboard.data.pendingMembers.map((member) => (
+              <MemberRow key={member.id} member={member} onPress={() => router.push(studentRoute(member.id))} />
+            ))}
+          </Section>
+        ) : null}
+
+        {dashboard.data && dashboard.data.staleMembers.length > 0 ? (
+          <Section title={`${dashboard.data.staleAfterDays} gündür takip göndermeyenler`}>
+            {dashboard.data.staleMembers.map((member) => (
+              <MemberRow key={member.id} member={member} onPress={() => router.push(studentRoute(member.id, 'haftalik'))} />
+            ))}
+          </Section>
+        ) : null}
+      </ScrollView>
     </SafeAreaView>
   )
 }
 
-function StudentRow({ member }: { member: Member }) {
-  const active = member.status === 'ACTIVE'
+/** A row that opens another screen: an icon in a soft square, a title and a line under it. */
+function LinkCard({ icon, title, detail, onPress }: { icon: IconName; title: string; detail: string; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${member.fullName} dosyasını aç`}
-      onPress={() => router.push({ pathname: '/ogrenci/[memberId]', params: { memberId: member.id } })}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
-    >
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{member.fullName.trim().charAt(0).toLocaleUpperCase('tr-TR')}</Text>
+    <Pressable accessibilityRole="link" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.report, pressed && { opacity: 0.85 }]}>
+      <View style={styles.reportIcon}>
+        <Icon name={icon} size={20} color={colors.primary} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.name} numberOfLines={1}>
-          {member.fullName}
-        </Text>
-        <Text style={styles.muted} numberOfLines={1}>
-          {formatMemberNumber(member.memberNumber)} · {member.email}
-        </Text>
+      <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
+        <Text style={styles.name}>{title}</Text>
+        <Text style={styles.detail}>{detail}</Text>
       </View>
-      <Pill label={active ? 'Aktif' : 'Onay bekliyor'} tone={active ? 'success' : 'muted'} />
+      <Icon name="chevronRight" size={18} color={colors.textMuted} />
+    </Pressable>
+  )
+}
+
+function Stat({ value, label, highlight = false }: { value: number; label: string; highlight?: boolean }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={[styles.statValue, highlight && { color: colors.primary }]}>{value}</Text>
+      <Text style={styles.statLabel}>{upper(label)}</Text>
+    </View>
+  )
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      <Text style={styles.section}>{upper(title)}</Text>
+      {children}
+    </View>
+  )
+}
+
+function Row({ title, detail, tone, onPress }: { title: string; detail: string; tone: 'error' | 'muted'; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={title} onPress={onPress} style={[styles.row, tone === 'error' && { borderColor: 'rgba(255, 90, 90, 0.45)' }]}>
+      <Text style={styles.name}>{title}</Text>
+      <Text style={styles.detail}>{detail}</Text>
+    </Pressable>
+  )
+}
+
+function MemberRow({ member, onPress }: { member: Member; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={member.fullName} onPress={onPress} style={styles.row}>
+      <Text style={styles.name}>{member.fullName}</Text>
+      <Text style={styles.detail}>{member.email}</Text>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
-  content: { padding: space.lg, paddingBottom: space.xxl },
-  muted: { color: colors.textSecondary, fontSize: 13 },
-  search: {
-    minHeight: 48,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-    paddingHorizontal: space.lg,
-    fontSize: 15,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    padding: space.md,
-  },
-  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.primary, fontSize: 17, fontWeight: '900' },
-  name: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+  content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
+  header: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  stats: { flexDirection: 'row', gap: space.sm },
+  stat: { flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md, gap: 2 },
+  statValue: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 24, fontWeight: '900' },
+  statLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  section: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
+  attention: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  name: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  reason: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: 5, maxWidth: '100%' },
+  reasonText: { fontSize: 12, fontWeight: '700' },
+  row: { gap: 2, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  detail: { color: colors.textSecondary, fontSize: 13 },
+  report: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  reportIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 })

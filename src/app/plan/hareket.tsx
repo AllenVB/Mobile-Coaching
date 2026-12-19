@@ -1,13 +1,15 @@
-import { Ionicons } from '@expo/vector-icons'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text, TextInput } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
 import { confirmAction } from '@/lib/confirm'
 import { addSet, draftOfExercise, emptyExerciseDraft, exerciseInput, removeSet, withSetType, type ExerciseDraft, type SetDraft } from '@/lib/exerciseDraft'
-import { usePlans, useTrainingPlanEdits } from '@/lib/planQueries'
+import { catalogueMatches } from '@/lib/catalogue'
+import { useCatalogue, usePlans, useTrainingPlanEdits } from '@/lib/planQueries'
 import { upper } from '@/lib/text'
 import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
@@ -32,6 +34,8 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
   const [draft, setDraft] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<number | null>(null)
+  const catalogue = useCatalogue()
+  const suggestions = catalogueMatches(catalogue.data ?? [], draft.name)
   const saving = edits.addExercise.isPending || edits.updateExercise.isPending
   const serverError = edits.addExercise.error ?? edits.updateExercise.error ?? edits.deleteExercise.error
 
@@ -54,6 +58,22 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
       <Stack.Screen options={{ title: exerciseId ? draft.name || 'Hareket' : 'Yeni hareket' }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Field label="Hareket" placeholder="örn. Squat" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} maxLength={120} />
+        {suggestions.length > 0 ? (
+          <View style={styles.suggestions}>
+            {suggestions.map((exercise) => (
+              <Pressable
+                key={exercise.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${exercise.name} seç`}
+                onPress={() => setDraft({ ...draft, name: exercise.name })}
+                style={styles.suggestion}
+              >
+                <Text style={styles.suggestionText}>{exercise.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        <Text style={styles.nameHint}>Katalogda olmayan bir ad yazarsan katalogdan yeni hareket olarak eklenir.</Text>
 
         <Card style={{ gap: space.sm }}>
           <View style={styles.headRow}>
@@ -123,7 +143,7 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
               <TextInput accessibilityLabel="Küme dinlenme saniyesi" value={cluster.rest} onChangeText={(rest) => setDraft({ ...draft, clusters: draft.clusters.map((entry, at) => (at === index ? { ...entry, rest } : entry)) })} keyboardType="number-pad" placeholder="sn" placeholderTextColor={colors.textMuted} style={[styles.input, { width: 60 }]} />
               <TextInput accessibilityLabel="Küme tekrar farkı" value={cluster.step} onChangeText={(step) => setDraft({ ...draft, clusters: draft.clusters.map((entry, at) => (at === index ? { ...entry, step } : entry)) })} keyboardType="numbers-and-punctuation" placeholder="±tekrar" placeholderTextColor={colors.textMuted} style={[styles.input, { width: 76 }]} />
               <Pressable accessibilityRole="button" accessibilityLabel="Kümeyi sil" hitSlop={8} onPress={() => setDraft({ ...draft, clusters: draft.clusters.filter((_entry, at) => at !== index) })}>
-                <Ionicons name="trash-outline" size={18} color={colors.error} />
+                <Icon name="trash" size={18} color={colors.error} />
               </Pressable>
             </View>
           ))}
@@ -213,11 +233,11 @@ function Stepper({ label, onMinus, onPlus }: { label: string; onMinus: () => voi
   return (
     <View style={styles.stepper}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label} azalt`} onPress={onMinus} hitSlop={6}>
-        <Ionicons name="remove" size={16} color={colors.textPrimary} />
+        <Icon name="minus" size={16} color={colors.textPrimary} />
       </Pressable>
       <Text style={styles.stepLabel}>{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label} artır`} onPress={onPlus} hitSlop={6}>
-        <Ionicons name="add" size={16} color={colors.textPrimary} />
+        <Icon name="plus" size={16} color={colors.textPrimary} />
       </Pressable>
     </View>
   )
@@ -226,6 +246,10 @@ function Stepper({ label, onMinus, onPlus }: { label: string; onMinus: () => voi
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: -space.sm },
+  suggestion: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center', maxWidth: '100%' },
+  suggestionText: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
+  nameHint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: -space.sm },
   headRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   col: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   setRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },

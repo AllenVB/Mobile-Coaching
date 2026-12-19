@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useMemo, useState } from 'react'
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon, type IconName } from '@/components/icons'
+import { Text, TextInput } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
 import { ErrorText, Loading } from '@/components/ui'
 import { VoiceNote, VoiceRecorder } from '@/components/Voice'
@@ -28,6 +29,7 @@ export function Chat({
   keyboardOffset = 0,
   memberId,
   composerTools,
+  initialDraft,
 }: {
   messages: Message[] | undefined
   me: MessageSender
@@ -42,8 +44,10 @@ export function Chat({
   memberId?: string
   /** Extra tools above the writing bar (the coach's saved replies and scheduling); they can read and set the draft. */
   composerTools?: (draft: string, setDraft: (text: string) => void) => React.ReactNode
+  /** What the writing box starts with (a topic chip's opening); give the Chat a new key to start over with another. */
+  initialDraft?: string
 }) {
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialDraft ?? '')
   const [recording, setRecording] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)
@@ -121,10 +125,10 @@ export function Chat({
       {composerTools ? composerTools(draft, setDraft) : null}
       {menuOpen ? (
         <View style={styles.menu}>
-          <MenuButton icon="camera-outline" label="Kamera" onPress={() => void sendPhoto('camera')} />
-          <MenuButton icon="image-outline" label="Galeri" onPress={() => void sendPhoto('library')} />
+          <MenuButton icon="camera" label="Kamera" onPress={() => void sendPhoto('camera')} />
+          <MenuButton icon="image" label="Galeri" onPress={() => void sendPhoto('library')} />
           <MenuButton
-            icon="mic-outline"
+            icon="mic"
             label="Sesli mesaj"
             onPress={() => {
               setMenuOpen(false)
@@ -157,7 +161,7 @@ export function Chat({
               onPress={() => setMenuOpen(!menuOpen)}
               style={styles.attach}
             >
-              {attachment.isPending ? <ActivityIndicator color={colors.primary} /> : <Ionicons name={menuOpen ? 'close' : 'add'} size={26} color={colors.textPrimary} />}
+              {attachment.isPending ? <ActivityIndicator color={colors.primary} /> : <Icon name={menuOpen ? 'close' : 'plus'} size={26} color={colors.textPrimary} />}
             </Pressable>
             <TextInput
               value={draft}
@@ -186,10 +190,10 @@ export function Chat({
   )
 }
 
-function MenuButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+function MenuButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.menuButton}>
-      <Ionicons name={icon} size={22} color={colors.primary} />
+      <Icon name={icon} size={22} color={colors.primary} />
       <Text style={styles.menuLabel}>{label}</Text>
     </Pressable>
   )

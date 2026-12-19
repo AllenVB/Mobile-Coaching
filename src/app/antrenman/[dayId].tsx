@@ -1,6 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 
+import { ExerciseMedia } from '@/components/ExerciseMedia'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { exercisesOf } from '@/lib/plan'
 import { useTrainingPlan } from '@/lib/queries'
@@ -40,6 +42,7 @@ export default function TrainingDay() {
                   </View>
                 ) : null}
               </View>
+              <ExerciseMedia exercise={item.exercise.exercise} />
               <View style={styles.sets}>
                 {item.sets.map((set) => (
                   <View key={set.label} style={styles.setRow}>

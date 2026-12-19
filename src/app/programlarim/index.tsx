@@ -1,8 +1,9 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
 import { MAX_OWN_PLANS, ownPlanSummary } from '@/lib/ownPlan'
 import { useCreateOwnPlan, useOwnPlans } from '@/lib/ownPlanQueries'
@@ -60,7 +61,7 @@ export default function MyPrograms() {
             style={({ pressed }) => [styles.plan, pressed && { opacity: 0.85 }]}
           >
             <View style={styles.icon}>
-              <Ionicons name="create-outline" size={20} color={colors.primary} />
+              <Icon name="pencil" size={20} color={colors.primary} />
             </View>
             <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
               <Text style={styles.name} numberOfLines={2}>
@@ -68,7 +69,7 @@ export default function MyPrograms() {
               </Text>
               <Text style={styles.muted}>{ownPlanSummary(plan)}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            <Icon name="chevronRight" size={18} color={colors.textMuted} />
           </Pressable>
         ))}
       </ScrollView>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Stepper } from '@/components/form'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Row } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'

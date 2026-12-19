@@ -13,7 +13,7 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
   ve iş kurallarını kullan. O repo oturuma ekli değilse kullanıcıdan eklemesini iste.
 
 ## Karar verilmiş yapı
-- Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağazadaki ad "KoçHub - Fitness Koçluk Sistemi" (App Store Connect / Play Console'dan girilir), giriş ekranındaki satır "Fitness Koçluk Sistemi".
+- Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağazadaki ad App Store Connect / Play Console'dan girilir ve 30 karakteri geçemez: "KoçHub - Fitness Koçluk Sistemi" 31 karakter, öneri "KoçHub: Fitness Koçluk Sistemi" (`docs/magaza.md` bölüm 11); giriş ekranındaki satır "Fitness Koçluk Sistemi".
 - Site satış/tanıtım sayfası olacak. Öğrenciler yalnızca bu uygulamadan girecek (sitedeki üye alanı, uygulama App Store
   ve Google Play'de yayınlanınca kapanacak). Koç hem siteden (/yonetim) hem uygulamadan girebilir.
 - Uygulamada üye olma ve satış/ödeme yok (Apple kuralı); satışa giden bağlantı da yok. Öğrencinin hesabını koç açar;
@@ -24,14 +24,29 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 Öğrenci alt menüsü sitedeki gibi (s2000Coaching #109): Planlar · Ölçüm · **Ana Menü** (ortada yükseltilmiş düğme, uygulama
 burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: en üstte ince dinlenme sayacı şeridi (`src/components/RestTimer.tsx`, mantık `src/lib/restTimer.ts`: 60/90/120/180 sn, seçim telefonda kalır; basınca akar, bitince titrer ve telefon kilitliyse yerel bildirim `scheduleRestEnd`), selam + zil, altında kendi
 kendine dönen kas figürü amblemi (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün hedef renkleri `weekTints`, alt
-satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra altı kutu: Antrenmanı kaydet
-(önerilen gün; `useTodayWorkout`), Planlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Profil. Kutuların altında sitenin Ana Menü'sündeki kartlar (`src/components/home/HomeCards.tsx`, mantık `src/lib/homeData.ts`; yalnızca sağlık verisi rızası varsa): Bugünün antrenmanı, Bugünün kalorisi (`useIntake`, `/api/member/intake`), haftanın 7 dairesi, Son kayıtlarım (antrenman · beslenme), Son 30 gün; üstte üyelik bitiyorsa tek satır uyarı (`useMemberships`, ödeme bağlantısı yok). Randevu şeridi henüz yok. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
+satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra sekiz kutu: Antrenmanı kaydet
+(önerilen gün; `useTodayWorkout`), Planlarım, Programlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Hesapla, Profil. Sitedeki
+gibi kartlar (`src/components/home.tsx`, mantık `src/lib/home.ts`): selamın altında üyelik bitiyor/bitti uyarısı (son 14 gün;
+yalnızca tarih, satın alma bağlantısı yok, `/api/member/memberships`), 48 saat içindeki randevu şeridi (katıl, takvime ekle);
+rıza varsa amblemin altında "Bugün" (bugünün antrenmanı, kalori hedefi ve kalanı `/api/member/intake`, haftanın 7 dairesi)
+ve kutuların altında "Son kayıtlarım" (antrenman / beslenme) ve "Son 30 gün" (antrenman günü, aktif hafta, aylık tablodan
+kilo). Hesapla (`src/app/hesapla.tsx`, mantık `src/lib/calculators.ts`, sitedeki hesaplayıcılar): Kalori (Mifflin–St Jeor
++ VKİ) · Protein (ISSN aralıkları) · 1RM (Epley/Brzycki/Lombardi ortalaması, yüzde tablosu); profil bilgileriyle dolu gelir,
+hiçbir şey kaydedilmez. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
 fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.tsx`, öğün fotoğrafları). Ölçüm
 (`src/app/uye/takip.tsx`) tek ekran, üç sekme: Haftalık · Aylık · Fotoğraf (`?sekme=haftalik|aylik|fotograf`; ayrı günlük
-ölçüm formu yok). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
+ölçüm formu yok). Beslenme kaydı (`src/app/takip/beslenme.tsx`, Planlarım → Beslenme "+" ve "Geçmiş verilerim", `?sekme=haftalik`,
+`?tarih=`): Günlük (gün türü, kalori, su, makrolar; koçun hedefine kalan ve kalan makro; girilen günler düzenle/sil;
+`/api/member/intake`) · Haftalık albüm (hafta toplam kalori + makro %, toplam 100; gram ve günlük ortalama; haftaya bir
+fotoğraf; girilmemiş son haftalar; `/api/member/weekly-nutrition`). Adım ve kardiyo (`src/app/takip/aktivite.tsx`,
+Planlarım → Kardiyo "+" ve geçmiş; `/api/member/activity`). Mantık `src/lib/nutritionLog.ts`. Antrenman gününde hareket
+görseli ve "Nasıl yapılır? Videoyu izle" (YouTube uygulamada/tarayıcıda açılır, uygulama içinde oynatıcı yok; kayıt ekranında
+"Görsel" / "Video"; `src/components/ExerciseMedia.tsx`, `src/lib/exerciseMedia.ts`). Profil'de "Paketim" (yalnızca tarih ve
+kalan gün) ve koç önerdiyse "Başarı hikâyem" onayı (onayla / kabul etme / geri çek; `src/components/profile.tsx`,
+`src/lib/story.ts`, `/api/member/success-stories`). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
 (`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
-indir, hesabımı sil); koç Profil'i de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
+indir, hesabımı sil); koçun Site sekmesi de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
 günleri çip olarak (gün değişince `router.setParams`). Renk: sitenin canlı turuncusu (`#ff6b2c`,
 `primarySoft` ikon/çip zemini); kullanıcı yumuşatılmış tonu beğenmedi, geri dönüldü.
 Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
@@ -90,8 +105,17 @@ fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/
 onay `src/lib/confirm.ts`. `api.ts` FormData gövdesini multipart gönderir.
 Mesajlar (öğrenci ve koç, `src/components/Chat.tsx`): yazı, fotoğraf (kamera/galeri) ve sesli mesaj (expo-audio, en çok
 90 sn; `src/components/Voice.tsx`). Ekler `useSendAttachment` ile multipart gider; sunucu eksiz ekin gövdesine
-"📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Form kontrol (`src/app/form-kontrol.tsx`, Mesajlar
-başlığındaki düğme): YouTube bağlantısı + not, koç yanıtı, silme (sunucu yalnızca YouTube kabul ediyor).
+"📷 Fotoğraf"/"🎤 Sesli mesaj" yazar, `captionOf` bunu gizler. Öğrencinin Mesajlar ekranı sitedeki gibi üç bölüm
+(`src/app/uye/mesajlar.tsx`, `?sekme=form|randevu`): Mesaj (konu çipleri kutuyu doldurur, `Chat` `initialDraft`) · Hareket
+formu (`src/components/FormCheckPanel.tsx`: YouTube bağlantısı + not, koç yanıtı, silme; sunucu yalnızca YouTube kabul
+ediyor) · Randevu (`MemberAppointments`, `src/components/appointments.tsx`: koçun açtığı saatler güne göre, dokununca
+alınır; tek bir yaklaşan randevu; "Görüşmeye katıl" (yalnızca https bağlantı, yoksa koçun yazdığı metin), "Takvime ekle"
+(.ics paylaşma, 30 dk önce alarm; `src/lib/shareCalendar.ts`), başlamadan iptal). Sunucu 2 saatten yakın saatleri
+öğrenciye göstermez. Koç Randevular (`src/app/randevular.tsx`, Panel'den ve "Bugün" kartından): gün çipleri + başlangıç/
+bitiş + süre (15–60 dk) ile arka arkaya saat açar (en çok 50, geçmiş saatler atlanır), alınan saate bağlantı yazar
+(öğrenciye bildirim gider), siler. Panel'in üstünde "Bugün" kartı (`TodayAgendaCard`: günün randevuları, bugün gidecek
+zamanlı mesajlar). Mantık ve .ics `src/lib/appointments.ts`, sorgular `src/lib/appointmentQueries.ts`
+(`/api/member/appointments`, `/api/admin/appointments`).
 Çevrimdışı (`src/lib/offline.ts`, `src/lib/phoneStore.ts`): antrenman planı ve geçmiş kayıtlar telefonda tutulur
 (bağlantı yokken okunur); bağlantı yokken kaydedilen antrenman kuyruğa girer, uygulama açılınca / öne gelince / bağlantı
 dönünce (NetInfo) gönderilir; aynı gün+tarih kuyrukta yenisiyle değişir, sunucunun reddettiği atılır. Kayıtlarım'da
@@ -109,31 +133,56 @@ ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
 iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçta da var (`/api/admin/push/devices`; sunucu tarafı s2000Coaching
 `feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
-Koç Panel sekmesi (`src/app/koc/panel.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
+Koç Panel sekmesi (`src/app/koc/index.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
 ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
 Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet (aktif planlar, son durum),
-Planlar, Takip (Antrenman · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Fotoğraf (ilerleme + öğün) · Form (koç yanıtı)),
-Bilgiler (düzenleme + koç notları). `?sekme=haftalik` gibi eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`).
-Sorgular `src/lib/coachQueries.ts`. Hesap onayı/şifre/silme henüz sitede.
-Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Profil → Plan şablonları (`src/app/sablonlar.tsx`), ikisi de
+Planlar, Takip (Antrenman · Kas · Beslenme (yemek kayıtları hedefe göre, adım/kardiyo, öğün fotoğrafları, haftalık albüm;
+`components/student/Eating.tsx`) · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Veriler (sitedeki "Üye Verileri": gelişim özeti,
+ölçü tabloları, Navy yağ %/FFMI tahmini, her değerin grafiği; `MemberData.tsx`, mantık `src/lib/memberData.ts`,
+`bodyMetrics.ts`, `progressSummary.ts`) · Fotoğraf · Form (koç yanıtı) · Analiz (`/members/{id}/analysis`; `Analysis.tsx`,
+`src/lib/analysis.ts`; dağılım grafiği yok, yerine sayılar) · Değişimler (başarı hikâyesi: fotoğraf seç → taslak → öğrenciye onaya
+gönder → yayınla/kaldır, düzenle, telefondan ya da öğrencinin fotoğraflarından ekle; `Stories.tsx`)), Bilgiler (düzenleme; boy/kilo
+yalnızca sağlık rızası varsa; onay bekleyen hesapta kod girme/tekrar gönderme, koçun şifre belirlemesi, sağlık anketi, üyelik süresi
+ver/sil, öğrenciyi sil; `components/student/account.tsx`, mantık `src/lib/studentAdmin.ts`; ve koç notları). `?sekme=haftalik` gibi
+eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`). Yeni öğrenci: Öğrenciler → "+ Yeni" (`src/app/ogrenci/yeni.tsx`;
+boy/kilo yok, özet onayı, sonra dosyanın Bilgiler'i `?davet=` ile e-postanın gidip gitmediğini söyler). Sorgular `src/lib/coachQueries.ts`.
+Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki şablonlar (`src/app/koc/planlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama
 `/layout`), hareket (`src/app/plan/hareket.tsx`: set tekrar/tür, drop, küme, süper set, dinlenme; doğrulama
 `src/lib/exerciseDraft.ts`), beslenme (`NutritionEditor`: hedefler, su, öğün, besin) ve kardiyo (`CardioEditor`, bütün
 olarak kaydedilir); doğrulama `src/lib/planDrafts.ts`, sorgular `src/lib/planQueries.ts`. Her değişiklik planın tamamını
-döner ve listedeki kopyanın yerine geçer.
+döner ve listedeki kopyanın yerine geçer. Her planda "Geçmiş" (`src/app/plan/gecmis.tsx`: planın değiştiği günler, o günün
+salt okunur hâli, "Bu hâlini geri yükle" yanına yeni plan ekler, aktif plan değişmez; `/api/admin/plans/{id}/history`), öğrencinin
+aktif planında "Öğrenciye bildir" (`src/app/plan/bildir.tsx`: sunucunun yazdığı değişiklik özeti `/change-summary`, düzeltilip
+yazışmaya gönderilir). Plan sekmesinde "Hareketler" kataloğu (`src/components/plans/ExerciseCatalog.tsx`: ekle, ara, video,
+görsel (kamera/galeri), kas payları (%5 adım, toplam 100; "Ada göre öner/bırak"; `src/lib/muscleShares.ts`), sil — plandaki
+hareket silinemez); hareket düzenleyicide ad yazarken katalogdan öneri (`catalogueMatches`, `src/lib/catalogue.ts`).
 Koç iletişim araçları (`src/lib/commsQueries.ts`): öğrenci dosyasının Antrenman sekmesinde tepki (👍🔥💪👏🎯) ve
 yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "Zamanla" + bekleyenleri iptal
 (`src/components/ThreadTools.tsx`, Chat'in `composerTools`'u); Mesajlar → Araçlar (`src/app/iletisim.tsx`): toplu duyuru
 (şimdi ya da zamanlı), tüm zamanlanmış mesajlar, hazır cevaplar, karşılama mesajı. Zaman doğrulaması `src/lib/schedule.ts`
 (en az 1 dk ileri, en çok 60 gün).
-Koç: Öğrenciler (arama), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
+Koç alt menüsü sitedeki gibi Panel · Öğrenci · Plan · Mesaj · Site (`src/app/koc/_layout.tsx`; Satış sitede kalır). Site
+(`koc/site.tsx`) üç bölüm: Ziyaretçiler (`components/site/Visitors.tsx`: 7/30/90 gün, günlük çubuk, ziyaretten öğrenciye
+(paket/ödeme adımları yok), sayfa/kaynak/ülke/şehir/cihaz/tarayıcı, son başvuranlar ve kayıt olanlar, gizlilik notu) · İçerik
+(`components/site/Content.tsx`: sosyal bağlantılar, yasal sayfalar + hazır metinler `src/lib/legalTemplates.ts` (siteden kopya;
+bilgiler telefonda `s2000.legalDetails`), Tecrübelerim salt okunur) · Hesap (`components/site/Account.tsx`: bildirim, şifre,
+test e-postası, çıkış). Panel başlığında zil (`ActivityBell`, `src/components/coachPanel.tsx`): öğrencilerin kaydettiği
+antrenmanlar, son bakıştan beri sayı; liste `src/app/son-girilenler.tsx` (okundu ve temizlenenler telefonda,
+`useStoredJson`). Panel'de "İletişim" kartı (`/api/admin/communication/metrics`) ve "Başvurular" (`src/app/basvurular.tsx`:
+ara, WhatsApp, dönüş yapıldı, sil). Mesajlar başlığının altında ortalama cevap süresi (`/api/admin/messages/stats`). Sorgular
+`src/lib/siteQueries.ts`, metinler `src/lib/coachInsights.ts`.
+Koç: Öğrenciler (arama; `koc/ogrenciler.tsx`), Mesajlar gelen kutusu, yazışma (`src/app/sohbet/[memberId].tsx`), şifre değiştirme (koç için
 en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn401`).
 Ana ekran widget'ı (`expo-widgets` + `@expo/ui`, `app.json` eklentisi, iOS küçük boy + Android 2×2; App Group `group.me.s2000coaching.app`): "Sıradaki antrenman" / "Kaydın hazır ✓" ve "Bu hafta x/y antrenman". Görünüm `src/widgets/TodayWidget.ios.tsx` (SwiftUI) ve `.android.tsx` (Compose), web'de boş `TodayWidget.tsx`; satırlar `src/lib/widgetData.ts`. Ana Menü açılınca `showOnWidget` ile yazılır, çıkışta "Giriş yap"a döner; modül tembel yüklenir (yerel parçası olmayan derlemede çökmez). Widget fonksiyonu ayrı pakette çalışır: yalnızca props ve UI bileşenlerini kullanabilir. Gerçek cihazda doğrulanmadı.
 Mağaza derlemesi: EAS (`eas.json`: `preview` iç dağıtım, `production` mağaza; derleme numaraları EAS'te, otomatik artar),
 `app.config.js` Firebase dosyasını EAS dosya değişkeni `GOOGLE_SERVICES_JSON`'dan alır; sürüm 2.0.0. Adım adım rehber
-`docs/magaza.md`. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
-Görünüm: Ionicons sekme ikonları (`src/components/tabs.tsx`), `assets/` altında ikon, adaptive ikon, açılış ekranı.
+`docs/magaza.md`: derleme ve TestFlight, App Store'a gönderme sırası, mağaza metinleri (ad, alt başlık, anahtar kelimeler,
+açıklama, yenilikler), App Review demo hesap notu (yer tutuculu) ve gizlilik etiketleri. 6,9" ekran görüntüleri (1290 × 2796)
+`store/ios-6.9/`: yerel sunucudaki uydurma öğrenciyle web çıktısından çekildi, gerçek kişi bilgisi yok; Play için ayrıca
+1080 × 1920 gerekir. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
+Görünüm: sitenin yazı tipleri — başlık ve büyük sayılar Bricolage Grotesque (`fontFamily: DISPLAY`), gövde Plus Jakarta Sans (`src/lib/fonts.ts`, dosyalar `src/lib/fontAssets.ts`, kök `_layout` `useFonts` ile yükler). React Native'in `Text`/`TextInput`'u yerine her yerde `@/components/Text` kullanılır (fontWeight'e göre doğru font dosyasını seçer). İkonlar sitenin SVG çizgi ikonları (`src/components/icons.tsx`, `<Icon name=… />`, `react-native-svg`); Ionicons kullanılmıyor. Alt menü sitedeki kapsül (`TabBar`, `src/components/tabs.tsx`: cam kapsül, seçili bölüm baloncukta, öğrencide ortada yükseltilmiş Ana Menü). `assets/` altında ikon, adaptive ikon, açılış ekranı.
 Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
 değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.
 

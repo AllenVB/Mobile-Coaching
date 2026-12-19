@@ -16,9 +16,11 @@ export default function EditProfile() {
   const [errors, setErrors] = useState<ProfileErrors>({})
   if (!session || !draft) return <Redirect href="/" />
 
+  // Height and weight are health data: only with the consent (KVKK m. 6); the member gives it under Gizlilik.
+  const consented = session.member.healthDataConsentAt !== null
   const set = (key: keyof ProfileDraft) => (value: string) => setDraft({ ...draft, [key]: value })
   const save = () => {
-    const result = validateProfile(draft)
+    const result = validateProfile(draft, consented)
     if (result.errors) {
       setErrors(result.errors)
       return
@@ -35,11 +37,17 @@ export default function EditProfile() {
           <View style={styles.half}>
             <Field label="Yaş" keyboardType="number-pad" value={draft.age} onChangeText={set('age')} error={errors.age} />
           </View>
-          <View style={styles.half}>
-            <Field label="Boy (cm)" keyboardType="number-pad" value={draft.heightCm} onChangeText={set('heightCm')} error={errors.heightCm} />
-          </View>
+          {consented ? (
+            <View style={styles.half}>
+              <Field label="Boy (cm)" keyboardType="number-pad" value={draft.heightCm} onChangeText={set('heightCm')} error={errors.heightCm} />
+            </View>
+          ) : null}
         </View>
-        <Field label="Kilo (kg)" keyboardType="decimal-pad" value={draft.weightKg} onChangeText={set('weightKg')} error={errors.weightKg} />
+        {consented ? (
+          <Field label="Kilo (kg)" keyboardType="decimal-pad" value={draft.weightKg} onChangeText={set('weightKg')} error={errors.weightKg} />
+        ) : (
+          <Body muted>Boy ve kilo sağlık verisidir; girmek için Profil → Gizlilik ve verilerim'den açık rıza ver.</Body>
+        )}
         <Field label="Telefon" keyboardType="phone-pad" autoComplete="tel" value={draft.phone} onChangeText={set('phone')} error={errors.phone} />
         <Field
           label="Spor geçmişi"

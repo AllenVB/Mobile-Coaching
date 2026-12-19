@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { Chips } from '@/components/form'
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
 import { MAX_CARDIO_SESSIONS, cardioInput, emptySessionDraft, sessionDraftOf, type SessionDraft } from '@/lib/planDrafts'
@@ -49,7 +50,7 @@ export function CardioEditor({ plan, memberId }: { plan: CardioPlan; memberId?: 
           <View style={styles.head}>
             <Text style={styles.heading}>{upper(`${index + 1}. seans`)}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={`${index + 1}. seansı çıkar`} hitSlop={8} onPress={() => setSessions(sessions.filter((_entry, at) => at !== index))}>
-              <Ionicons name="trash-outline" size={18} color={colors.error} />
+              <Icon name="trash" size={18} color={colors.error} />
             </Pressable>
           </View>
           <View style={styles.pair}>

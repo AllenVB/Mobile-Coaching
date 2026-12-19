@@ -1,13 +1,14 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router, type Href } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon, type IconName } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { colors, radius, space } from '@/lib/theme'
 
 export interface SettingsItem {
   title: string
   hint?: string
-  icon: keyof typeof Ionicons.glyphMap
+  icon: IconName
   href: Href
   /** A short word on the right, e.g. "Talep gönderildi". */
   note?: string
@@ -26,14 +27,14 @@ export function SettingsList({ items }: { items: SettingsItem[] }) {
           style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && { backgroundColor: colors.surfaceElevated }]}
         >
           <View style={styles.icon}>
-            <Ionicons name={item.icon} size={20} color={colors.primary} />
+            <Icon name={item.icon} size={20} color={colors.primary} />
           </View>
           <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: 2 }}>
             <Text style={styles.title}>{item.title}</Text>
             {item.hint ? <Text style={styles.hint}>{item.hint}</Text> : null}
           </View>
           {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          <Icon name="chevronRight" size={18} color={colors.textMuted} />
         </Pressable>
       ))}
     </View>

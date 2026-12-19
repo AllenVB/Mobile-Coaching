@@ -1,5 +1,6 @@
-import { Linking, StyleSheet, Text, View } from 'react-native'
+import { Linking, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText } from '@/components/ui'
 import { useGrantHealthConsent } from '@/lib/accountQueries'
 import { API_BASE_URL } from '@/lib/client'

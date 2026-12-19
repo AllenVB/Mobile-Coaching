@@ -1,4 +1,4 @@
-# KoçHub: TestFlight ve Google Play dahili test (EAS Build)
+# KoçHub: derleme, TestFlight ve App Store (EAS Build)
 
 Uygulama `me.s2000coaching.app` kimliğiyle, mağazadaki mevcut Capacitor uygulamasının **güncellemesi** olarak çıkar
 (sürüm 2.0.0). Derlemeyi Expo'nun bulut servisi EAS yapar; Mac gerekmez. Sırlar (APNs anahtarı, keystore,
@@ -89,7 +89,7 @@ eas build --platform android --profile production
 `preview` iOS'ta yalnızca `eas device:create` ile kaydedilmiş cihazlara kurulur; TestFlight daha zahmetsiz.
 
 Derlemeler canlı sunucuya (`https://s2000coaching.me`) bağlanır. Denemeyi gerçek öğrencilerle değil, koç panelinden
-açtığın bir **test öğrencisiyle** yap (aynı hesap App Review demo hesabı olarak da kullanılır, bölüm 9).
+açtığın bir **test öğrencisiyle** yap (aynı hesap App Review demo hesabı olarak da kullanılır, bölüm 12).
 
 ## 7. Test kanallarına gönder
 
@@ -152,21 +152,178 @@ Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığı
 - [ ] Antrenmana tepki/yorum, hazır cevap, zamanlı mesaj, toplu duyuru.
 - [ ] Koçun telefon bildirimi: öğrenci mesaj atınca koçun telefonuna bildirim geliyor.
 
-## 9. Mağaza bilgileri
+## 9. App Store'a gönderme (sürüm 2.0.0)
 
-- **Ad (mağaza):** KoçHub - Fitness Koçluk Sistemi (30 karakter, Apple sınırı) · **Alt başlık:** Antrenman, beslenme ve takip
-  (App Store Connect → App Information; Google Play → Mağaza girişi → Uygulama adı). İkon altındaki ad kısa kalır:
-  KoçHub (iPhone ~12 karakterden sonrasını keser).
-- **App Review için demo hesap:** canlıda bir test öğrencisi aç ve giriş bilgilerini "App Review Information"a yaz
-  (uygulamada üye olma yok; hesabı koç açıyor diye not düş).
-- **Gizlilik etiketleri (App Privacy):** Sağlık ve fitness (ölçümler, adım), Fotoğraflar, Ses (sesli mesaj), İletişim bilgisi
-  (e-posta, telefon), Kullanıcı içeriği (mesajlar). Hiçbiri izleme/reklam için kullanılmıyor.
+Sıra: derle → TestFlight'a yükle → telefonda dene (bölüm 8) → App Store Connect'te sürümü doldur → incelemeye gönder.
+
+```powershell
+eas build --platform ios --profile production
+```
+
+```powershell
+eas submit --platform ios --latest
+```
+
+`eas submit` derlemeyi App Store Connect'e yükler; Apple'ın işlemesi 10–30 dk sürer ve TestFlight'ta görünür. Sonra App Store
+Connect → uygulama → **iOS Uygulaması** → "+" ile sürüm **2.0.0** aç ve:
+
+1. **Derleme:** az önce yüklenen derlemeyi seç ("Encryption" sorusu sorulmaz; `usesNonExemptEncryption: false`).
+2. **Ekran görüntüleri:** 6,9" (iPhone) alanına `store/ios-6.9/` içindeki dosyaları sırayla sürükle (bölüm 10). iPad yok
+   (`supportsTablet: false`).
+3. **Metinler:** bölüm 11'deki ad, alt başlık, tanıtım metni, açıklama, anahtar kelimeler ve "Bu sürümdeki yenilikler".
+4. **App Review Information:** bölüm 12'deki demo hesap ve not.
+5. **App Privacy:** bölüm 13'teki etiketler; gizlilik politikası adresi bölüm 11'de.
+6. **Yaş derecesi:** anketteki her soruya "Yok/Hayır" (tıbbi/tedavi bilgisi yok; antrenman ve beslenme planı) → 4+.
+7. "İncelemeye gönder". Onaydan sonra "elle yayınla" seçiliyse yayın düğmesine sen basarsın.
+
+Mağazadaki eski (Capacitor) uygulamanın kullanıcıları bu sürümü güncelleme olarak alır; aynı kimlik `me.s2000coaching.app`.
+
+## 10. Ekran görüntüleri (`store/ios-6.9/`)
+
+1290 × 2796 piksel (6,9" iPhone; Apple bunları küçük ekranlar için kendisi küçültür). Web çıktısından, yerel sunucudaki
+uydurma bir öğrenciyle ("Mert Kaya", `mert.kaya@example.com`) çekildi; hiçbirinde gerçek kişi, e-posta ya da telefon yok.
+Önerilen sıra (dosya adındaki numara):
+
+| # | Ekran | Ne gösteriyor |
+|---|---|---|
+| 01 | Ana Menü | Dinlenme sayacı, 3D kas figürü, bugünün antrenmanı ve kalorisi, haftanın antrenmanları |
+| 02 | Planlarım | Koçun hazırladığı 3 günlük program, geçmiş, gelişim kayıtları, kendi programların |
+| 03 | Antrenman kaydı | Set set giriş, ✓ ile dinlenme sayacı, yük önerisi, geçen sefer |
+| 04 | Kas haritam | Haftalık hedefe göre renklenen 3D kas haritası ve özet |
+| 05 | Gelişim kayıtlarım | Hareket başına tahmini 1RM ve yeni rekorlar |
+| 06 | Ölçümlerim | Kilo ve ölçü grafiği, haftalık takip formu |
+| 07 | Beslenme kaydı | Günlük kalori, makro ve su; hedefe kalan |
+| 08 | Mesajlar | Koçla yazışma (yazı, fotoğraf, sesli mesaj) |
+| 09 | Hesapla | Kalori, protein ve 1RM hesaplayıcıları |
+| 10 | Koç: öğrenci dosyası | Koçun gördüğü özet (istersen çıkar; öğrenciler için gereksiz olabilir) |
+
+Notlar:
+- Görüntülerde telefonun üst durum çubuğu (saat, pil) yok; Apple bunu şart koşmaz.
+- Google Play bu boyutu kabul etmez (uzun kenar kısa kenarın en çok 2 katı olabilir). Play için ayrıca 1080 × 1920 gerekir.
+- Yeniden çekmek gerekirse: yerel sunucuya karşı `npx expo export --platform web`, 430 × 932 görünüm ve 3 kat piksel
+  oranıyla Playwright; canlı sunucudan çekme (gerçek öğrenciler görünür).
+
+## 11. Mağaza metinleri (Türkçe)
+
+Sınırlar Apple'ın: ad ve alt başlık 30, tanıtım metni 170, anahtar kelimeler 100 karakter, açıklama 4000.
+
+**Ad (30):** `KoçHub: Fitness Koçluk Sistemi` (30 karakter).
+> Dikkat: daha önce kararlaştırılan "KoçHub - Fitness Koçluk Sistemi" **31 karakter**, App Store Connect kabul etmez.
+> Ya iki nokta üst üste kullan (yukarıdaki gibi) ya da "KoçHub - Fitness Koçluk". Google Play'de sınır 30; aynı adı kullan.
+
+**Alt başlık (30):** `Antrenman, beslenme ve takip`
+
+**Anahtar kelimeler (100, virgülle, boşluksuz):**
+`koç,antrenman,program,beslenme,diyet,kalori,ölçüm,kilo,spor,gym,kas,protein,1rm,online koç`
+(Addaki kelimeleri tekrar yazmaya gerek yok; "fitness" bu yüzden yok.)
+
+**Tanıtım metni (170, incelemesiz değiştirilebilir):**
+Koçunun hazırladığı antrenman ve beslenme planı, set set kayıt, 3D kas haritası ve gelişim grafikleri tek uygulamada.
+
+**Açıklama:**
+
+```
+KoçHub, S2000 Fitness Coaching öğrencilerinin koçlarıyla birlikte çalıştığı uygulamadır. Hesabını koçun açar; uygulamaya koçuna verdiğin e-posta adresiyle girersin, "Şifremi unuttum" ile kendi şifreni belirlersin.
+
+ANTRENMAN
+• Koçunun hazırladığı programı gün gün gör, hareketlerin görselini ve videosunu aç.
+• Setleri kilo ve tekrarla kaydet; ✓ ile seti bitir, dinlenme sayacı kendiliğinden başlasın.
+• Geçen seferki kilolarını gör, bugün için yük önerisi al.
+• İnternet yokken de kaydet; bağlantı gelince kendiliğinden gönderilir.
+• Kendi programlarını koçunun hareket listesinden oluştur.
+
+GELİŞİM
+• 3D kas haritası: hangi kasın haftalık hedefe ulaştığını, hangisinin geride kaldığını renklerle gör.
+• Her hareket için tahmini 1 tekrar maksimumu ve yeni rekorlar.
+• Kilo ve vücut ölçüsü grafikleri, haftalık takip formu, ilerleme fotoğrafları.
+
+BESLENME
+• Koçunun beslenme planı, günlük kalori, makro ve su hedefi.
+• Günlük beslenme kaydı ve hedefe kalan; öğün fotoğrafları ve haftalık albüm.
+• Adım ve kardiyo kaydı; istersen Apple Sağlık'tan günlük adım aktarımı.
+
+KOÇUNLA İLETİŞİM
+• Yazılı, fotoğraflı ve sesli mesaj.
+• Hareket formunu kontrol ettirmek için video bağlantısı gönder.
+• Koçunun açtığı saatlerden görüntülü görüşme randevusu al, takvimine ekle.
+
+DAHA FAZLASI
+• Kalori, protein ve 1RM hesaplayıcıları.
+• Antrenman, öğün ve su hatırlatmaları; Face ID ile hızlı giriş.
+• Ana ekran widget'ı: sıradaki antrenmanın ve haftalık antrenman sayın.
+• Planını PDF olarak paylaş.
+
+GİZLİLİK
+Sağlık verilerin yalnızca açık rızanla işlenir ve yalnızca koçunla paylaşılır. Verilerini istediğin an indirebilir, hesabını uygulamanın içinden silebilirsin. Apple Sağlık'tan yalnızca adım sayısı okunur, hiçbir şey yazılmaz.
+
+KoçHub bir sağlık ya da tıbbi tedavi uygulaması değildir; antrenmana başlamadan önce sağlık durumun için hekimine danış.
+```
+
+**Bu sürümdeki yenilikler (2.0.0):**
+
+```
+Uygulama baştan yenilendi:
+• Yeni Ana Menü, dinlenme sayacı ve ana ekran widget'ı
+• 3D kas haritası ve haftalık hedefler
+• Daha hızlı antrenman kaydı, yük önerisi ve gelişim kayıtları
+• Beslenme, adım ve kardiyo kaydı
+• Sesli ve fotoğraflı mesaj, randevu
+• İnternet yokken kayıt, Face ID ile giriş
+```
+
+**Adresler:**
+- Destek URL'si: `https://s2000coaching.me`
+- Pazarlama URL'si (isteğe bağlı): `https://s2000coaching.me`
+- Gizlilik politikası URL'si: `https://s2000coaching.me/yasal/kvkk` — göndermeden önce tarayıcıda açılıp dolu olduğunu
+  kontrol et (Site → İçerik → Yasal sayfalar; boşsa "Hazır metni kullan" ile doldurup kaydet).
+- Telif hakkı: `2026 S2000 Fitness Coaching`
+- Kategori: Birincil **Sağlık ve Fitness**, ikincil (isteğe bağlı) **Yaşam Tarzı**.
+
+## 12. App Review: demo hesap ve not
+
+Canlıda gerçek öğrencilerden ayrı bir **demo öğrenci** aç (Öğrenciler → "+ Yeni"), Bilgiler'den şifresini sen belirle,
+sağlık rızasını ver, ona bir antrenman ve beslenme planı ata, birkaç antrenman ve ölçüm gir. İnceleme bitene kadar silme
+ve şifresini değiştirme. Koç hesabını verme: gerçek öğrencilerin verisini gösterir.
+
+App Store Connect → App Review Information:
+- **Sign-in required:** açık · **User name:** `<DEMO_OGRENCI_EPOSTA>` · **Password:** `<DEMO_OGRENCI_SIFRE>`
+- **Contact:** ad, telefon, e-posta (Apple'ın ulaşacağı kişi; mağazada görünmez).
+- **Notes** (İngilizce yaz; Apple'ın ekibi İngilizce okur):
+
+```
+KoçHub is the companion app for clients of S2000 Fitness Coaching, a one-to-one online personal training service.
+
+Sign in: on the login screen keep "Öğrenci" (student) selected and use the demo account above. There is no sign-up in the app: the coach creates each client's account, and the client sets a password with "Şifremi unuttum" (forgot password).
+
+The demo account already has a training plan, a nutrition plan, logged workouts and measurements, so every screen has data:
+- Ana Menü (home): rest timer, 3D muscle map, today's workout and calories.
+- Planlar: the coach's plan; "+" logs today's workout.
+- Ölçüm: weekly check-in, measurements and progress photos.
+- Mesajlar: chat with the coach (text, photo, voice), form-check videos, appointments.
+- Profil: account, notifications and reminders, privacy and data.
+
+No purchases: the app sells nothing and contains no links or prompts to buy. Coaching is arranged directly between the client and the coach outside the app.
+
+Account deletion: Profil → Gizlilik ve verilerim → Hesabımı sil.
+
+Permissions: camera and photos (progress and meal photos, chat), microphone (voice messages), Face ID (optional sign-in), notifications, and Apple Health read access to daily step count only (optional; nothing is written to Health).
+
+A second mode for the coach (the business owner) exists behind the same login screen ("Koç"); it is used only by the coach and is not needed to review the client experience.
+
+Health data (weight, measurements, photos) is processed only with the client's explicit consent, shown in the app, and is shared only with their coach.
+```
+
+## 13. Gizlilik etiketleri ve diğer beyanlar
+
+- **App Privacy** (hepsi "kullanıcıya bağlı", hiçbiri izleme/reklam için değil, amaç "Uygulama işlevi"):
+  Sağlık ve fitness (ölçümler, adım), Fotoğraflar ve videolar, Ses verisi (sesli mesaj), İletişim bilgisi (ad, e-posta,
+  telefon), Kullanıcı içeriği (mesajlar), Tanımlayıcılar (kullanıcı kimliği). Çökme/analitik verisi toplanmıyor.
 - **HealthKit:** yalnızca adım okunur, yazılmaz; açıklama metni `app.json`'da.
 - **Google Play:** Uygulama içeriği → Sağlık uygulamaları beyanı (Health Connect, yalnızca "Adımlar" okuma) ve Veri
   güvenliği formu; hesap silme bağlantısı olarak uygulama içi "Hesabımı sil" yolunu yaz.
 - **Ödeme yok:** uygulamada satış ve satışa giden bağlantı bulunmuyor (Apple 3.1.1 için gerekçe).
 
-## 10. Sunucu tarafı
+## 14. Sunucu tarafı
 
 - Koçun telefon bildirimi sunucuda canlıda (s2000Coaching #108); `/api/admin/push/config` bayrağı sunucudaki APNs/FCM
   ayarlarına bağlı.

@@ -1,10 +1,11 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router, type Href } from 'expo-router'
 import { useEffect, useMemo } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { MonthSummary, RecentRecords, RenewalNotice, TodayCards } from '@/components/home/HomeCards'
+import { MonthSummaryCard, RecentRecordsCard, RenewalNotice, TodayCard, UpcomingAppointmentStrip } from '@/components/home'
+import { Icon, type IconName } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { NotificationBell } from '@/components/NotificationBell'
 import { RestTimer } from '@/components/RestTimer'
 import { MuscleEmblem } from '@/components/muscle/MuscleEmblem'
@@ -17,19 +18,20 @@ import { firstName } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 import { widgetLines, workoutsThisWeek } from '@/lib/widgetData'
 
-type IconName = keyof typeof Ionicons.glyphMap
 
 /**
- * "Ana Menü": where the app opens. Only a signpost: a greeting, the muscle figure as the app's emblem (coloured by the
- * last week, a tap opens the muscle map), and one tile per section. Details live on the screens they lead to.
+ * "Ana Menü": where the app opens (website: MemberHomePage). A greeting, the period's end when it is near, a call with
+ * the coach within two days, the muscle figure as the app's emblem (coloured by the last week, a tap opens the muscle
+ * map), today's workout and calories with the week's circles, one tile per section, and the last days' records. The
+ * cards that read health data wait for the consent.
  */
 export default function Home() {
   const session = useMemberSession()
   const today = useTodayWorkout()
   const load = useMuscleLoad(7)
   const unread = useUnread().data?.unread ?? 0
-  const consented = Boolean(session?.member.healthDataConsentAt)
   const tints = useMemo(() => weekTints(load.data), [load.data])
+  const consented = Boolean(session?.member.healthDataConsentAt)
 
   // The home-screen widget shows the same next day; it is refreshed whenever the app works it out again.
   const dayName = today.day?.name ?? null
@@ -48,12 +50,14 @@ export default function Home() {
   const todayHint = !today.day ? 'Plan hazırlanıyor' : today.loggedToday ? 'Bugünkü kaydın hazır ✓' : `Sıradaki: ${today.day.name}`
 
   const tiles: { title: string; hint: string; icon: IconName; href?: Href; onPress?: () => void; badge?: number }[] = [
-    { title: 'Antrenmanı kaydet', hint: todayHint, icon: 'add-circle-outline', onPress: openToday },
-    { title: 'Planlarım', hint: 'Antrenman ve beslenme', icon: 'barbell-outline', href: '/uye/planlar' },
-    { title: 'Ölçümlerim', hint: 'Kilo ve vücut ölçüleri', icon: 'pulse-outline', href: '/uye/takip' },
-    { title: 'Fotoğraflarım', hint: 'İlerleme fotoğrafları', icon: 'camera-outline', href: '/uye/takip?sekme=fotograf' },
-    { title: 'Mesajlar', hint: 'Koçuna yaz', icon: 'chatbubbles-outline', href: '/uye/mesajlar', badge: unread },
-    { title: 'Profil', hint: 'Bilgilerin ve ayarlar', icon: 'person-outline', href: '/uye/profil' },
+    { title: 'Antrenmanı kaydet', hint: todayHint, icon: 'plusCircle', onPress: openToday },
+    { title: 'Planlarım', hint: 'Antrenman ve beslenme', icon: 'dumbbell', href: '/uye/planlar' },
+    { title: 'Programlarım', hint: 'Kendi yazdığın programlar', icon: 'clipboard', href: '/programlarim' },
+    { title: 'Ölçümlerim', hint: 'Kilo ve vücut ölçüleri', icon: 'pulse', href: '/uye/takip' },
+    { title: 'Fotoğraflarım', hint: 'İlerleme fotoğrafları', icon: 'camera', href: '/uye/takip?sekme=fotograf' },
+    { title: 'Mesajlar', hint: 'Koçuna yaz', icon: 'chat', href: '/uye/mesajlar', badge: unread },
+    { title: 'Hesapla', hint: '1RM, protein, kalori', icon: 'calculator', href: '/hesapla' },
+    { title: 'Profil', hint: 'Bilgilerin ve ayarlar', icon: 'user', href: '/uye/profil' },
   ]
 
   return (
@@ -73,8 +77,13 @@ export default function Home() {
         </View>
 
         <RenewalNotice />
+        <UpcomingAppointmentStrip />
 
         <MuscleEmblem tints={tints} caption={emblemCaption(load.data)} onPress={() => router.push('/kas-haritasi')} />
+
+        {consented ? (
+          <TodayCard nextDayName={today.loggedToday ? null : (today.day?.name ?? null)} loggedDayName={today.loggedToday ? (today.day?.name ?? null) : null} onLog={openToday} />
+        ) : null}
 
         <View style={styles.grid}>
           {tiles.map((tile) => (
@@ -86,7 +95,7 @@ export default function Home() {
               style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
             >
               <View style={styles.tileIcon}>
-                <Ionicons name={tile.icon} size={22} color={colors.primary} />
+                <Icon name={tile.icon} size={22} color={colors.primary} />
               </View>
               <View style={{ gap: 2 }}>
                 <Text style={styles.tileTitle}>{tile.title}</Text>
@@ -101,13 +110,8 @@ export default function Home() {
           ))}
         </View>
 
-        {consented ? (
-          <>
-            <TodayCards />
-            <RecentRecords today={today.today} />
-            <MonthSummary today={today.today} />
-          </>
-        ) : null}
+        {consented ? <RecentRecordsCard /> : null}
+        {consented ? <MonthSummaryCard onLog={openToday} /> : null}
       </ScrollView>
     </SafeAreaView>
   )

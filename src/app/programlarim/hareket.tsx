@@ -1,7 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { ChipStrip } from '@/components/form'
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'

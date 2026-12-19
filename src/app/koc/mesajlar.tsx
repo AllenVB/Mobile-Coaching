@@ -1,10 +1,13 @@
 import { router } from 'expo-router'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text } from '@/components/Text'
 import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
 import { dayLabel, dayOf, timeText } from '@/lib/chat'
+import { formatMinutes } from '@/lib/coachInsights'
 import { useConversations } from '@/lib/queries'
+import { useReplyStats } from '@/lib/siteQueries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { todayIso } from '@/lib/workout'
@@ -13,6 +16,7 @@ import type { ConversationSummary } from '@/types/message'
 /** The coach's inbox: threads waiting for a reply first, then the rest by the last message. */
 export default function CoachInbox() {
   const threads = useConversations()
+  const stats = useReplyStats()
   const shown = (threads.data ?? []).filter((thread) => thread.lastMessageAt)
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -37,6 +41,12 @@ export default function CoachInbox() {
                 <Text style={styles.toolsText}>{upper('Araçlar')}</Text>
               </Pressable>
             </View>
+            {stats.data && stats.data.averageMinutes != null ? (
+              <Text style={styles.stats}>
+                Son 30 günde ortalama cevap süren: <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>{formatMinutes(stats.data.averageMinutes)}</Text>
+                {stats.data.waitingOver24h > 0 ? <Text style={{ color: colors.warning }}> · {stats.data.waitingOver24h} öğrenci 24 saatten uzun süredir bekliyor</Text> : null}
+              </Text>
+            ) : null}
             {threads.isLoading ? <Loading /> : null}
             {threads.isError ? <ErrorText>{threads.error.message}</ErrorText> : null}
           </View>
@@ -87,6 +97,7 @@ function ThreadRow({ thread }: { thread: ConversationSummary }) {
 const styles = StyleSheet.create({
   tools: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', marginBottom: 4 },
   toolsText: { color: colors.textPrimary, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  stats: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
   row: {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { ScalePicker, Stepper } from '@/components/form'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading } from '@/components/ui'
 import { formatWeek, recentWeeks, validateWeeklyCheck, weekEnd, weighInDate } from '@/lib/tracking'

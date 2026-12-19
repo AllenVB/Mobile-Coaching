@@ -1,8 +1,10 @@
-import { Ionicons } from '@expo/vector-icons'
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { ExerciseMedia } from '@/components/ExerciseMedia'
+import { Text, TextInput } from '@/components/Text'
 import { RestTimer, type RestRequest } from '@/components/RestTimer'
 import { Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { ChipStrip } from '@/components/form'
@@ -300,6 +302,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
                 {row.filter(isSetDone).length}/{row.length}
               </Text>
             </View>
+            <ExerciseMedia exercise={exercise.exercise} compact />
             {previous ? (
               <View style={styles.previous}>
                 <Text style={styles.previousText}>
@@ -316,7 +319,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
             {load && load.kind !== 'INSUFFICIENT' ? (
               <View style={styles.suggestion}>
                 <View style={styles.suggestionHead}>
-                  <Ionicons name={load.kind === 'INCREASE' ? 'trending-up' : 'repeat'} size={18} color={colors.primary} />
+                  <Icon name={load.kind === 'INCREASE' ? 'trendingUp' : 'repeat'} size={18} color={colors.primary} />
                   <Text style={styles.suggestionTitle}>
                     {load.kind === 'INCREASE' ? `Bugün ${kgText(load.nextWeightKg!)} kg dene` : `Bugün ${kgText(load.nextWeightKg!)} kg ile devam`}
                   </Text>
@@ -403,7 +406,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
                     hitSlop={4}
                     style={({ pressed }) => [styles.tick, done && styles.tickDone, pressed && { opacity: 0.8 }]}
                   >
-                    <Ionicons name="checkmark" size={22} color={done ? colors.canvas : colors.textMuted} />
+                    <Icon name="check" size={22} color={done ? colors.canvas : colors.textMuted} />
                   </Pressable>
                 </View>
               )

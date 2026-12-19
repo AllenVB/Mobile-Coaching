@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { ErrorText } from '@/components/ui'
 import { inform } from '@/lib/confirm'
 import { pdfFileName } from '@/lib/planHtml'
@@ -65,7 +66,7 @@ export function PdfButton({ tab, memberName, training, nutrition, cardio, compac
         style={({ pressed }) => [styles.round, pressed && { opacity: 0.85 }]}
         hitSlop={6}
       >
-        {busy ? <ActivityIndicator color={colors.primary} /> : <Ionicons name="share-outline" size={20} color={colors.textPrimary} />}
+        {busy ? <ActivityIndicator color={colors.primary} /> : <Icon name="share" size={20} color={colors.textPrimary} />}
       </Pressable>
     )
   }
@@ -79,7 +80,7 @@ export function PdfButton({ tab, memberName, training, nutrition, cardio, compac
         onPress={() => void share()}
         style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}
       >
-        {busy ? <ActivityIndicator color={colors.primary} /> : <Ionicons name="document-text-outline" size={18} color={colors.primary} />}
+        {busy ? <ActivityIndicator color={colors.primary} /> : <Icon name="document" size={18} color={colors.primary} />}
         <Text style={styles.label}>{upper('PDF olarak paylaş')}</Text>
       </Pressable>
       {error ? <ErrorText>{error}</ErrorText> : null}

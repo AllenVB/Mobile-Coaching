@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useFonts } from 'expo-font'
 import * as Notifications from 'expo-notifications'
 import { Stack, router } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -6,6 +7,8 @@ import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AuthProvider } from '@/lib/auth'
+import { FONT_ASSETS } from '@/lib/fontAssets'
+import { HEADER_FONT } from '@/lib/fonts'
 import { appRouteFor } from '@/lib/notificationLinks'
 import { phoneFeaturesAvailable, showNotificationsInForeground } from '@/lib/phone'
 import { colors } from '@/lib/theme'
@@ -39,6 +42,10 @@ export default function RootLayout() {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
   )
+  // The website's typefaces, from the app bundle. Nothing is drawn until they are in (a split second); if they cannot
+  // be loaded the app goes on in the phone's own font rather than stay blank.
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS)
+  if (!fontsLoaded && !fontError) return null
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -50,17 +57,23 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: colors.canvas },
               headerStyle: { backgroundColor: colors.canvas },
               headerTintColor: colors.textPrimary,
-              headerTitleStyle: { fontWeight: '700' },
+              headerTitleStyle: { fontFamily: HEADER_FONT },
             }}
           >
             <Stack.Screen name="antrenman/[dayId]" options={{ headerShown: true, title: 'Antrenman', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="kayit/[dayId]" options={{ headerShown: true, title: 'Antrenman kaydı', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="plan/[kind]/[planId]" options={{ headerShown: true, title: 'Plan', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="plan/hareket" options={{ headerShown: true, title: 'Hareket', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="plan/gecmis" options={{ headerShown: true, title: 'Plan geçmişi', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="plan/bildir" options={{ headerShown: true, title: 'Öğrenciye bildir', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="iletisim" options={{ headerShown: true, title: 'İletişim araçları', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="hesapla" options={{ headerShown: true, title: 'Hesapla', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="randevular" options={{ headerShown: true, title: 'Randevular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="rapor" options={{ headerShown: true, title: 'Haftalık rapor', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="sablonlar" options={{ headerShown: true, title: 'Şablonlar', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="son-girilenler" options={{ headerShown: true, title: 'Son girilenler', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="basvurular" options={{ headerShown: true, title: 'Başvurular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/[memberId]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="ogrenci/yeni" options={{ headerShown: true, title: 'Yeni öğrenci', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="sohbet/[memberId]" options={{ headerShown: true, title: 'Mesajlar', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/sifre" options={{ headerShown: true, title: 'Şifre', headerBackTitle: 'Geri' }} />
@@ -73,7 +86,8 @@ export default function RootLayout() {
             <Stack.Screen name="hesap/gizlilik" options={{ headerShown: true, title: 'Gizlilik ve verilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="kas-haritasi" options={{ headerShown: true, title: 'Kas haritam', headerBackTitle: 'Geri' }} />
-            <Stack.Screen name="form-kontrol" options={{ headerShown: true, title: 'Form kontrol', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="takip/beslenme" options={{ headerShown: true, title: 'Beslenme kaydı', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="takip/aktivite" options={{ headerShown: true, title: 'Adım ve kardiyo', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>
         </AuthProvider>

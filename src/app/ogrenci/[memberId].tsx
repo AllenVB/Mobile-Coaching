@@ -1,13 +1,19 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
 import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
 import { MuscleInsights } from '@/components/muscle/MuscleInsights'
+import { DeleteStudentCard, MembershipsCard, PendingVerificationCard, QuestionnaireCard, SetPasswordCard } from '@/components/student/account'
+import { StudentAnalysis } from '@/components/student/Analysis'
+import { StudentData } from '@/components/student/MemberData'
+import { StudentEating } from '@/components/student/Eating'
+import { StudentStories } from '@/components/student/Stories'
 import { Heading, Muted, ReplyBox, Section } from '@/components/student/parts'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row, Segmented } from '@/components/ui'
 import { studentSectionOf, type StudentSection, type TrackingPart } from '@/lib/attentionLinks'
@@ -19,7 +25,6 @@ import {
   useStudentCardioPlans,
   useStudentCheckIns,
   useStudentFormChecks,
-  useStudentMealPhotos,
   useStudentMeasurements,
   useStudentMonthly,
   useStudentNotes,
@@ -30,19 +35,20 @@ import {
   useUpdateStudent,
 } from '@/lib/coachQueries'
 import { confirmAction } from '@/lib/confirm'
+import { DISPLAY } from '@/lib/fonts'
 import { nextLoads } from '@/lib/loadSuggestion'
 import { TrendChart } from '@/components/tracking/TrendChart'
 import { ownPlanSummary, prescriptionText } from '@/lib/ownPlan'
 import { useStudentOwnPlans } from '@/lib/ownPlanQueries'
 import type { PlanKind } from '@/lib/planQueries'
-import { longDate, parseDecimal } from '@/lib/profileForm'
+import { bodyOf, longDate } from '@/lib/profileForm'
+import { isMailDelivery } from '@/lib/studentAdmin'
 import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
 import { colors, radius, space } from '@/lib/theme'
 import { measurementSeries, monthlySeries } from '@/lib/trend'
 import { dateLabel, kgText, shortDate, todayIso, workoutSummary } from '@/lib/workout'
 import { CHECK_IN_SCALES } from '@/types/checkIn'
-import { slotLabel } from '@/types/mealPhoto'
-import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type Member, type MemberGender } from '@/types/member'
+import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type MailDelivery, type Member, type MemberGender } from '@/types/member'
 import { FIGURES, formatDay } from '@/types/monthlyRecord'
 import type { WorkoutLog } from '@/types/training'
 
@@ -56,19 +62,26 @@ const SECTIONS: { value: StudentSection; label: string }[] = [
 const PARTS: { value: TrackingPart; label: string }[] = [
   { value: 'antrenman', label: 'Antrenman' },
   { value: 'kas', label: 'Kas' },
+  { value: 'beslenme', label: 'Beslenme' },
   { value: 'haftalik', label: 'Haftalık' },
   { value: 'olcum', label: 'Ölçüm' },
+  { value: 'veriler', label: 'Veriler' },
   { value: 'foto', label: 'Fotoğraf' },
   { value: 'form', label: 'Form' },
+  { value: 'analiz', label: 'Analiz' },
+  { value: 'degisim', label: 'Değişimler' },
 ]
 
 /**
  * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>, in four sections: Özet, Planlar, Takip
- * (workouts, the muscle map, weekly check-ins with the coach's answer, measurements, photos, form videos) and Bilgiler (details and the
- * coach's notes). The Planlar section creates, edits and activates the student's training, nutrition and cardio plans.
+ * (workouts, the muscle map, the food log, weekly check-ins with the coach's answer, measurements, every figure with its
+ * chart, photos, form videos, the analysis and success stories) and Bilgiler (details, the account: code, password,
+ * questionnaire, memberships, deletion; and the coach's notes). The Planlar section creates, edits and activates the
+ * student's training, nutrition and cardio plans. `?davet=` carries how the invitation mail went for a student just
+ * created.
  */
 export default function StudentFile() {
-  const { memberId, sekme } = useLocalSearchParams<{ memberId: string; sekme?: string }>()
+  const { memberId, sekme, davet } = useLocalSearchParams<{ memberId: string; sekme?: string; davet?: string }>()
   const [initial] = useState(() => studentSectionOf(sekme))
   const [section, setSection] = useState<StudentSection>(initial.section)
   const [part, setPart] = useState<TrackingPart>(initial.part)
@@ -93,7 +106,7 @@ export default function StudentFile() {
               <Button label="Mesaj" variant="secondary" onPress={() => router.push({ pathname: '/sohbet/[memberId]', params: { memberId, ad: student.data!.fullName } })} />
             </View>
             {student.data.deletionRequestedAt ? (
-              <ErrorText>{longDate(student.data.deletionRequestedAt)} tarihinde hesabının silinmesini istedi. Silme işlemi sitede, Bilgiler sekmesinde.</ErrorText>
+              <ErrorText>{longDate(student.data.deletionRequestedAt)} tarihinde hesabının silinmesini istedi. Silmek için Bilgiler → Üyeliği sil.</ErrorText>
             ) : null}
             <Segmented options={SECTIONS} value={section} onChange={setSection} />
             {section === 'ozet' ? <Overview member={student.data} /> : null}
@@ -103,13 +116,17 @@ export default function StudentFile() {
                 <Chips label="Takip" options={PARTS} value={part} onChange={setPart} />
                 {part === 'antrenman' ? <Workouts memberId={memberId} /> : null}
                 {part === 'kas' ? <MuscleInsights memberId={memberId} onTurning={setTurning} /> : null}
+                {part === 'beslenme' ? <StudentEating memberId={memberId} /> : null}
                 {part === 'haftalik' ? <CheckIns memberId={memberId} /> : null}
                 {part === 'olcum' ? <Measurements memberId={memberId} /> : null}
+                {part === 'veriler' ? <StudentData member={student.data} /> : null}
                 {part === 'foto' ? <Photos memberId={memberId} /> : null}
                 {part === 'form' ? <FormChecks memberId={memberId} /> : null}
+                {part === 'analiz' ? <StudentAnalysis memberId={memberId} /> : null}
+                {part === 'degisim' ? <StudentStories member={student.data} /> : null}
               </>
             ) : null}
-            {section === 'bilgiler' ? <Details member={student.data} /> : null}
+            {section === 'bilgiler' ? <Details member={student.data} invite={isMailDelivery(davet) ? davet : null} /> : null}
           </>
         ) : null}
       </ScrollView>
@@ -330,8 +347,6 @@ function Measurements({ memberId }: { memberId: string }) {
 
 function Photos({ memberId }: { memberId: string }) {
   const photos = useStudentPhotos(memberId)
-  const meals = useStudentMealPhotos(memberId)
-  const today = todayIso()
   return (
     <>
       <Section title="İlerleme fotoğrafları">
@@ -353,23 +368,7 @@ function Photos({ memberId }: { memberId: string }) {
           </View>
         ))}
       </Section>
-      <Section title="Öğün fotoğrafları">
-        {meals.isLoading ? <Loading /> : null}
-        {meals.data?.length === 0 ? <Muted>Henüz öğün fotoğrafı yok.</Muted> : null}
-        <View style={styles.gallery}>
-          {[...(meals.data ?? [])]
-            .sort((a, b) => b.eatenOn.localeCompare(a.eatenOn))
-            .slice(0, 30)
-            .map((meal) => (
-              <View key={meal.id} style={styles.galleryItem}>
-                <AuthedImage path={`/api/admin/meal-photos/${meal.id}/content?thumb=true`} style={[styles.galleryImage, { aspectRatio: 1 }]} />
-                <Text style={styles.caption} numberOfLines={1}>
-                  {dateLabel(meal.eatenOn, today)} · {slotLabel(meal.slot)}
-                </Text>
-              </View>
-            ))}
-        </View>
-      </Section>
+      <Muted>Öğün fotoğrafları Beslenme bölümünde.</Muted>
     </>
   )
 }
@@ -410,7 +409,7 @@ function FormChecks({ memberId }: { memberId: string }) {
   )
 }
 
-function Details({ member }: { member: Member }) {
+function Details({ member, invite }: { member: Member; invite: MailDelivery | null }) {
   const update = useUpdateStudent(member.id)
   const notes = useStudentNotes(member.id)
   const addNote = useAddNote(member.id)
@@ -423,20 +422,23 @@ function Details({ member }: { member: Member }) {
     phone: member.phone ?? '',
     age: member.age === null ? '' : String(member.age),
     gender: member.gender,
-    heightCm: String(member.heightCm),
-    weightKg: decimalText(member.weightKg),
+    heightCm: member.heightCm === null ? '' : String(member.heightCm),
+    weightKg: member.weightKg === null ? '' : decimalText(member.weightKg),
     sportsBackground: member.sportsBackground ?? '',
   })
   const [error, setError] = useState<string | null>(null)
+  // Height and weight are the student's health data: kept only while their consent stands (KVKK m. 6).
+  const consented = member.healthDataConsentAt !== null
 
   const save = () => {
     const age = draft.age.trim() ? Number(draft.age) : null
-    const heightCm = Number(draft.heightCm)
-    const weightKg = parseDecimal(draft.weightKg)
     if (!draft.fullName.trim() || !draft.email.trim()) return setError('Ad ve e-posta boş olamaz.')
     if (age !== null && !(Number.isInteger(age) && age >= 14 && age <= 100)) return setError('Yaş 14 ile 100 arasında olmalı.')
-    if (!(Number.isInteger(heightCm) && heightCm >= 100 && heightCm <= 250)) return setError('Boy 100 ile 250 cm arasında olmalı.')
-    if (!(weightKg >= 30 && weightKg <= 300)) return setError('Kilo 30 ile 300 kg arasında olmalı.')
+    const bodyErrors: Partial<Record<'heightCm' | 'weightKg', string>> = {}
+    const body = consented ? bodyOf(draft, bodyErrors) : { heightCm: null, weightKg: null }
+    const bodyError = bodyErrors.heightCm ?? bodyErrors.weightKg
+    if (bodyError) return setError(`${bodyError}.`)
+    const { heightCm, weightKg } = body
     setError(null)
     update.mutate(
       {
@@ -455,7 +457,9 @@ function Details({ member }: { member: Member }) {
 
   return (
     <>
+      {member.status === 'PENDING_VERIFICATION' ? <PendingVerificationCard memberId={member.id} firstDelivery={invite} /> : null}
       <Section title="Bilgiler">
+        <Muted>Öğrenci no {formatMemberNumber(member.memberNumber)}: aynı adı taşıyanları ayırt etmek için verilir, değiştirilemez.</Muted>
         {editing ? (
           <>
             <Field label="Ad soyad" value={draft.fullName} onChangeText={(fullName) => setDraft({ ...draft, fullName })} />
@@ -466,11 +470,17 @@ function Details({ member }: { member: Member }) {
               <View style={styles.half}>
                 <Field label="Yaş" keyboardType="number-pad" value={draft.age} onChangeText={(age) => setDraft({ ...draft, age })} />
               </View>
-              <View style={styles.half}>
-                <Field label="Boy (cm)" keyboardType="number-pad" value={draft.heightCm} onChangeText={(heightCm) => setDraft({ ...draft, heightCm })} />
-              </View>
+              {consented ? (
+                <View style={styles.half}>
+                  <Field label="Boy (cm)" keyboardType="number-pad" value={draft.heightCm} onChangeText={(heightCm) => setDraft({ ...draft, heightCm })} />
+                </View>
+              ) : null}
             </View>
-            <Field label="Kilo (kg)" keyboardType="decimal-pad" value={draft.weightKg} onChangeText={(weightKg) => setDraft({ ...draft, weightKg })} />
+            {consented ? (
+              <Field label="Kilo (kg)" keyboardType="decimal-pad" value={draft.weightKg} onChangeText={(weightKg) => setDraft({ ...draft, weightKg })} />
+            ) : (
+              <Muted>Öğrenci sağlık verisi açık rızası vermedi; boy ve kilo kaydedilemez. Rızayı öğrenci kendi Profil → Gizlilik bölümünden verir.</Muted>
+            )}
             <Field label="Spor geçmişi" multiline value={draft.sportsBackground} onChangeText={(sportsBackground) => setDraft({ ...draft, sportsBackground })} style={{ minHeight: 90, textAlignVertical: 'top', paddingTop: space.md }} />
             {error ? <ErrorText>{error}</ErrorText> : null}
             {update.isError ? <ErrorText>{update.error.message}</ErrorText> : null}
@@ -482,8 +492,8 @@ function Details({ member }: { member: Member }) {
             <Row label="Telefon" value={member.phone || '—'} />
             <Row label="Cinsiyet" value={genderLabel(member.gender)} />
             <Row label="Yaş" value={member.age === null ? '—' : String(member.age)} />
-            <Row label="Boy" value={`${member.heightCm} cm`} />
-            <Row label="Kilo" value={`${decimalText(member.weightKg)} kg`} />
+            <Row label="Boy" value={member.heightCm === null ? '—' : `${member.heightCm} cm`} />
+            <Row label="Kilo" value={member.weightKg === null ? '—' : `${decimalText(member.weightKg)} kg`} />
             <Row label="Durum" value={member.status === 'ACTIVE' ? 'Aktif' : 'Onay bekliyor'} />
             <Row label="Kayıt" value={longDate(member.createdAt)} />
             {member.sportsBackground ? <Body muted>{member.sportsBackground}</Body> : null}
@@ -509,7 +519,10 @@ function Details({ member }: { member: Member }) {
         {addNote.isError ? <ErrorText>{addNote.error.message}</ErrorText> : null}
         <Button label="Not ekle" variant="secondary" disabled={!note.trim()} busy={addNote.isPending} onPress={() => addNote.mutate(note.trim(), { onSuccess: () => setNote('') })} />
       </Section>
-      <Muted>Hesap işlemleri (onay, şifre, silme) şimdilik sitedeki panelde.</Muted>
+      <SetPasswordCard memberId={member.id} hasPassword={member.hasPassword} />
+      <QuestionnaireCard memberId={member.id} />
+      <MembershipsCard memberId={member.id} />
+      <DeleteStudentCard member={member} />
     </>
   )
 }
@@ -518,7 +531,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: { color: colors.textPrimary, fontSize: 22, fontWeight: '900' },
+  name: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 22, fontWeight: '900' },
   date: { color: colors.primary, fontSize: 12, fontWeight: '800' },
   title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   loadRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

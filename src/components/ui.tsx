@@ -4,8 +4,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type StyleProp,
   type TextInputProps,
@@ -13,6 +11,8 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text, TextInput } from '@/components/Text'
+import { DISPLAY } from '@/lib/fonts'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   padded: { paddingHorizontal: space.lg, paddingTop: space.lg },
   gap: { gap: space.lg },
   eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-  title: { color: colors.textPrimary, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
+  title: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   body: { color: colors.textPrimary, fontSize: 15, lineHeight: 21 },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
   button: { minHeight: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },

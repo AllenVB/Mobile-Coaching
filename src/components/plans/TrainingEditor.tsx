@@ -1,8 +1,9 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Icon } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'
 import { useTrainingPlanEdits } from '@/lib/planQueries'
@@ -103,7 +104,7 @@ function DayCard({
         <Text style={styles.dayOrder}>{upper(`${day.dayOrder}. gün`)}</Text>
         {renaming ? null : <Text style={styles.dayName}>{day.name}</Text>}
         <Pressable accessibilityRole="button" accessibilityLabel={`${day.name} gününün adını değiştir`} hitSlop={8} onPress={() => setRenaming(!renaming)}>
-          <Ionicons name="create-outline" size={18} color={colors.textSecondary} />
+          <Icon name="pencil" size={18} color={colors.textSecondary} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -111,7 +112,7 @@ function DayCard({
           hitSlop={8}
           onPress={() => confirmAction('Gün silinsin mi?', `"${day.name}" ve içindeki hareketler silinecek.`, 'Evet, sil', () => edits.deleteDay.mutate(day.id))}
         >
-          <Ionicons name="trash-outline" size={18} color={colors.error} />
+          <Icon name="trash" size={18} color={colors.error} />
         </Pressable>
       </View>
       {renaming ? (
@@ -146,7 +147,7 @@ function DayCard({
           </Pressable>
           <View style={styles.moves}>
             <Pressable accessibilityRole="button" accessibilityLabel={`${exercise.exercise.name} yukarı`} hitSlop={6} disabled={index === 0} onPress={() => onMove(index, -1)} style={index === 0 && { opacity: 0.3 }}>
-              <Ionicons name="chevron-up" size={20} color={colors.textPrimary} />
+              <Icon name="chevronUp" size={20} color={colors.textPrimary} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -156,7 +157,7 @@ function DayCard({
               onPress={() => onMove(index, 1)}
               style={index === exercises.length - 1 && { opacity: 0.3 }}
             >
-              <Ionicons name="chevron-down" size={20} color={colors.textPrimary} />
+              <Icon name="chevronDown" size={20} color={colors.textPrimary} />
             </Pressable>
           </View>
         </View>

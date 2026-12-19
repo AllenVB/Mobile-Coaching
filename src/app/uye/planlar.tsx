@@ -1,9 +1,10 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Icon, type IconName } from '@/components/icons'
+import { Text } from '@/components/Text'
 import { PdfButton } from '@/components/PdfButton'
 import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
@@ -85,10 +86,10 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
   if (!plan)
     return (
       <>
-        <Pending icon="barbell-outline" title="Antrenman programın hazırlanıyor" text="Koçun programını hazırladığında günlerin, hareketlerin ve setlerin burada görünecek." />
+        <Pending icon="dumbbell" title="Antrenman programın hazırlanıyor" text="Koçun programını hazırladığında günlerin, hareketlerin ve setlerin burada görünecek." />
         <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
-        <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trending-up-outline" onPress={() => router.push('/gecmis/gelisim')} />
-        <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="create-outline" onPress={() => router.push('/programlarim')} />
+        <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trendingUp" onPress={() => router.push('/gecmis/gelisim')} />
+        <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="pencil" onPress={() => router.push('/programlarim')} />
       </>
     )
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
@@ -117,57 +118,59 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
       ))}
       {days.length === 0 ? <Empty title="Henüz gün eklenmedi">Koçun bu plana gün eklediğinde burada görünür.</Empty> : null}
       <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
-      <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trending-up-outline" onPress={() => router.push('/gecmis/gelisim')} />
-      <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="create-outline" onPress={() => router.push('/programlarim')} />
+      <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trendingUp" onPress={() => router.push('/gecmis/gelisim')} />
+      <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="pencil" onPress={() => router.push('/programlarim')} />
     </View>
   )
 }
 
 /**
- * "+" at the top right: today's entry for the open tab — the workout on the suggested day, or a meal photo. Cardio has
- * nothing to enter on the phone (steps come from the health app), so it shows no "+".
+ * "+" at the top right: today's entry for the open tab — the workout on the suggested day, the day's calories and water,
+ * or the day's steps and cardio minutes (website: gorunum=gir).
  */
 function EntryButton({ tab, todayDayId, today }: { tab: Tab; todayDayId: string | null; today: string }) {
-  if (tab === 'kardiyo') return null
   if (tab === 'antrenman' && !todayDayId) return null
-  const open = () =>
-    tab === 'antrenman' ? router.push({ pathname: '/kayit/[dayId]', params: { dayId: todayDayId!, tarih: today } }) : router.push('/takip/ogunler')
+  const open = () => {
+    if (tab === 'antrenman') router.push({ pathname: '/kayit/[dayId]', params: { dayId: todayDayId!, tarih: today } })
+    else router.push(tab === 'beslenme' ? '/takip/beslenme' : '/takip/aktivite')
+  }
+  const label = tab === 'antrenman' ? 'Bugünün antrenmanını gir' : tab === 'beslenme' ? 'Bugünün beslenmesini gir' : 'Bugünün adım ve kardiyosunu gir'
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={tab === 'antrenman' ? 'Bugünün antrenmanını gir' : 'Öğün fotoğrafı ekle'}
+      accessibilityLabel={label}
       onPress={open}
       style={({ pressed }) => [styles.plus, pressed && { transform: [{ scale: 0.94 }] }]}
       hitSlop={6}
     >
-      <Ionicons name="add" size={26} color={colors.canvas} />
+      <Icon name="plus" size={26} color={colors.canvas} />
     </Pressable>
   )
 }
 
 /** "Geçmiş verilerim" under a plan: what was entered before (or, with `title`, another page built from it). */
-function HistoryRow({ label, onPress, title = 'Geçmiş verilerim', icon = 'time-outline' }: {
+function HistoryRow({ label, onPress, title = 'Geçmiş verilerim', icon = 'clock' }: {
   label: string
   onPress: () => void
   title?: string
-  icon?: keyof typeof Ionicons.glyphMap
+  icon?: IconName
 }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${label}`} onPress={onPress} style={({ pressed }) => [styles.history, pressed && { opacity: 0.85 }]}>
-      <Ionicons name={icon} size={20} color={colors.primary} />
+      <Icon name={icon} size={20} color={colors.primary} />
       <Text style={styles.historyText}>{title}</Text>
       <Text style={styles.historyHint}>{label}</Text>
-      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      <Icon name="chevronRight" size={18} color={colors.textMuted} />
     </Pressable>
   )
 }
 
 /** A plan the coach has not assigned yet: what will be here, so the tab is never just empty. */
-function Pending({ icon, title, text }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }) {
+function Pending({ icon, title, text }: { icon: IconName; title: string; text: string }) {
   return (
     <View style={styles.pending}>
       <View style={styles.pendingIcon}>
-        <Ionicons name={icon} size={26} color={colors.primary} />
+        <Icon name={icon} size={26} color={colors.primary} />
       </View>
       <Text style={styles.pendingTitle}>{title}</Text>
       <Text style={styles.pendingText}>{text}</Text>
@@ -175,6 +178,16 @@ function Pending({ icon, title, text }: { icon: keyof typeof Ionicons.glyphMap; 
         <Text style={styles.pendingLink}>Koçuna yaz</Text>
       </Pressable>
     </View>
+  )
+}
+
+/** What the member wrote down about eating: the days and weekly album, and the meal photos. */
+function NutritionHistory() {
+  return (
+    <>
+      <HistoryRow label="Günlük, haftalık albüm" onPress={() => router.push('/takip/beslenme')} />
+      <HistoryRow title="Öğün fotoğrafları" label="Fotoğraf ekle" icon="camera" onPress={() => router.push('/takip/ogunler')} />
+    </>
   )
 }
 
@@ -186,8 +199,8 @@ function NutritionTab({ query }: { query: ReturnType<typeof useNutritionPlan> })
   if (!plan)
     return (
       <>
-        <Pending icon="restaurant-outline" title="Beslenme programın hazırlanıyor" text="Koçun hazırladığında öğünlerin, kalori ve makro hedeflerin burada görünecek. O zamana kadar öğünlerinin fotoğrafını + ile ekleyebilirsin." />
-        <HistoryRow label="Öğün fotoğrafları" onPress={() => router.push('/takip/ogunler')} />
+        <Pending icon="apple" title="Beslenme programın hazırlanıyor" text="Koçun hazırladığında öğünlerin, kalori ve makro hedeflerin burada görünecek. O zamana kadar yediklerini + ile yazabilirsin." />
+        <NutritionHistory />
       </>
     )
   const { meals, supplements } = splitBlocks(plan, dayType)
@@ -217,7 +230,7 @@ function NutritionTab({ query }: { query: ReturnType<typeof useNutritionPlan> })
         <MealCard key={meal.id} meal={meal} badge={String(index + 1).padStart(2, '0')} />
       ))}
       {meals.length === 0 ? <Empty title="Bu gün için öğün yok" /> : null}
-      <HistoryRow label="Öğün fotoğrafları" onPress={() => router.push('/takip/ogunler')} />
+      <NutritionHistory />
       {supplements.length > 0 ? <Eyebrow muted>Supplementler</Eyebrow> : null}
       {supplements.map((meal, index) => (
         <MealCard key={meal.id} meal={meal} badge={`S${index + 1}`} />
@@ -271,7 +284,13 @@ function CardioTab({ query }: { query: ReturnType<typeof useCardioPlan> }) {
   if (query.isLoading) return <Loading />
   if (query.isError) return <ErrorText>{query.error.message}</ErrorText>
   const plan = query.data
-  if (!plan) return <Pending icon="walk-outline" title="Kardiyo planın hazırlanıyor" text="Koçun kardiyo planını eklediğinde haftalık seansların, süreleri ve hedefleri burada görünecek." />
+  if (!plan)
+    return (
+      <>
+        <Pending icon="pulse" title="Kardiyo planın hazırlanıyor" text="Koçun kardiyo planını eklediğinde haftalık seansların, süreleri ve hedefleri burada görünecek." />
+        <HistoryRow label="Adım ve kardiyo" onPress={() => router.push('/takip/aktivite')} />
+      </>
+    )
   const minutes = weeklyMinutes(plan)
   return (
     <View style={{ gap: space.md }}>
@@ -303,6 +322,7 @@ function CardioTab({ query }: { query: ReturnType<typeof useCardioPlan> }) {
         </Card>
       ))}
       {plan.sessions.length === 0 ? <Empty title="Henüz seans eklenmedi" /> : null}
+      <HistoryRow label="Adım ve kardiyo" onPress={() => router.push('/takip/aktivite')} />
     </View>
   )
 }
