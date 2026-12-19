@@ -2,17 +2,26 @@ import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
+import { Chips } from '@/components/form'
+import { ExerciseCatalog } from '@/components/plans/ExerciseCatalog'
+import { PlansList } from '@/components/plans/PlansList'
 import { Body, Eyebrow, Title } from '@/components/ui'
-import type { PlanKind } from '@/lib/planQueries'
+import { PLAN_KIND_LABELS, type PlanKind } from '@/lib/planQueries'
 import { colors, space } from '@/lib/theme'
+
+type Section = PlanKind | 'hareketler'
+const SECTIONS: { value: Section; label: string }[] = [
+  ...(Object.keys(PLAN_KIND_LABELS) as PlanKind[]).map((kind) => ({ value: kind, label: PLAN_KIND_LABELS[kind] })),
+  { value: 'hareketler', label: 'Hareketler' },
+]
 
 /**
  * "Planlar" (website: PlansPage): the template library for all three kinds of plan, built once and given to students
- * (each gets a copy of their own). A single student's plans are in their file.
+ * (each gets a copy of their own), plus the exercise catalogue the plans draw from. A single student's plans are in
+ * their file.
  */
 export default function Plans() {
-  const [kind, setKind] = useState<PlanKind>('antrenman')
+  const [section, setSection] = useState<Section>('antrenman')
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -22,8 +31,8 @@ export default function Plans() {
             <Title>Planlar</Title>
             <Body muted>Şablonunu bir kez yaz, öğrencilerine ver. Bir öğrenciye özel değişiklik onun dosyasındaki Planlar'dan yapılır.</Body>
           </View>
-          <PlanKindPicker value={kind} onChange={setKind} />
-          <PlansList key={kind} kind={kind} />
+          <Chips label="Bölüm" options={SECTIONS} value={section} onChange={setSection} />
+          {section === 'hareketler' ? <ExerciseCatalog /> : <PlansList key={section} kind={section} />}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -6,6 +6,7 @@ describe('exercise media', () => {
   it('versions the image address', () => {
     expect(exerciseImagePath({ id: 'e1', imageUpdatedAt: '2026-12-01T10:00:00Z' })).toBe('/api/member/exercises/e1/image?v=2026-12-01T10%3A00%3A00Z')
     expect(exerciseImagePath({ id: 'e1', imageUpdatedAt: null })).toBe('/api/member/exercises/e1/image?v=')
+    expect(exerciseImagePath({ id: 'e1', imageUpdatedAt: null }, 'admin')).toBe('/api/admin/exercises/e1/image?v=')
   })
 
   it('builds the YouTube address from the id and start only', () => {

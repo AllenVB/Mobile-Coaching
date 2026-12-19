@@ -54,8 +54,8 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Dosya → Bilgiler: **üyelik ver/sil**, **başlangıç anketi**, **öğrenci şifresi belirle**, **öğrenciyi sil**, doğrulama | aynı | ✅ | Siparişler hariç (⛔) |
 | Dosya → Özet: ruh hali eğilimi, ilerleme raporu PDF | yok | 🟡 | Ruh hali ⛔ (veri artık toplanmıyor); PDF raporu sonra |
 | Plan araçları: düzenleme, şablonlar, şablonu öğrencilere ver | var | ✅ | |
-| Plan: **geçmiş sürümler / geri yükleme** (`PlanHistoryDialog`), **öğrenciye değişikliği bildir** (`NotifyStudentDialog`, `/change-summary`) | yok | ❌ | |
-| **Egzersiz kataloğu** (`ExerciseCatalogPage`: ekle/düzenle/sil, görsel, video, kas payları, kas önerisi) | yok | ❌ | `/api/admin/exercises` |
+| Plan: **geçmiş sürümler / geri yükleme** (`PlanHistoryDialog`), **öğrenciye değişikliği bildir** (`NotifyStudentDialog`, `/change-summary`) | planın "Geçmiş" ve aktif planda "Öğrenciye bildir" | ✅ | `plan/gecmis`, `plan/bildir` |
+| **Egzersiz kataloğu** (`ExerciseCatalogPage`: ekle/düzenle/sil, görsel, video, kas payları, kas önerisi) | Plan → Hareketler | ✅ | Hareket düzenleyicide ad yazarken katalogdan öneri |
 | Mesajlar: gelen kutusu, yazışma, toplu duyuru, zamanlı, hazır cevap, karşılama | var | ✅ | |
 | Mesajlar: **yanıt süresi istatistiği** (`/api/admin/messages/stats`) | yok | ❌ | |
 | **Lead'ler / başvurular** (`LeadsPage`: durum, sil) | yok | ❌ | Fiyat/ödeme içermez; Satış sekmesi yerine Panel'den |

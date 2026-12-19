@@ -7,8 +7,8 @@ import type { Exercise } from '@/types/training'
  */
 
 /** The image's address; the version keeps a replaced picture from showing the old one from the cache. */
-export function exerciseImagePath(exercise: Pick<Exercise, 'id' | 'imageUpdatedAt'>): string {
-  return `/api/member/exercises/${exercise.id}/image?v=${encodeURIComponent(exercise.imageUpdatedAt ?? '')}`
+export function exerciseImagePath(exercise: Pick<Exercise, 'id' | 'imageUpdatedAt'>, side: 'member' | 'admin' = 'member'): string {
+  return `/api/${side}/exercises/${exercise.id}/image?v=${encodeURIComponent(exercise.imageUpdatedAt ?? '')}`
 }
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/

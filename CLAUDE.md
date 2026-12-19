@@ -152,7 +152,12 @@ Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki
 `/layout`), hareket (`src/app/plan/hareket.tsx`: set tekrar/tür, drop, küme, süper set, dinlenme; doğrulama
 `src/lib/exerciseDraft.ts`), beslenme (`NutritionEditor`: hedefler, su, öğün, besin) ve kardiyo (`CardioEditor`, bütün
 olarak kaydedilir); doğrulama `src/lib/planDrafts.ts`, sorgular `src/lib/planQueries.ts`. Her değişiklik planın tamamını
-döner ve listedeki kopyanın yerine geçer.
+döner ve listedeki kopyanın yerine geçer. Her planda "Geçmiş" (`src/app/plan/gecmis.tsx`: planın değiştiği günler, o günün
+salt okunur hâli, "Bu hâlini geri yükle" yanına yeni plan ekler, aktif plan değişmez; `/api/admin/plans/{id}/history`), öğrencinin
+aktif planında "Öğrenciye bildir" (`src/app/plan/bildir.tsx`: sunucunun yazdığı değişiklik özeti `/change-summary`, düzeltilip
+yazışmaya gönderilir). Plan sekmesinde "Hareketler" kataloğu (`src/components/plans/ExerciseCatalog.tsx`: ekle, ara, video,
+görsel (kamera/galeri), kas payları (%5 adım, toplam 100; "Ada göre öner/bırak"; `src/lib/muscleShares.ts`), sil — plandaki
+hareket silinemez); hareket düzenleyicide ad yazarken katalogdan öneri (`catalogueMatches`, `src/lib/catalogue.ts`).
 Koç iletişim araçları (`src/lib/commsQueries.ts`): öğrenci dosyasının Antrenman sekmesinde tepki (👍🔥💪👏🎯) ve
 yorum (`ReactionBox`, `src/components/comms.tsx`); yazışmada hazır cevap ve "Zamanla" + bekleyenleri iptal
 (`src/components/ThreadTools.tsx`, Chat'in `composerTools`'u); Mesajlar → Araçlar (`src/app/iletisim.tsx`): toplu duyuru
