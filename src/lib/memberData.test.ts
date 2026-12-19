@@ -7,6 +7,7 @@ import type { NutritionPlan } from '@/types/nutrition'
 const record = (over: Partial<MonthlyRecord>): MonthlyRecord => ({
   id: over.id ?? 'r',
   period: '2026-10',
+  recordedOn: '2026-10-01',
   heightCm: null,
   weightKg: null,
   shoulderCm: null,
@@ -25,7 +26,7 @@ const metric = (input: MemberDataInput, key: string) => buildMetrics(input).find
 
 describe('member data', () => {
   it('orders monthly tables by day, falling back to the month', () => {
-    const rows = monthlyRows({ ...empty, monthly: [record({ id: 'b', period: '2026-11' }), record({ id: 'a', period: '2026-10', recordedOn: '2026-10-20' })] })
+    const rows = monthlyRows({ ...empty, monthly: [record({ id: 'b', period: '2026-11', recordedOn: '2026-11-01' }), record({ id: 'a', period: '2026-10', recordedOn: '2026-10-20' })] })
     expect(rows.map((row) => row.record.id)).toEqual(['a', 'b'])
   })
 

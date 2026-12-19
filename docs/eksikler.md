@@ -31,7 +31,7 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | aynı | ✅ | Koç önerince görünür |
 | Profil: uygulama ayarları (Face ID, rozet, hatırlatma, adım) | var (`hesap/telefon`) | ✅ | |
 | Günlük ruh hali sorusu (`/api/member/mood`) | — | ⛔ | Sitede de Ana Menü'den kaldırıldı |
-| Ölçüm → Aylık: **ayda en çok 4 tablo, her biri kendi tarihiyle** (s2000Coaching #125, `recordedOn`) | ayda tek tablo (`period`) | 🟡 | Sunucu eski `period` gövdesini hâlâ kabul ediyor; uygulama tarih seçimine geçmeli |
+| Ölçüm → Aylık: **ayda en çok 4 tablo, her biri kendi tarihiyle** (s2000Coaching #125, `recordedOn`) | aynı (`recordedOn`, tarih seçilir) | ✅ | main'e #2 ile geldi; koçun Veriler tablosu da güne göre |
 | Gizlilik: **ayrı rızalar, sağlık verisi rızasını geri çekme** (s2000Coaching 27752f5) | tek rıza | 🟡 | Boy/kilo artık rıza yoksa `null` geliyor; uygulama bunu gösteriyor, rıza geri çekme ekranı eksik |
 
 ## Koç (site `/yonetim`)
@@ -91,4 +91,4 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 7. Koç Site: ziyaretçiler, içerik (sosyal, istatistik, yasal metinler, tecrübelerim), hesap (test e-postası); Panel'de lead'ler, iletişim kartı, son hareketler, mesaj istatistiği.
 8. Yayın hazırlığı: `docs/magaza.md` (build/yükleme komutları, App Review notu şablonu, 6,9" ekran görüntüleri, mağaza metinleri). ✅ Ekran görüntüleri `store/ios-6.9/`. Mağaza adı 30 karakteri geçiyordu; öneri "KoçHub: Fitness Koçluk Sistemi".
 
-1–8 tamam. Açık kalan 🟡 satırlar (ayda 4 aylık tablo, sağlık rızasını geri çekme) ayrı iş.
+1–8 tamam. Açık kalan 🟡 satırlar (sağlık rızasını geri çekme, ilerleme raporu PDF) ayrı iş.

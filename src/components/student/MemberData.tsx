@@ -111,7 +111,7 @@ export function StudentData({ member }: { member: Member }) {
               </View>
               {rows.map(({ record, derived }) => (
                 <View key={record.id} style={styles.tableRow}>
-                  <Text style={[styles.td, { width: 84, fontWeight: '700' }]}>{dayText(record.recordedOn ?? `${record.period}-01`)}</Text>
+                  <Text style={[styles.td, { width: 84, fontWeight: '700' }]}>{dayText(record.recordedOn)}</Text>
                   {FIGURES.map((figure) => (
                     <Text key={figure.key} style={[styles.td, styles.cell, { color: colors.textSecondary }]}>
                       {record[figure.key] === null ? '—' : amountText(Number(record[figure.key]))}

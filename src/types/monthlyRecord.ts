@@ -1,12 +1,9 @@
 export interface MonthlyRecord {
   id: string
-  /** "YYYY-MM"; shown to people as "MM/YYYY". */
+  /** "YYYY-MM", the month of {@link recordedOn}; shown to people as "MM/YYYY". */
   period: string
-  /**
-   * "YYYY-MM-DD": the day the table was taken. Sent by servers since s2000Coaching #125 (up to 4 tables a month);
-   * optional here until the member's monthly entry moves to dates too.
-   */
-  recordedOn?: string
+  /** "YYYY-MM-DD": the day this table was taken. A month holds up to {@link MAX_PER_MONTH}. */
+  recordedOn: string
   heightCm: number | null
   weightKg: number | null
   shoulderCm: number | null
@@ -22,7 +19,7 @@ export interface MonthlyRecord {
 export type FigureKey = Exclude<keyof MonthlyRecord, 'id' | 'period' | 'recordedOn' | 'updatedAt'>
 
 /** Body of a save: the whole table, with an empty figure sent as null. */
-export type MonthlyRecordInput = { period?: string } & Record<FigureKey, number | null>
+export type MonthlyRecordInput = { recordedOn?: string } & Record<FigureKey, number | null>
 
 /** The rows of the table, in the order the member fills them in. */
 export const FIGURES: { key: FigureKey; label: string; unit: string }[] = [
@@ -36,6 +33,14 @@ export const FIGURES: { key: FigureKey; label: string; unit: string }[] = [
   { key: 'hipCm', label: 'Kalça Çevresi', unit: 'cm' },
   { key: 'thighCm', label: 'Tek Bacak Çevresi', unit: 'cm' },
 ]
+
+/** Most tables one member can enter in one month; the server checks the same. */
+export const MAX_PER_MONTH = 4
+
+/** "2026-10-07" as the "07.10.2026" people write. */
+export function formatDay(date: string): string {
+  return `${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`
+}
 
 /** "2026-10" as the "10/2026" people write. */
 export function formatPeriod(period: string): string {

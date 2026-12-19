@@ -42,8 +42,8 @@ export interface MemberDataInput {
   activePlan: NutritionPlan | null
 }
 
-/** The day a monthly table was taken; older servers only send its month. */
-export const recordDay = (record: Pick<MonthlyRecord, 'period' | 'recordedOn'>) => record.recordedOn ?? `${record.period}-01`
+/** The day a table was taken (a month holds up to four). */
+export const recordDay = (record: Pick<MonthlyRecord, 'recordedOn'>) => record.recordedOn
 
 const byDate = (points: ProgressPoint[]) => [...points].sort((a, b) => a.date.localeCompare(b.date))
 

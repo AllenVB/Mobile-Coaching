@@ -20,7 +20,8 @@ const measurement = (measuredOn: string, weightKg: number, waistCm: number | nul
 
 const month = (period: string, weightKg: number | null, waistCm: number | null): MonthlyRecord => ({
   id: period,
-  period,
+  period: period.slice(0, 7),
+  recordedOn: period.length > 7 ? period : `${period}-01`,
   heightCm: 180,
   weightKg,
   shoulderCm: null,
@@ -49,10 +50,10 @@ describe('measurementSeries', () => {
 
 describe('monthlySeries', () => {
   it('shouldLeaveOutHeightAndEmptyFiguresAndShortenTheLabels', () => {
-    const series = monthlySeries([month('2026-11', 80, 84), month('2026-10', null, 86)])
+    const series = monthlySeries([month('2026-11-20', 80, 84), month('2026-10-05', null, 86)])
 
     expect(series.map((item) => item.label)).toEqual(['Kilo', 'Bel'])
-    expect(series[1].points).toEqual([{ label: '10/2026', value: 86 }, { label: '11/2026', value: 84 }])
+    expect(series[1].points).toEqual([{ label: '05.10', value: 86 }, { label: '20.11', value: 84 }])
   })
 })
 
