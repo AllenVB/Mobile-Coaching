@@ -45,7 +45,19 @@ function coachRouteFor(path: string, params: URLSearchParams): string {
   // "/yonetim/ogrenciler/<id>/haftalik": the student's file, on the matching tab where there is one.
   const student = clean.match(/^\/yonetim\/ogrenciler\/([^/]+)(?:\/([^/]+))?/)
   if (student) {
-    const tabs: Record<string, string> = { haftalik: 'haftalik', 'form-kontrol': 'form', antrenmanlar: 'antrenman', olcumler: 'olcum', bilgiler: 'bilgiler' }
+    const tabs: Record<string, string> = {
+      haftalik: 'haftalik',
+      'form-kontrol': 'form',
+      antrenmanlar: 'antrenman',
+      olcumler: 'olcum',
+      'aylik-veriler': 'olcum',
+      'beslenme-kayitlari': 'beslenme',
+      fotograflar: 'foto',
+      analiz: 'analiz',
+      degisimlerim: 'degisim',
+      planlar: 'planlar',
+      bilgiler: 'bilgiler',
+    }
     const tab = student[2] ? tabs[student[2]] : undefined
     return tab ? `/ogrenci/${student[1]}?sekme=${tab}` : `/ogrenci/${student[1]}`
   }

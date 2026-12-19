@@ -31,6 +31,8 @@ describe('profile form', () => {
   })
 
   it('fills the form from the member, with a comma in the weight and blanks for missing values', () => {
+    expect(validateProfile({ ...valid, heightCm: '', weightKg: '' }, false).body).toMatchObject({ heightCm: null, weightKg: null })
+    expect(profileDraftOf({ age: 30, phone: '', heightCm: null, weightKg: null, sportsBackground: 'x' } as unknown as Member)).toMatchObject({ heightCm: '', weightKg: '' })
     const member = { age: null, phone: '', heightCm: 170, weightKg: 64.5, sportsBackground: 'Yok' } as unknown as Member
     expect(profileDraftOf(member)).toEqual({ age: '', phone: '', heightCm: '170', weightKg: '64,5', sportsBackground: 'Yok' })
   })

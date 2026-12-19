@@ -48,8 +48,9 @@ export interface UpdateMemberInput {
   gender: MemberGender | null
   age: number | null
   phone: string
-  heightCm: number
-  weightKg: number
+  /** Health data: only with the member's consent, null otherwise (the server refuses them without it). */
+  heightCm: number | null
+  weightKg: number | null
   sportsBackground: string
 }
 

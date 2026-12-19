@@ -4,7 +4,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text, TextInput } from '@/components/Text'
-import { Empty, ErrorText, Eyebrow, Loading, Pill, Title } from '@/components/ui'
+import { Button, Empty, ErrorText, Eyebrow, Loading, Pill, Title } from '@/components/ui'
 import { useStudents } from '@/lib/queries'
 import { fold } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
@@ -29,10 +29,13 @@ export default function Students() {
         refreshControl={<RefreshControl tintColor={colors.primary} refreshing={students.isRefetching} onRefresh={() => void students.refetch()} />}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.md }}>
-            <View style={{ gap: space.xs }}>
-              <Eyebrow>Koç</Eyebrow>
-              <Title>Öğrenciler</Title>
-              {students.data ? <Text style={styles.muted}>{students.data.length} öğrenci</Text> : null}
+            <View style={styles.head}>
+              <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
+                <Eyebrow>Koç</Eyebrow>
+                <Title>Öğrenciler</Title>
+                {students.data ? <Text style={styles.muted}>{students.data.length} öğrenci</Text> : null}
+              </View>
+              <Button label="+ Yeni" variant="secondary" onPress={() => router.push('/ogrenci/yeni')} />
             </View>
             <TextInput
               value={query}
@@ -84,6 +87,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
   muted: { color: colors.textSecondary, fontSize: 13 },
+  head: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   search: {
     minHeight: 48,
     borderRadius: radius.pill,

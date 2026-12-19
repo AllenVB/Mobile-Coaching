@@ -3,11 +3,11 @@ import { useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
-import { AuthedImage } from '@/components/AuthedImage'
 import { HealthConsent } from '@/components/HealthConsent'
 import { Icon } from '@/components/icons'
 import { Chips, Stepper } from '@/components/form'
 import { Text } from '@/components/Text'
+import { MacroTable, WeekNutritionCard, weekText } from '@/components/WeekNutritionCard'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Segmented } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { confirmAction } from '@/lib/confirm'
@@ -17,12 +17,12 @@ import { pickPhoto } from '@/lib/photoFile'
 import { useNutritionPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import { formatWeek, recentWeeks, weekEnd } from '@/lib/tracking'
+import { recentWeeks, weekEnd } from '@/lib/tracking'
 import { useDeleteIntake, useDeleteWeeklyNutrition, useIntake, useSaveIntake, useSaveWeeklyNutrition, useWeeklyNutrition } from '@/lib/trackingQueries'
 import { dateLabel, shiftDay, todayIso } from '@/lib/workout'
 import { DAY_TYPES, type Intake } from '@/types/intake'
 import { targetsOf } from '@/types/nutrition'
-import type { Macros, WeeklyNutrition } from '@/types/weeklyNutrition'
+import type { WeeklyNutrition } from '@/types/weeklyNutrition'
 
 const SECTIONS = [
   { value: 'gunluk', label: 'Günlük' },
@@ -259,37 +259,24 @@ function WeeklyAlbum() {
       {remove.isError ? <ErrorText>{remove.error.message}</ErrorText> : null}
       {album.data && album.data.length === 0 ? <Empty title="Henüz bir hafta eklenmedi">Yukarıdan haftayı seçip ilk kaydını oluştur.</Empty> : null}
       {(album.data ?? []).map((entry) => (
-        <Card key={entry.id} style={styles.weekCard}>
-          <View style={styles.weekHeader}>
-            <Text style={[styles.rowTitle, { flex: 1, flexBasis: 0, minWidth: 0 }]}>{weekText(entry.weekStart)}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${weekText(entry.weekStart)} haftasını düzenle`} onPress={() => setWeekStart(entry.weekStart)} hitSlop={8}>
-              <Icon name="pencil" size={18} color={colors.textMuted} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${weekText(entry.weekStart)} haftasını sil`} onPress={() => ask(entry)} hitSlop={8}>
-              <Icon name="trash" size={18} color={colors.textMuted} />
-            </Pressable>
-          </View>
-          {entry.hasPhoto ? (
-            <AuthedImage path={`/api/member/weekly-nutrition/${entry.id}/photo?v=${encodeURIComponent(entry.updatedAt)}`} style={styles.weekPhoto} />
-          ) : (
-            <View style={styles.noPhoto}>
-              <Text style={styles.small}>Bu hafta için fotoğraf yok</Text>
-            </View>
-          )}
-          <View style={{ padding: space.md, gap: space.sm }}>
-            <Text style={styles.small}>
-              Haftalık toplam <Text style={styles.rowTitle}>{amountText(entry.calories)} kcal</Text>
-            </Text>
-            <MacroTable percents={[entry.carbsPercent, entry.fatPercent, entry.proteinPercent]} weekly={entry.weekly} daily={entry.dailyAverage} />
-          </View>
-        </Card>
+        <WeekNutritionCard
+          key={entry.id}
+          entry={entry}
+          photoBase="/api/member/weekly-nutrition"
+          actions={
+            <>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${weekText(entry.weekStart)} haftasını düzenle`} onPress={() => setWeekStart(entry.weekStart)} hitSlop={8}>
+                <Icon name="pencil" size={18} color={colors.textMuted} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${weekText(entry.weekStart)} haftasını sil`} onPress={() => ask(entry)} hitSlop={8}>
+                <Icon name="trash" size={18} color={colors.textMuted} />
+              </Pressable>
+            </>
+          }
+        />
       ))}
     </>
   )
-}
-
-function weekText(start: string): string {
-  return formatWeek({ start, end: weekEnd(start) })
 }
 
 /** "8–14 Ara": short enough for a chip. */
@@ -390,35 +377,6 @@ function WeekForm({ weekStart, existing }: { weekStart: string; existing: Weekly
 }
 
 /** Percent, the week's grams and the daily average for each macro, with the calories as the last row. */
-function MacroTable({ percents, weekly, daily }: { percents: [number, number, number]; weekly: Macros; daily: Macros }) {
-  const rows = [
-    { label: 'Karbonhidrat', percent: percents[0], weekly: `${amountText(weekly.carbsG)} g`, daily: `${amountText(daily.carbsG)} g` },
-    { label: 'Yağ', percent: percents[1], weekly: `${amountText(weekly.fatG)} g`, daily: `${amountText(daily.fatG)} g` },
-    { label: 'Protein', percent: percents[2], weekly: `${amountText(weekly.proteinG)} g`, daily: `${amountText(daily.proteinG)} g` },
-    { label: 'Kalori', percent: 100, weekly: `${amountText(weekly.calories)}`, daily: `${amountText(daily.calories)} kcal` },
-  ]
-  return (
-    <View>
-      <View style={styles.tableRow}>
-        <Text style={[styles.th, styles.tableName]} />
-        <Text style={[styles.th, styles.tablePercent]}>%</Text>
-        <Text style={[styles.th, styles.tableNumber]}>Haftalık</Text>
-        <Text style={[styles.th, styles.tableNumber]}>Günlük ort.</Text>
-      </View>
-      {rows.map((row) => (
-        <View key={row.label} style={styles.tableRow}>
-          <Text style={[styles.td, styles.tableName]} numberOfLines={1}>
-            {row.label}
-          </Text>
-          <Text style={[styles.td, styles.tablePercent]}>{row.percent}</Text>
-          <Text style={[styles.td, styles.tableNumber]}>{row.weekly}</Text>
-          <Text style={[styles.td, styles.tableNumber, { fontWeight: '800', color: row.label === 'Kalori' ? colors.primary : colors.textPrimary }]}>{row.daily}</Text>
-        </View>
-      ))}
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
@@ -443,17 +401,7 @@ const styles = StyleSheet.create({
   missing: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   missingChip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong },
   missingText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  weekCard: { padding: 0, overflow: 'hidden', gap: 0 },
-  weekHeader: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingHorizontal: space.md, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  weekPhoto: { width: '100%', height: 220 },
   weekPhotoPreview: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md },
-  noPhoto: { height: 72, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceElevated },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   removeText: { color: colors.error, fontSize: 12, fontWeight: '700' },
-  tableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border },
-  th: { color: colors.textMuted, fontSize: 11, fontWeight: '700' },
-  td: { color: colors.textSecondary, fontSize: 13 },
-  tableName: { flex: 1.4, flexBasis: 0, minWidth: 0 },
-  tablePercent: { width: 34, textAlign: 'right' },
-  tableNumber: { flex: 1.2, flexBasis: 0, minWidth: 0, textAlign: 'right' },
 })

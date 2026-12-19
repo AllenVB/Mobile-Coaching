@@ -2,6 +2,11 @@ export interface MonthlyRecord {
   id: string
   /** "YYYY-MM"; shown to people as "MM/YYYY". */
   period: string
+  /**
+   * "YYYY-MM-DD": the day the table was taken. Sent by servers since s2000Coaching #125 (up to 4 tables a month);
+   * optional here until the member's monthly entry moves to dates too.
+   */
+  recordedOn?: string
   heightCm: number | null
   weightKg: number | null
   shoulderCm: number | null
@@ -14,7 +19,7 @@ export interface MonthlyRecord {
   updatedAt: string
 }
 
-export type FigureKey = Exclude<keyof MonthlyRecord, 'id' | 'period' | 'updatedAt'>
+export type FigureKey = Exclude<keyof MonthlyRecord, 'id' | 'period' | 'recordedOn' | 'updatedAt'>
 
 /** Body of a save: the whole table, with an empty figure sent as null. */
 export type MonthlyRecordInput = { period?: string } & Record<FigureKey, number | null>

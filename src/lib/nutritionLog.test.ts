@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import type { NutritionPlan } from '@/types/nutrition'
 import {
   checkWeek,
+  targetGapText,
   eatenOf,
   intakeDraftOf,
   macroCalories,
@@ -87,5 +89,18 @@ describe('weekly album', () => {
   it('offers the latest missed weeks, not this one', () => {
     const weeks = ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9']
     expect(missingWeeks(weeks, new Set(['w2', 'w4']))).toEqual(['w1', 'w3', 'w5', 'w6'])
+  })
+})
+
+describe('coach read of a logged day', () => {
+  const plan = { targetCalories: 2200, restTargetCalories: 1900 } as NutritionPlan
+  const day = { calories: 2000, proteinG: null, carbsG: null, fatG: null }
+  it('compares with the target of the chosen day type', () => {
+    expect(targetGapText({ ...day, dayType: 'ANTRENMAN' }, plan)).toEqual({ text: 'hedefe 200 kcal kaldı', over: false })
+    expect(targetGapText({ ...day, dayType: 'DINLENME' }, plan)).toEqual({ text: 'hedefi 100 kcal aştı', over: true })
+  })
+  it('has nothing to say without a day type or a plan', () => {
+    expect(targetGapText({ ...day, dayType: null }, plan)).toBeNull()
+    expect(targetGapText({ ...day, dayType: 'ANTRENMAN' }, null)).toBeNull()
   })
 })

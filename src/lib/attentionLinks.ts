@@ -3,13 +3,13 @@
  * frontend/src/lib/attentionLinks.ts): a message in its thread, a check-in in the student's weekly tab, and so on.
  * Anything else opens the student's file.
  */
-export type StudentTab = 'ozet' | 'planlar' | 'antrenman' | 'haftalik' | 'olcum' | 'foto' | 'form' | 'bilgiler'
+export type StudentTab = 'ozet' | 'planlar' | 'bilgiler' | TrackingPart
 
 /** The file's four sections; everything the student sends in (workouts, check-ins, measurements, photos, form videos) is under Takip. */
 export type StudentSection = 'ozet' | 'planlar' | 'takip' | 'bilgiler'
-export type TrackingPart = 'antrenman' | 'kas' | 'haftalik' | 'olcum' | 'foto' | 'form'
+export type TrackingPart = 'antrenman' | 'kas' | 'beslenme' | 'haftalik' | 'olcum' | 'veriler' | 'foto' | 'form' | 'analiz' | 'degisim'
 
-const TRACKING_PARTS: readonly string[] = ['antrenman', 'kas', 'haftalik', 'olcum', 'foto', 'form'] satisfies TrackingPart[]
+const TRACKING_PARTS: readonly string[] = ['antrenman', 'kas', 'beslenme', 'haftalik', 'olcum', 'veriler', 'foto', 'form', 'analiz', 'degisim'] satisfies TrackingPart[]
 
 /** Where a `?sekme=` link opens the file: a tracking part ("haftalik") opens Takip on that part. */
 export function studentSectionOf(sekme?: string): { section: StudentSection; part: TrackingPart } {
@@ -34,6 +34,8 @@ export function attentionRoute(code: string, memberId: string): string {
       return studentRoute(memberId, 'antrenman')
     case 'NO_MEASUREMENT':
       return studentRoute(memberId, 'olcum')
+    case 'NO_INTAKE':
+      return studentRoute(memberId, 'beslenme')
     case 'MEMBERSHIP_ENDED':
     case 'MEMBERSHIP_ENDING':
       return studentRoute(memberId, 'bilgiler')

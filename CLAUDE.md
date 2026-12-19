@@ -136,9 +136,16 @@ iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçt
 Koç Panel sekmesi (`src/app/koc/index.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
 ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
 Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet (aktif planlar, son durum),
-Planlar, Takip (Antrenman · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Fotoğraf (ilerleme + öğün) · Form (koç yanıtı)),
-Bilgiler (düzenleme + koç notları). `?sekme=haftalik` gibi eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`).
-Sorgular `src/lib/coachQueries.ts`. Hesap onayı/şifre/silme henüz sitede.
+Planlar, Takip (Antrenman · Kas · Beslenme (yemek kayıtları hedefe göre, adım/kardiyo, öğün fotoğrafları, haftalık albüm;
+`components/student/Eating.tsx`) · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Veriler (sitedeki "Üye Verileri": gelişim özeti,
+ölçü tabloları, Navy yağ %/FFMI tahmini, her değerin grafiği; `MemberData.tsx`, mantık `src/lib/memberData.ts`,
+`bodyMetrics.ts`, `progressSummary.ts`) · Fotoğraf · Form (koç yanıtı) · Analiz (`/members/{id}/analysis`; `Analysis.tsx`,
+`src/lib/analysis.ts`; dağılım grafiği yok, yerine sayılar) · Değişimler (başarı hikâyesi: fotoğraf seç → taslak → öğrenciye onaya
+gönder → yayınla/kaldır, düzenle, telefondan ya da öğrencinin fotoğraflarından ekle; `Stories.tsx`)), Bilgiler (düzenleme; boy/kilo
+yalnızca sağlık rızası varsa; onay bekleyen hesapta kod girme/tekrar gönderme, koçun şifre belirlemesi, sağlık anketi, üyelik süresi
+ver/sil, öğrenciyi sil; `components/student/account.tsx`, mantık `src/lib/studentAdmin.ts`; ve koç notları). `?sekme=haftalik` gibi
+eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`). Yeni öğrenci: Öğrenciler → "+ Yeni" (`src/app/ogrenci/yeni.tsx`;
+boy/kilo yok, özet onayı, sonra dosyanın Bilgiler'i `?davet=` ile e-postanın gidip gitmediğini söyler). Sorgular `src/lib/coachQueries.ts`.
 Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki şablonlar (`src/app/koc/planlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama

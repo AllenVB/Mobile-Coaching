@@ -1,6 +1,7 @@
 import type { Activity, UpsertActivityInput } from '@/types/activity'
 import type { Intake, IntakeDayType, UpsertIntakeInput } from '@/types/intake'
-import type { DayTargets } from '@/types/nutrition'
+import { caloriesOf, amountText } from '@/lib/home'
+import { targetsOf, type DayTargets, type NutritionPlan } from '@/types/nutrition'
 import { parseFigure } from '@/types/monthlyRecord'
 import type { Macros } from '@/types/weeklyNutrition'
 
@@ -191,4 +192,17 @@ export function percentTotalText(total: number): { text: string; tone: 'ok' | 's
 /** Of the eight weeks before this one, the (at most four) latest with nothing entered: quick to catch up on. */
 export function missingWeeks(weekStarts: readonly string[], saved: ReadonlySet<string>): string[] {
   return weekStarts.slice(1, 9).filter((week) => !saved.has(week)).slice(0, 4)
+}
+
+// ------------------------------------------------------------------------------------------------- coach's read
+
+/**
+ * A logged day against the target of the day type the student chose (website: MemberIntakeHistory): "hedefe 300 kcal
+ * kaldı" or "hedefi 120 kcal aştı". Null when the day has no type or the plan no target for it.
+ */
+export function targetGapText(entry: Pick<Intake, 'calories' | 'proteinG' | 'carbsG' | 'fatG' | 'dayType'>, plan: NutritionPlan | null): { text: string; over: boolean } | null {
+  const target = plan && entry.dayType ? targetsOf(plan, entry.dayType === 'DINLENME' ? 'REST' : 'TRAINING').calories : null
+  if (target === null) return null
+  const left = target - caloriesOf(entry)
+  return left >= 0 ? { text: `hedefe ${amountText(left)} kcal kaldı`, over: false } : { text: `hedefi ${amountText(-left)} kcal aştı`, over: true }
 }

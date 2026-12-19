@@ -7,6 +7,7 @@ describe('attention links', () => {
     expect(attentionRoute('MESSAGE', 'u1')).toBe('/sohbet/u1')
     expect(attentionRoute('CHECK_IN', 'u1')).toBe('/ogrenci/u1?sekme=haftalik')
     expect(attentionRoute('NO_MEASUREMENT', 'u1')).toBe('/ogrenci/u1?sekme=olcum')
+    expect(attentionRoute('NO_INTAKE', 'u1')).toBe('/ogrenci/u1?sekme=beslenme')
     expect(attentionRoute('MEMBERSHIP_ENDING', 'u1')).toBe('/ogrenci/u1?sekme=bilgiler')
     expect(attentionRoute('SOMETHING_NEW', 'u1')).toBe('/ogrenci/u1')
   })
@@ -27,6 +28,7 @@ describe('studentSectionOf', () => {
     expect(studentSectionOf('haftalik')).toEqual({ section: 'takip', part: 'haftalik' })
     expect(studentSectionOf('form')).toEqual({ section: 'takip', part: 'form' })
     expect(studentSectionOf('kas')).toEqual({ section: 'takip', part: 'kas' })
+    expect(studentSectionOf('degisim')).toEqual({ section: 'takip', part: 'degisim' })
   })
   it('keeps the other sections and falls back to Özet', () => {
     expect(studentSectionOf('bilgiler')).toEqual({ section: 'bilgiler', part: 'antrenman' })

@@ -21,7 +21,11 @@ export default function MemberProfile() {
   useMe()
   if (!session) return null
   const { member } = session
-  const facts = [`${member.heightCm} cm`, `${String(member.weightKg).replace('.', ',')} kg`, member.age === null ? null : `${member.age} yaş`].filter(Boolean)
+  const facts = [
+    member.heightCm === null ? null : `${member.heightCm} cm`,
+    member.weightKg === null ? null : `${String(member.weightKg).replace('.', ',')} kg`,
+    member.age === null ? null : `${member.age} yaş`,
+  ].filter(Boolean)
 
   return (
     <Screen>

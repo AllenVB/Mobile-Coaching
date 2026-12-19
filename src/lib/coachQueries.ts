@@ -1,16 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
+import { appendFile } from '@/lib/photoFile'
+import type { Activity } from '@/types/activity'
 import type { AdminDashboard, Attention, CoachNote, UpdateMemberInput } from '@/types/admin'
+import type { BodyAnalysis } from '@/types/caseStudy'
 import type { CardioPlan } from '@/types/cardio'
 import type { CheckIn } from '@/types/checkIn'
 import type { FormCheck } from '@/types/formCheck'
+import type { Intake } from '@/types/intake'
 import type { MealPhoto } from '@/types/mealPhoto'
 import type { Measurement } from '@/types/measurement'
-import type { Member, ProgressPhoto } from '@/types/member'
+import type { CreateMemberInput, CreateMemberResponse, Member, ProgressPhoto, ResendCodeResponse } from '@/types/member'
+import type { Membership } from '@/types/membership'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 import type { NutritionPlan } from '@/types/nutrition'
+import type { Questionnaire } from '@/types/questionnaire'
+import type { CreateStoryInput, Story, UpdateStoryInput } from '@/types/story'
 import type { TrainingPlan, WorkoutLog } from '@/types/training'
+import type { WeeklyNutrition } from '@/types/weeklyNutrition'
 import type { WeeklyReport } from '@/types/weeklyReport'
 
 /**
@@ -86,4 +94,125 @@ export function useAddNote(memberId: string) {
 export function useDeleteNote(memberId: string) {
   const request = useApi()
   return useCoachChange(memberId, (noteId: string) => request<void>(`/api/admin/notes/${noteId}`, { method: 'DELETE' }))
+}
+
+// --- A student's food and activity log, the analysis, and the starting questionnaire (read-only for the coach) ---
+
+export const useStudentIntake = (id: string) => useCoachQuery<Intake[]>(['member', id, 'intake'], memberPath(id, 'intake'))
+export const useStudentWeeklyNutrition = (id: string) => useCoachQuery<WeeklyNutrition[]>(['member', id, 'weekly-nutrition'], memberPath(id, 'weekly-nutrition'))
+export const useStudentActivity = (id: string) => useCoachQuery<Activity[]>(['member', id, 'activity'], memberPath(id, 'activity'))
+export const useStudentAnalysis = (id: string) => useCoachQuery<BodyAnalysis>(['member', id, 'analysis'], memberPath(id, 'analysis'))
+export const useStudentQuestionnaire = (id: string) => useCoachQuery<Questionnaire>(['member', id, 'questionnaire'], memberPath(id, 'questionnaire'))
+export const useStudentMemberships = (id: string) => useCoachQuery<Membership[]>(['member', id, 'memberships'], memberPath(id, 'memberships'))
+
+// --- The student's account (website: adminMembersApi, membershipApi) ---
+
+/** Creates the student and mails them a six-digit code; the account is complete once the code is confirmed. */
+export function useCreateStudent() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: CreateMemberInput) => request<CreateMemberResponse>('/api/admin/members', { method: 'POST', body }),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['coach', 'members'] }), queryClient.invalidateQueries({ queryKey: ['coach', 'dashboard'] })]),
+  })
+}
+
+export function useResendCode(memberId: string) {
+  const request = useApi()
+  return useMutation({ mutationFn: () => request<ResendCodeResponse>(memberPath(memberId, 'verification-code'), { method: 'POST' }) })
+}
+
+/** The coach types the code the student passed on. */
+export function useCompleteRegistration(memberId: string) {
+  const request = useApi()
+  return useCoachChange(memberId, (code: string) => request<Member>(memberPath(memberId, 'verification'), { method: 'POST', body: { code } }))
+}
+
+/** The coach sets a password for the student; the student's sessions end. Never shown back. */
+export function useSetStudentPassword(memberId: string) {
+  const request = useApi()
+  return useMutation({ mutationFn: (newPassword: string) => request<void>(memberPath(memberId, 'password'), { method: 'PUT', body: { newPassword } }) })
+}
+
+export function useDeleteStudent(memberId: string) {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => request<void>(`/api/admin/members/${memberId}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['coach', 'member', memberId] })
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['coach', 'members'] }),
+        queryClient.invalidateQueries({ queryKey: ['coach', 'dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['coach', 'attention'] }),
+      ])
+    },
+  })
+}
+
+export function useGrantMembership(memberId: string) {
+  const request = useApi()
+  return useCoachChange(memberId, (body: { label: string; months: number }) => request<Membership>(memberPath(memberId, 'memberships'), { method: 'POST', body }))
+}
+
+export function useDeleteMembership(memberId: string) {
+  const request = useApi()
+  return useCoachChange(memberId, (membershipId: string) => request<void>(`/api/admin/memberships/${membershipId}`, { method: 'DELETE' }))
+}
+
+// --- Success stories (website: storyApi; "Değişimlerim") ---
+
+/** Every story; the student file keeps its own student's. */
+export const useCoachStories = () => useCoachQuery<Story[]>(['stories'], '/api/admin/success-stories')
+
+function useStoryChange<TInput>(send: (input: TInput) => Promise<unknown>) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn: send, onSettled: () => queryClient.invalidateQueries({ queryKey: ['coach', 'stories'] }) })
+}
+
+export function useCreateStory() {
+  const request = useApi()
+  return useStoryChange((body: CreateStoryInput) => request<Story>('/api/admin/success-stories', { method: 'POST', body }))
+}
+
+export function useUpdateStory() {
+  const request = useApi()
+  return useStoryChange(({ id, body }: { id: string; body: UpdateStoryInput }) => request<Story>(`/api/admin/success-stories/${id}`, { method: 'PUT', body }))
+}
+
+/** Draft → the student's consent → published, and back off the site. */
+export function useStoryAction() {
+  const request = useApi()
+  return useStoryChange(({ id, action }: { id: string; action: 'send-for-consent' | 'publish' | 'unpublish' }) =>
+    request<Story>(`/api/admin/success-stories/${id}/${action}`, { method: 'POST' }),
+  )
+}
+
+export function useDeleteStory() {
+  const request = useApi()
+  return useStoryChange((id: string) => request<void>(`/api/admin/success-stories/${id}`, { method: 'DELETE' }))
+}
+
+export function useAddStoryPhoto() {
+  const request = useApi()
+  return useStoryChange(({ id, progressPhotoId, caption }: { id: string; progressPhotoId: string; caption: string }) =>
+    request<Story>(`/api/admin/success-stories/${id}/photos`, { method: 'POST', body: { progressPhotoId, caption } }),
+  )
+}
+
+/** A photo from the coach's own phone, straight into a story. */
+export function useUploadStoryPhoto() {
+  const request = useApi()
+  return useStoryChange(async ({ id, uri, takenOn, caption }: { id: string; uri: string; takenOn: string; caption: string }) => {
+    const form = new FormData()
+    await appendFile(form, 'file', { uri, name: 'hikaye.jpg', type: 'image/jpeg' })
+    form.append('takenOn', takenOn)
+    form.append('caption', caption)
+    return request<Story>(`/api/admin/success-stories/${id}/photo-uploads`, { method: 'POST', body: form })
+  })
+}
+
+export function useRemoveStoryPhoto() {
+  const request = useApi()
+  return useStoryChange((photoId: string) => request<void>(`/api/admin/success-story-photos/${photoId}`, { method: 'DELETE' }))
 }

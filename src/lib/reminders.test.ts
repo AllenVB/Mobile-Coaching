@@ -23,6 +23,8 @@ describe('notification links', () => {
     expect(appRouteFor('/yonetim/randevular')).toBe('/randevular')
     expect(appRouteFor('/yonetim/ogrenciler/u7/haftalik')).toBe('/ogrenci/u7?sekme=haftalik')
     expect(appRouteFor('/yonetim/ogrenciler/u7')).toBe('/ogrenci/u7')
+    expect(appRouteFor('/yonetim/ogrenciler/u7/beslenme-kayitlari')).toBe('/ogrenci/u7?sekme=beslenme')
+    expect(appRouteFor('/yonetim/ogrenciler/u7/degisimlerim')).toBe('/ogrenci/u7?sekme=degisim')
   })
 
   it('falls back to home for anything unknown or missing', () => {

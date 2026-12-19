@@ -18,8 +18,9 @@ export interface Member {
   email: string
   fullName: string
   phone: string
-  heightCm: number
-  weightKg: number
+  /** Health data (KVKK): null when the member has not given the health-data consent, or has withdrawn it. */
+  heightCm: number | null
+  weightKg: number | null
   sportsBackground: string
   status: MemberStatus
   createdAt: string
@@ -71,8 +72,7 @@ export interface CreateMemberInput {
   phone: string
   gender: MemberGender | null
   age: number | null
-  heightCm: number
-  weightKg: number
+  /** No height or weight: health data, which a new member enters with the consent (the server refuses them here). */
   sportsBackground: string
 }
 
@@ -84,8 +84,9 @@ export interface CreateMemberInput {
 export interface UpdateMyProfileBody {
   age: number
   phone: string
-  heightCm: number
-  weightKg: number
+  /** Only with the health-data consent; null otherwise (the server refuses them without it). */
+  heightCm: number | null
+  weightKg: number | null
   sportsBackground: string
 }
 
@@ -96,10 +97,14 @@ export interface RegisterInput {
   lastName: string
   age: number
   gender: MemberGender
-  heightCm: number
-  weightKg: number
+  /** Health data: sent only together with `healthDataConsent`, null otherwise. */
+  heightCm: number | null
+  weightKg: number | null
   sportsBackground: string
+  /** The terms of use (a contract). The privacy notice is information and is never "accepted". */
   acceptedTerms: boolean
+  /** The health-data consent, a choice of its own (KVKK m. 6, Board decision 2026/347); never a condition. */
+  healthDataConsent: boolean
 }
 
 /** With e-mail confirmation on, `session` is null and the page asks for the mailed code. */

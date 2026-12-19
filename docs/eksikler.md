@@ -31,6 +31,8 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | aynı | ✅ | Koç önerince görünür |
 | Profil: uygulama ayarları (Face ID, rozet, hatırlatma, adım) | var (`hesap/telefon`) | ✅ | |
 | Günlük ruh hali sorusu (`/api/member/mood`) | — | ⛔ | Sitede de Ana Menü'den kaldırıldı |
+| Ölçüm → Aylık: **ayda en çok 4 tablo, her biri kendi tarihiyle** (s2000Coaching #125, `recordedOn`) | ayda tek tablo (`period`) | 🟡 | Sunucu eski `period` gövdesini hâlâ kabul ediyor; uygulama tarih seçimine geçmeli |
+| Gizlilik: **ayrı rızalar, sağlık verisi rızasını geri çekme** (s2000Coaching 27752f5) | tek rıza | 🟡 | Boy/kilo artık rıza yoksa `null` geliyor; uygulama bunu gösteriyor, rıza geri çekme ekranı eksik |
 
 ## Koç (site `/yonetim`)
 
@@ -43,13 +45,13 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Panel: **Son hareketler zili** (`CoachActivityBell`, `/api/admin/activity`) | yok | ❌ | |
 | **Randevular** (`AdminAppointmentsPage`: saat aç, toplu aç, bağlantı yaz, sil) | aynı (`app/randevular.tsx`) | ✅ | |
 | Öğrenciler listesi + arama | var | ✅ | |
-| **Yeni öğrenci** (`CreateMemberForm`; boy/kilo yok) + doğrulama kodu yeniden gönder + kaydı tamamla | yok | ❌ | `/api/admin/members` POST, `/verification-code`, `/verification` |
-| **Toplu veriler / öğrenci veri gezgini** (`MemberDataPage`: tablolar + istenen değerin grafiği, vücut yağı/FFMI tahmini) | yok | ❌ | `lib/bodyMetrics.ts` |
+| **Yeni öğrenci** (`CreateMemberForm`; boy/kilo yok) + doğrulama kodu yeniden gönder + kaydı tamamla | aynı (`ogrenci/yeni`, Bilgiler'de kod) | ✅ | `/api/admin/members` POST, `/verification-code`, `/verification` |
+| **Toplu veriler / öğrenci veri gezgini** (`MemberDataPage`: tablolar + istenen değerin grafiği, vücut yağı/FFMI tahmini) | öğrenci dosyası → Takip → Veriler | ✅ | Ayrı öğrenci seçici yok (dosyanın içinde); fotoğraf karşılaştırma Fotoğraf sekmesinde değil, eksik | `lib/bodyMetrics.ts` |
 | Öğrenci dosyası: Özet, Planlar, Takip (antrenman/haftalık/ölçüm/foto/form), Bilgiler + notlar | var | ✅ | |
-| Dosya: **Beslenme kayıtları** (günlük giriş geçmişi, haftalık albüm) | öğün fotoğrafı var | 🟡 | `/members/{id}/intake`, `/weekly-nutrition`, `/activity` |
-| Dosya: **Analiz** (`MemberAnalysisTab`, `/members/{id}/analysis`) | yok | ❌ | |
-| Dosya: **Değişimlerim** (başarı hikâyesi: yaz → öğrenciye gönder → onay → yayınla) | yok | ❌ | `/api/admin/success-stories` |
-| Dosya → Bilgiler: **üyelik ver/sil**, **başlangıç anketi**, **öğrenci şifresi belirle**, **öğrenciyi sil**, doğrulama | yok | ❌ | Siparişler hariç (⛔) |
+| Dosya: **Beslenme kayıtları** (günlük giriş geçmişi, haftalık albüm) | Takip → Beslenme | ✅ | `/members/{id}/intake`, `/weekly-nutrition`, `/activity` |
+| Dosya: **Analiz** (`MemberAnalysisTab`, `/members/{id}/analysis`) | Takip → Analiz | ✅ | Kalori-kilo dağılım grafiği yerine yalnız korelasyon sayıları |
+| Dosya: **Değişimlerim** (başarı hikâyesi: yaz → öğrenciye gönder → onay → yayınla) | Takip → Değişimler | ✅ | `/api/admin/success-stories` |
+| Dosya → Bilgiler: **üyelik ver/sil**, **başlangıç anketi**, **öğrenci şifresi belirle**, **öğrenciyi sil**, doğrulama | aynı | ✅ | Siparişler hariç (⛔) |
 | Dosya → Özet: ruh hali eğilimi, ilerleme raporu PDF | yok | 🟡 | Ruh hali ⛔ (veri artık toplanmıyor); PDF raporu sonra |
 | Plan araçları: düzenleme, şablonlar, şablonu öğrencilere ver | var | ✅ | |
 | Plan: **geçmiş sürümler / geri yükleme** (`PlanHistoryDialog`), **öğrenciye değişikliği bildir** (`NotifyStudentDialog`, `/change-summary`) | yok | ❌ | |
