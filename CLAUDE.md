@@ -13,7 +13,7 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
   ve iş kurallarını kullan. O repo oturuma ekli değilse kullanıcıdan eklemesini iste.
 
 ## Karar verilmiş yapı
-- Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağazadaki ad "KoçHub - Fitness Koçluk Sistemi" (App Store Connect / Play Console'dan girilir), giriş ekranındaki satır "Fitness Koçluk Sistemi".
+- Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağazadaki ad App Store Connect / Play Console'dan girilir ve 30 karakteri geçemez: "KoçHub - Fitness Koçluk Sistemi" 31 karakter, öneri "KoçHub: Fitness Koçluk Sistemi" (`docs/magaza.md` bölüm 11); giriş ekranındaki satır "Fitness Koçluk Sistemi".
 - Site satış/tanıtım sayfası olacak. Öğrenciler yalnızca bu uygulamadan girecek (sitedeki üye alanı, uygulama App Store
   ve Google Play'de yayınlanınca kapanacak). Koç hem siteden (/yonetim) hem uygulamadan girebilir.
 - Uygulamada üye olma ve satış/ödeme yok (Apple kuralı); satışa giden bağlantı da yok. Öğrencinin hesabını koç açar;
@@ -178,7 +178,10 @@ en az 10 karakter; yanlış mevcut şifre 401 döner, bu yüzden `keepSessionOn4
 Ana ekran widget'ı (`expo-widgets` + `@expo/ui`, `app.json` eklentisi, iOS küçük boy + Android 2×2; App Group `group.me.s2000coaching.app`): "Sıradaki antrenman" / "Kaydın hazır ✓" ve "Bu hafta x/y antrenman". Görünüm `src/widgets/TodayWidget.ios.tsx` (SwiftUI) ve `.android.tsx` (Compose), web'de boş `TodayWidget.tsx`; satırlar `src/lib/widgetData.ts`. Ana Menü açılınca `showOnWidget` ile yazılır, çıkışta "Giriş yap"a döner; modül tembel yüklenir (yerel parçası olmayan derlemede çökmez). Widget fonksiyonu ayrı pakette çalışır: yalnızca props ve UI bileşenlerini kullanabilir. Gerçek cihazda doğrulanmadı.
 Mağaza derlemesi: EAS (`eas.json`: `preview` iç dağıtım, `production` mağaza; derleme numaraları EAS'te, otomatik artar),
 `app.config.js` Firebase dosyasını EAS dosya değişkeni `GOOGLE_SERVICES_JSON`'dan alır; sürüm 2.0.0. Adım adım rehber
-`docs/magaza.md`. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
+`docs/magaza.md`: derleme ve TestFlight, App Store'a gönderme sırası, mağaza metinleri (ad, alt başlık, anahtar kelimeler,
+açıklama, yenilikler), App Review demo hesap notu (yer tutuculu) ve gizlilik etiketleri. 6,9" ekran görüntüleri (1290 × 2796)
+`store/ios-6.9/`: yerel sunucudaki uydurma öğrenciyle web çıktısından çekildi, gerçek kişi bilgisi yok; Play için ayrıca
+1080 × 1920 gerekir. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
 Görünüm: sitenin yazı tipleri — başlık ve büyük sayılar Bricolage Grotesque (`fontFamily: DISPLAY`), gövde Plus Jakarta Sans (`src/lib/fonts.ts`, dosyalar `src/lib/fontAssets.ts`, kök `_layout` `useFonts` ile yükler). React Native'in `Text`/`TextInput`'u yerine her yerde `@/components/Text` kullanılır (fontWeight'e göre doğru font dosyasını seçer). İkonlar sitenin SVG çizgi ikonları (`src/components/icons.tsx`, `<Icon name=… />`, `react-native-svg`); Ionicons kullanılmıyor. Alt menü sitedeki kapsül (`TabBar`, `src/components/tabs.tsx`: cam kapsül, seçili bölüm baloncukta, öğrencide ortada yükseltilmiş Ana Menü). `assets/` altında ikon, adaptive ikon, açılış ekranı.
 Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
 değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.

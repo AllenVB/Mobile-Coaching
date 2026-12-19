@@ -89,4 +89,6 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 5. Koç Öğrenci: yeni öğrenci formu, Bilgiler'de üyelik/anket/şifre/silme, Analiz, Değişimlerim, beslenme kayıtları, toplu veri gezgini.
 6. Koç Plan: egzersiz kataloğu, plan geçmişi/geri yükleme, öğrenciye bildir.
 7. Koç Site: ziyaretçiler, içerik (sosyal, istatistik, yasal metinler, tecrübelerim), hesap (test e-postası); Panel'de lead'ler, iletişim kartı, son hareketler, mesaj istatistiği.
-8. Yayın hazırlığı: `docs/magaza.md` (build/yükleme komutları, App Review notu şablonu, 6,9" ekran görüntüleri, mağaza metinleri).
+8. Yayın hazırlığı: `docs/magaza.md` (build/yükleme komutları, App Review notu şablonu, 6,9" ekran görüntüleri, mağaza metinleri). ✅ Ekran görüntüleri `store/ios-6.9/`. Mağaza adı 30 karakteri geçiyordu; öneri "KoçHub: Fitness Koçluk Sistemi".
+
+1–8 tamam. Açık kalan 🟡 satırlar (ayda 4 aylık tablo, sağlık rızasını geri çekme) ayrı iş.
