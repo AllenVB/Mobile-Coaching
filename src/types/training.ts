@@ -1,4 +1,6 @@
+import type { TrainingSystem } from '@/types/trainingSystem'
 export const MUSCLE_GROUPS = [
+
   { value: 'GOGUS', label: 'Göğüs' },
   { value: 'SIRT', label: 'Sırt' },
   { value: 'OMUZ', label: 'Omuz' },
@@ -121,6 +123,8 @@ export interface PlanExercise {
   clusters?: SetCluster[]
   /** Done back to back with the next exercise of the day (a superset). */
   supersetWithNext?: boolean
+  /** The training system (6'lı set, piramit ...) this exercise is done with. Absent from older plans. */
+  system?: TrainingSystem | null
   targetWeightKg: number | null
   restSeconds: number | null
   note: string | null
@@ -181,6 +185,8 @@ export interface UpsertPlanExerciseInput {
   drops?: (SetDrop | null)[]
   clusters?: SetCluster[]
   supersetWithNext?: boolean
+  /** Id of a system from the library; null or absent for none. */
+  systemId?: string | null
   setCount?: number
   reps?: string
   targetWeightKg?: number | null

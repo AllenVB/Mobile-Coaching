@@ -5,11 +5,11 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Swit
 import { Icon } from '@/components/icons'
 import { Text, TextInput } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Field, Loading } from '@/components/ui'
-import { ChipStrip } from '@/components/form'
+import { ChipStrip, Chips } from '@/components/form'
 import { confirmAction } from '@/lib/confirm'
 import { addSet, draftOfExercise, emptyExerciseDraft, exerciseInput, removeSet, withSetType, type ExerciseDraft, type SetDraft } from '@/lib/exerciseDraft'
 import { catalogueMatches } from '@/lib/catalogue'
-import { useCatalogue, usePlans, useTrainingPlanEdits } from '@/lib/planQueries'
+import { useCatalogue, usePlans, useTrainingPlanEdits, useTrainingSystems } from '@/lib/planQueries'
 import { upper } from '@/lib/text'
 import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
@@ -31,6 +31,7 @@ export default function ExerciseEditor() {
 
 function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: string; dayId: string; memberId?: string; exerciseId?: string; initial: ExerciseDraft }) {
   const edits = useTrainingPlanEdits(planId, memberId)
+  const systems = useTrainingSystems()
   const [draft, setDraft] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<number | null>(null)
@@ -153,6 +154,18 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
               onAdd={(fromSet, toSet) => setDraft({ ...draft, clusters: [...draft.clusters, { fromSet, toSet, rest: '15', step: '' }] })}
             />
           ) : null}
+        </Card>
+
+        <Card style={{ gap: space.sm }}>
+          <Text style={styles.heading}>{upper('Antrenman sistemi')}</Text>
+          <Text style={styles.hint}>6'lı set, piramit, A-B-A gibi bir sistemle yapılacaksa seç; öğrenci hareketin altında nasıl yapılacağını görür.</Text>
+          <Chips
+            label="Sistem"
+            bleed={space.lg + space.md}
+            options={[{ value: '', label: 'Sistem yok' }, ...(systems.data ?? []).map((system) => ({ value: system.id, label: system.name }))]}
+            value={draft.systemId}
+            onChange={(systemId) => setDraft({ ...draft, systemId })}
+          />
         </Card>
 
         <Card style={{ gap: space.md }}>

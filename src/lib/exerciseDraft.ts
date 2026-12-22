@@ -26,6 +26,8 @@ export interface ExerciseDraft {
   sets: SetDraft[]
   clusters: ClusterDraft[]
   supersetWithNext: boolean
+  /** Id of the training system picked from the library; '' for none. */
+  systemId: string
   targetWeight: string
   rest: string
   note: string
@@ -36,7 +38,7 @@ export function emptySet(reps = ''): SetDraft {
 }
 
 export function emptyExerciseDraft(): ExerciseDraft {
-  return { name: '', sets: [emptySet('10'), emptySet('10'), emptySet('10')], clusters: [], supersetWithNext: false, targetWeight: '', rest: '90', note: '' }
+  return { name: '', sets: [emptySet('10'), emptySet('10'), emptySet('10')], clusters: [], supersetWithNext: false, systemId: '', targetWeight: '', rest: '90', note: '' }
 }
 
 /** The draft of an exercise already in the plan; one written the older way (count + reps) becomes that many rows. */
@@ -51,6 +53,7 @@ export function draftOfExercise(exercise: PlanExercise): ExerciseDraft {
     })),
     clusters: (exercise.clusters ?? []).map(draftOfCluster),
     supersetWithNext: exercise.supersetWithNext === true,
+    systemId: exercise.system?.id ?? '',
     targetWeight: exercise.targetWeightKg != null ? String(exercise.targetWeightKg).replace('.', ',') : '',
     rest: exercise.restSeconds != null ? String(exercise.restSeconds) : '',
     note: exercise.note ?? '',
@@ -140,6 +143,7 @@ export function exerciseInput(draft: ExerciseDraft): { input: UpsertPlanExercise
       drops,
       clusters: clusters.clusters,
       supersetWithNext: draft.supersetWithNext,
+      systemId: draft.systemId || null,
       targetWeightKg,
       restSeconds,
       note: draft.note.trim() || null,

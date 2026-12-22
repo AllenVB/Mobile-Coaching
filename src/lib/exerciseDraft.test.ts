@@ -17,11 +17,16 @@ describe('exercise editor', () => {
         drops: [null, null, null],
         clusters: [],
         supersetWithNext: false,
+        systemId: null,
         targetWeightKg: 62.5,
         restSeconds: 120,
         note: 'Dizler dışa',
       },
     })
+  })
+
+  it('sends the picked training system', () => {
+    expect(exerciseInput({ ...base(), systemId: 'sys-1' })).toMatchObject({ input: { systemId: 'sys-1' } })
   })
 
   it('starts a drop set with two 20 % drops of its reps', () => {

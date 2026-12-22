@@ -64,6 +64,8 @@ describe('plan reading', () => {
     expect(list[0].notes.map((note) => note.label)).toEqual(['Süper set', 'Not'])
     expect(list[0].notes[0].text).toContain('Chest Fly')
     expect(list[2].rest).toBe('1 dk 30 sn')
+    const withSystem = exercisesOf({ ...day, exercises: [exercise({ id: 'z', system: { id: 's', name: 'Piramit', principle: 'x', steps: ['12 tekrar', '8 tekrar'] } })] } as unknown as PlanDay)
+    expect(withSystem[0].notes[0]).toEqual({ label: 'Sistem', text: 'Piramit: 12 tekrar · 8 tekrar.' })
     expect(daySummary(day)).toBe('3 hareket · 8 set')
   })
 })
