@@ -1,3 +1,4 @@
+import { systemText } from '@/types/trainingSystem'
 import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan } from '@/types/cardio'
 import { DAY_TYPES, hasTargets, mealCalories, mealsOfDay, targetsOf, type NutritionPlan } from '@/types/nutrition'
 import { SET_TONE_PAPER, setToneOf } from '@/lib/setTone'
@@ -68,13 +69,14 @@ export function setCellsOf(exercise: PlanExercise): SetCell[] {
 }
 
 export interface ExerciseNote {
-  label: 'Süper set' | 'Drop' | 'Küme' | 'Not'
+  label: 'Sistem' | 'Süper set' | 'Drop' | 'Küme' | 'Not'
   text: string
 }
 
-/** Under an exercise: its superset partner, drops and clusters, then the coach's note. */
+/** Under an exercise: its training system, superset partner, drops and clusters, then the coach's note. */
 export function exerciseNotes(exercise: PlanExercise, nextName?: string): ExerciseNote[] {
   const notes: ExerciseNote[] = []
+  if (exercise.system) notes.push({ label: 'Sistem', text: systemText(exercise.system) })
   if (nextName) notes.push({ label: 'Süper set', text: `Bitirince dinlenmeden ${nextName} hareketine geç; dinlenmeyi ikisinden sonra ver.` })
   ;(exercise.drops ?? []).forEach((drop, at) => {
     if (drop) notes.push({ label: 'Drop', text: `${at + 1}. set: ${dropText(drop)}.` })

@@ -146,6 +146,8 @@ yalnızca sağlık rızası varsa; onay bekleyen hesapta kod girme/tekrar gönde
 ver/sil, öğrenciyi sil; `components/student/account.tsx`, mantık `src/lib/studentAdmin.ts`; ve koç notları). `?sekme=haftalik` gibi
 eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`). Yeni öğrenci: Öğrenciler → "+ Yeni" (`src/app/ogrenci/yeni.tsx`;
 boy/kilo yok, özet onayı, sonra dosyanın Bilgiler'i `?davet=` ile e-postanın gidip gitmediğini söyler). Sorgular `src/lib/coachQueries.ts`.
+Antrenman sistemleri (s2000Coaching #128; 6'lı set, piramit, A-B-A, rest-pause ...): koçta Plan → Sistemler (`src/components/plans/TrainingSystems.tsx`, ad + ilke + adımlar, `/api/admin/training-systems`, `useTrainingSystems`, doğrulama `src/lib/trainingSystemDraft.ts`); hareket düzenleyicide "Antrenman sistemi" seçimi (`systemId`); öğrenci antrenman gününde "Sistem" notu, kayıt ekranında açılır kutu (`src/components/SystemNote.tsx`), plan PDF'inde "Sistem" satırı (`systemText`). Tip `src/types/trainingSystem.ts` siteden kopya.
+Ağırlık takibi (s2000Coaching #130): öğrenci dosyası → Takip → Antrenman'ın en üstünde (`src/components/student/WeightTracker.tsx`, mantık `src/lib/weightTracking.ts` siteden kopya): gün çipi → hareket → 1/3/6 ay; her nokta o antrenmanın en ağır seti, noktalar birleşik çizgi (`react-native-svg`), altında tablo. Günler ve hareketler ada göre eşlenir, program değişince çizgi sürer.
 Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki şablonlar (`src/app/koc/planlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama

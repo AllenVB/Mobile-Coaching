@@ -4,15 +4,17 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Chips } from '@/components/form'
 import { ExerciseCatalog } from '@/components/plans/ExerciseCatalog'
+import { TrainingSystems } from '@/components/plans/TrainingSystems'
 import { PlansList } from '@/components/plans/PlansList'
 import { Body, Eyebrow, Title } from '@/components/ui'
 import { PLAN_KIND_LABELS, type PlanKind } from '@/lib/planQueries'
 import { colors, space } from '@/lib/theme'
 
-type Section = PlanKind | 'hareketler'
+type Section = PlanKind | 'hareketler' | 'sistemler'
 const SECTIONS: { value: Section; label: string }[] = [
   ...(Object.keys(PLAN_KIND_LABELS) as PlanKind[]).map((kind) => ({ value: kind, label: PLAN_KIND_LABELS[kind] })),
   { value: 'hareketler', label: 'Hareketler' },
+  { value: 'sistemler', label: 'Sistemler' },
 ]
 
 /**
@@ -32,7 +34,7 @@ export default function Plans() {
             <Body muted>Şablonunu bir kez yaz, öğrencilerine ver. Bir öğrenciye özel değişiklik onun dosyasındaki Planlar'dan yapılır.</Body>
           </View>
           <Chips label="Bölüm" options={SECTIONS} value={section} onChange={setSection} />
-          {section === 'hareketler' ? <ExerciseCatalog /> : <PlansList key={section} kind={section} />}
+          {section === 'hareketler' ? <ExerciseCatalog /> : section === 'sistemler' ? <TrainingSystems /> : <PlansList key={section} kind={section} />}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

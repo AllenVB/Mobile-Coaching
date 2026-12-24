@@ -14,6 +14,7 @@ import { fillWeight, repTargetOf, sessionsBefore, suggestLoad, workingSets } fro
 import { isNetworkError } from '@/lib/offline'
 import { bestCell, bestSet, bestSetText } from '@/lib/oneRepMax'
 import { useOwnPlans } from '@/lib/ownPlanQueries'
+import { SystemNote } from '@/components/SystemNote'
 import { exercisesOf } from '@/lib/plan'
 import { phoneStore } from '@/lib/phoneStore'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
@@ -302,6 +303,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
                 {row.filter(isSetDone).length}/{row.length}
               </Text>
             </View>
+            <SystemNote system={exercise.system} />
             <ExerciseMedia exercise={exercise.exercise} compact />
             {previous ? (
               <View style={styles.previous}>

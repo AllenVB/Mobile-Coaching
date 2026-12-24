@@ -4,6 +4,7 @@ import { useApi, useAuth } from '@/lib/auth'
 import { appendFile } from '@/lib/photoFile'
 import type { CardioPlan, CardioSession } from '@/types/cardio'
 import type { NutritionPlan, UpsertMealInput, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
+import type { SaveTrainingSystemInput, TrainingSystem } from '@/types/trainingSystem'
 import type { Exercise, MuscleGroup, MuscleSuggestion, TrainingPlan, UpsertExerciseInput, UpsertPlanExerciseInput } from '@/types/training'
 
 /**
@@ -299,4 +300,45 @@ export function useChangeSummary(planId: string) {
     staleTime: 0,
     gcTime: 0,
   })
+}
+
+/* ---------- training systems ---------- */
+
+const SYSTEMS_KEY = ['coach', 'systems']
+
+/** The coach's library of training systems (website: trainingSystemsApi), picked when writing a plan exercise. */
+export function useTrainingSystems() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: SYSTEMS_KEY,
+    queryFn: async () => (await request<TrainingSystem[]>('/api/admin/training-systems')) ?? [],
+    enabled: session?.role === 'coach',
+  })
+}
+
+/** Plans carry a copy of the system's text, so the plan lists are read again after the library changes. */
+function useSystemChange<TInput, TResult>(send: (input: TInput) => Promise<TResult>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: send,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SYSTEMS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['coach', 'templates'] }),
+        queryClient.invalidateQueries({ queryKey: ['coach', 'member'] }),
+      ]),
+  })
+}
+
+export function useSaveTrainingSystem() {
+  const request = useApi()
+  return useSystemChange(({ id, input }: { id?: string; input: SaveTrainingSystemInput }) =>
+    request<TrainingSystem>(id ? `/api/admin/training-systems/${id}` : '/api/admin/training-systems', { method: id ? 'PUT' : 'POST', body: input }),
+  )
+}
+
+export function useDeleteTrainingSystem() {
+  const request = useApi()
+  return useSystemChange((id: string) => request<void>(`/api/admin/training-systems/${id}`, { method: 'DELETE' }))
 }

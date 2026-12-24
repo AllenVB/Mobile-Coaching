@@ -1,3 +1,4 @@
+import { systemText } from '@/types/trainingSystem'
 import {
   clusterText,
   dropText,
@@ -54,6 +55,7 @@ export function exercisesOf(day: PlanDay) {
   return exercises.map((exercise, index) => {
     const next = exercise.supersetWithNext ? exercises[index + 1] : undefined
     const notes: { label: string; text: string }[] = []
+    if (exercise.system) notes.push({ label: 'Sistem', text: systemText(exercise.system) })
     if (next) notes.push({ label: 'Süper set', text: `Bitirince dinlenmeden ${next.exercise.name} hareketine geç; dinlenmeyi ikisinden sonra ver.` })
     for (const cluster of exercise.clusters ?? []) notes.push({ label: 'Küme', text: `${clusterText(cluster).replace(' küme:', ':')}.` })
     if (exercise.note) notes.push({ label: 'Not', text: exercise.note })

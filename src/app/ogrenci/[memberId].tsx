@@ -8,6 +8,7 @@ import { AuthedImage } from '@/components/AuthedImage'
 import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
+import { WeightTracker } from '@/components/student/WeightTracker'
 import { MuscleInsights } from '@/components/muscle/MuscleInsights'
 import { DeleteStudentCard, MembershipsCard, PendingVerificationCard, QuestionnaireCard, SetPasswordCard } from '@/components/student/account'
 import { StudentAnalysis } from '@/components/student/Analysis'
@@ -224,6 +225,7 @@ function Workouts({ memberId }: { memberId: string }) {
   if (list.length === 0) return <Empty title="Henüz antrenman kaydı yok" />
   return (
     <>
+      <WeightTracker logs={list} today={today} />
       <NextLoads memberId={memberId} logs={list} today={today} />
       {list.map((log) => (
         <Card key={log.id} style={{ gap: space.xs }}>
