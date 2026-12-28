@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 import { Text } from '@/components/Text'
 import { HealthConsent } from '@/components/HealthConsent'
 import { Body, Button, Card, ErrorText } from '@/components/ui'
-import { useDeletionRequest } from '@/lib/accountQueries'
+import { useDeletionRequest, useWithdrawHealthConsent } from '@/lib/accountQueries'
 import { useMemberSession } from '@/lib/auth'
 import { downloadMyData } from '@/lib/dataExport'
 import { longDate } from '@/lib/profileForm'
@@ -13,8 +13,8 @@ import { colors, space } from '@/lib/theme'
 import type { Member } from '@/types/member'
 
 /**
- * "Gizlilik ve verilerim" (Profil): the health-data consent, a copy of everything kept about the member (KVKK article
- * 11), and the account deletion request the stores require.
+ * "Gizlilik ve verilerim" (Profil): the health-data consent and taking it back, a copy of everything kept about the
+ * member (KVKK article 11), and the account deletion request the stores require.
  */
 export default function Privacy() {
   const session = useMemberSession()
@@ -22,14 +22,7 @@ export default function Privacy() {
   const { member } = session
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {member.healthDataConsentAt ? (
-        <Card style={{ gap: space.sm }}>
-          <Heading>Sağlık verisi açık rızası</Heading>
-          <Body muted>{longDate(member.healthDataConsentAt)} tarihinde verdin. Geri almak istersen koçuna yazman yeterli.</Body>
-        </Card>
-      ) : (
-        <HealthConsent />
-      )}
+      {member.healthDataConsentAt ? <GivenConsent givenAt={member.healthDataConsentAt} /> : <HealthConsent />}
       <DataExport token={session.token} />
       <AccountDeletion member={member} />
     </ScrollView>
@@ -38,6 +31,31 @@ export default function Privacy() {
 
 function Heading({ children }: { children: string }) {
   return <Text style={styles.heading}>{upper(children)}</Text>
+}
+
+/** The consent already given, as easy to take back as it was to give (website: MemberProfilePage, HealthConsentCard). */
+function GivenConsent({ givenAt }: { givenAt: string }) {
+  const withdraw = useWithdrawHealthConsent()
+  const [confirming, setConfirming] = useState(false)
+  return (
+    <Card style={{ gap: space.md }}>
+      <Heading>Sağlık verisi açık rızası</Heading>
+      <Body muted>
+        {longDate(givenAt)} tarihinde sağlık verilerinin işlenmesine açık rıza verdin. Geri alırsan ölçüm, fotoğraf ve
+        durum bildirimi bölümleri ile telefondan adım aktarımı kapanır, profilindeki boy ve kilo silinir; kayıtlı diğer
+        sağlık verilerini koçun en geç 30 gün içinde siler.
+      </Body>
+      {confirming ? (
+        <View style={{ gap: space.sm }}>
+          <Button label="Evet, rızamı geri al" variant="danger" busy={withdraw.isPending} onPress={() => withdraw.mutate()} />
+          <Button label="Vazgeç" variant="ghost" onPress={() => setConfirming(false)} />
+        </View>
+      ) : (
+        <Button label="Rızamı geri al" variant="secondary" onPress={() => setConfirming(true)} />
+      )}
+      {withdraw.isError ? <ErrorText>İşlem yapılamadı, tekrar dene.</ErrorText> : null}
+    </Card>
+  )
 }
 
 function DataExport({ token }: { token: string }) {

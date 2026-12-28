@@ -91,7 +91,7 @@ Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 `src/lib/workout.ts`), geçmiş antrenmanlar, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
 Öğrenci Profil alt sayfaları: düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
-(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), "Verilerimi indir" (zip,
+(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`) ve geri alma (`hesap/gizlilik`; adım aktarımını da kapatır), "Verilerimi indir" (zip,
 paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
