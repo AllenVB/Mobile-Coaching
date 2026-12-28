@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
 
 import type { ApiRequest } from '@/lib/api'
+import { loadWithNativePart } from '@/lib/nativePart'
 import { SIGNED_OUT_LINES, type WidgetLines } from '@/lib/widgetData'
 import { REMINDER_IDENTIFIERS, parseReminderSettings, scheduledReminders, type ReminderSettings } from '@/lib/reminders'
 
@@ -115,17 +116,13 @@ type WidgetHandle = { updateSnapshot(lines: WidgetLines): void }
 let widgetHandle: WidgetHandle | null | undefined
 
 /**
- * The widget module is loaded on first use, not at import: in a build without its native part (Expo Go, an older
- * development client) loading it throws, and that must not take the app down with it.
+ * The widget module is loaded on first use, not at import, and only in a build with its native part: elsewhere (Expo Go,
+ * an older development client) loading it would take the app down.
  */
 function todayWidget(): WidgetHandle | null {
   if (widgetHandle === undefined) {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      widgetHandle = (require('@/widgets/TodayWidget') as { default: WidgetHandle }).default
-    } catch {
-      widgetHandle = null
-    }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    widgetHandle = loadWithNativePart('ExpoWidgets', () => (require('@/widgets/TodayWidget') as { default: WidgetHandle }).default)
   }
   return widgetHandle
 }
