@@ -222,10 +222,11 @@ function Workouts({ memberId }: { memberId: string }) {
   if (workouts.isLoading) return <Loading />
   if (workouts.isError) return <ErrorText>{workouts.error.message}</ErrorText>
   const list = [...(workouts.data ?? [])].sort((a, b) => b.performedOn.localeCompare(a.performedOn))
-  if (list.length === 0) return <Empty title="Henüz antrenman kaydı yok" />
   return (
     <>
-      <WeightTracker logs={list} today={today} />
+      {/* Also without a log left: the workouts of a deleted programme are gone, their progress is not. */}
+      <WeightTracker memberId={memberId} today={today} />
+      {list.length === 0 ? <Empty title="Henüz antrenman kaydı yok" /> : null}
       <NextLoads memberId={memberId} logs={list} today={today} />
       {list.map((log) => (
         <Card key={log.id} style={{ gap: space.xs }}>

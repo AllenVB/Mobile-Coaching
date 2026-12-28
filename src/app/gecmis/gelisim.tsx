@@ -3,41 +3,45 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/Text'
+import { LiftProgress } from '@/components/tracking/LiftProgress'
 import { Body, Empty, ErrorText, Loading } from '@/components/ui'
-import { bestSetText } from '@/lib/oneRepMax'
+import { liftsOf, liftSummary, type Lift } from '@/lib/liftProgress'
 import { useTrainingStats } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import { kgText, shortDate } from '@/lib/workout'
+import { kgText, shortDate, todayIso } from '@/lib/workout'
 import type { ExerciseStats } from '@/types/training'
 
 /**
  * "Gelişim kayıtlarım" (Planlarım → Antrenman): per exercise the best estimated one-rep max so far, and for every
  * workout the one set that counts as its progress record — the set with the highest Epley estimate, so of 10 kg × 10
- * and 20 kg × 6 it is the second. Worked out on the server from the logged sets.
+ * and 20 kg × 6 it is the second. The records joined make the progress line; the server keeps them apart from the
+ * programme, so changing or deleting it loses nothing.
  */
 export default function Progress() {
   const stats = useTrainingStats()
-  const exercises = (stats.data?.exercises ?? []).filter((exercise) => exercise.best !== null)
+  const today = todayIso()
+  const exercises = stats.data?.exercises ?? []
+  const cards = liftsOf(exercises).map((lift) => ({ lift, exercise: exercises.find((exercise) => exercise.exerciseId === lift.id)! }))
   return (
     <SafeAreaView style={styles.screen} edges={['left', 'right']}>
       <FlatList
-        data={exercises}
-        keyExtractor={(exercise) => exercise.exerciseId}
+        data={cards}
+        keyExtractor={(card) => card.lift.id}
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl tintColor={colors.primary} refreshing={stats.isRefetching} onRefresh={() => void stats.refetch()} />}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.md }}>
             <Body muted>
-              Her antrenmanda her hareketin en güçlü seti gelişim kaydı olur: kilo × (1 + tekrar / 30) ile tahmini 1 tekrar
-              maksimumu (1RM) en yüksek olan set. 12 tekrarın üstündeki ve kilosuz setler sayılmaz.
+              Harekete dokun, grafiği aç. Her nokta bir antrenmanın en güçlü seti: tahmini 1 tekrar maksimumu (1RM) =
+              kilo × (1 + tekrar / 30). Programın değişse de kayıtların burada kalır.
             </Body>
             {stats.isLoading ? <Loading /> : null}
             {stats.isError ? <ErrorText>{stats.error.message}</ErrorText> : null}
           </View>
         }
         ItemSeparatorComponent={() => <View style={{ height: space.sm }} />}
-        renderItem={({ item }) => <ExerciseCard exercise={item} />}
+        renderItem={({ item }) => <ExerciseCard exercise={item.exercise} lift={item.lift} today={today} />}
         ListEmptyComponent={
           stats.data ? <Empty title="Henüz gelişim kaydı yok">Antrenmanını kilo ve tekrarla kaydettikçe her hareketin en güçlü seti burada birikir.</Empty> : undefined
         }
@@ -46,11 +50,10 @@ export default function Progress() {
   )
 }
 
-function ExerciseCard({ exercise }: { exercise: ExerciseStats }) {
+function ExerciseCard({ exercise, lift, today }: { exercise: ExerciseStats; lift: Lift; today: string }) {
   const [open, setOpen] = useState(false)
-  const best = exercise.best!
-  // Newest first: the latest workout is what the member just did.
-  const sessions = [...exercise.progress].reverse()
+  // Without a set of 12 reps or fewer there is no record, only the line; then its highest point stands in.
+  const best = exercise.best ?? liftSummary(lift.points)!.highest
   return (
     <View style={styles.card}>
       <Pressable
@@ -68,7 +71,8 @@ function ExerciseCard({ exercise }: { exercise: ExerciseStats }) {
             {exercise.newRecordInLastSession ? <Text style={styles.badge}>{upper('Yeni rekor')}</Text> : null}
           </View>
           <Text style={styles.muted}>
-            En iyi: {kgText(best.weightKg)} kg × {best.reps} · {shortDate(best.on)} · {exercise.sessions} antrenman
+            {best.weightKg !== undefined && best.reps !== undefined ? `En iyi: ${kgText(best.weightKg)} kg × ${best.reps} · ` : ''}
+            {shortDate(best.on)} · {lift.points.length} antrenman
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -77,22 +81,8 @@ function ExerciseCard({ exercise }: { exercise: ExerciseStats }) {
         </View>
       </Pressable>
       {open ? (
-        <View style={styles.sessions}>
-          {sessions.map((point, index) => {
-            const previous = sessions[index + 1]
-            const up = previous !== undefined && point.estimatedOneRepMaxKg > previous.estimatedOneRepMaxKg
-            return (
-              <View key={point.on} style={styles.sessionRow}>
-                <Text style={styles.sessionDate}>{shortDate(point.on)}</Text>
-                <Text style={styles.sessionText}>
-                  {point.weightKg !== undefined && point.reps !== undefined
-                    ? bestSetText({ weightKg: point.weightKg, reps: point.reps, estimateKg: point.estimatedOneRepMaxKg })
-                    : `1RM ≈ ${kgText(point.estimatedOneRepMaxKg)} kg`}
-                </Text>
-                <Text style={[styles.trend, up && { color: colors.success }]}>{up ? '▲' : ''}</Text>
-              </View>
-            )
-          })}
+        <View style={styles.body}>
+          <LiftProgress lift={lift} today={today} />
         </View>
       ) : null}
     </View>
@@ -110,9 +100,5 @@ const styles = StyleSheet.create({
   muted: { color: colors.textSecondary, fontSize: 13 },
   oneRm: { color: colors.textPrimary, fontSize: 20, fontWeight: '900' },
   oneRmLabel: { color: colors.textMuted, fontSize: 11 },
-  sessions: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.sm, gap: space.sm },
-  sessionRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  sessionDate: { width: 56, color: colors.textMuted, fontSize: 12, fontWeight: '700' },
-  sessionText: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 13 },
-  trend: { width: 14, color: colors.textMuted, fontSize: 11, textAlign: 'right' },
+  body: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.md },
 })
