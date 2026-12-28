@@ -242,9 +242,10 @@ export interface ExerciseStats {
   suggestion: { kind: 'INCREASE' | 'HOLD' | 'INSUFFICIENT'; nextWeightKg: number | null; text: string }
   /**
    * Each session's progress record, oldest first: its set with the highest estimated 1RM. `weightKg` and `reps` are
-   * that set; servers before s2000Coaching `feat/session-best-set` leave them out.
+   * that set (servers before s2000Coaching `feat/session-best-set` leave them out), `dayName` the plan day it was done
+   * on (from `feat/exercise-records` on, when these also outlive the programme).
    */
-  progress: { on: string; estimatedOneRepMaxKg: number; weightKg?: number; reps?: number }[]
+  progress: { on: string; estimatedOneRepMaxKg: number; weightKg?: number; reps?: number; dayName?: string }[]
 }
 
 export interface WeekVolume {

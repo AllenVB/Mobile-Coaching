@@ -17,7 +17,7 @@ import type { MonthlyRecord } from '@/types/monthlyRecord'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { Questionnaire } from '@/types/questionnaire'
 import type { CreateStoryInput, Story, UpdateStoryInput } from '@/types/story'
-import type { TrainingPlan, WorkoutLog } from '@/types/training'
+import type { TrainingPlan, TrainingStats, WorkoutLog } from '@/types/training'
 import type { WeeklyNutrition } from '@/types/weeklyNutrition'
 import type { WeeklyReport } from '@/types/weeklyReport'
 
@@ -48,6 +48,7 @@ export const useStudentTrainingPlans = (id: string) => useCoachQuery<TrainingPla
 export const useStudentNutritionPlans = (id: string) => useCoachQuery<NutritionPlan[]>(['member', id, 'nutrition-plans'], memberPath(id, 'nutrition-plans'))
 export const useStudentCardioPlans = (id: string) => useCoachQuery<CardioPlan[]>(['member', id, 'cardio-plans'], memberPath(id, 'cardio-plans'))
 export const useStudentWorkouts = (id: string) => useCoachQuery<WorkoutLog[]>(['member', id, 'workout-logs'], memberPath(id, 'workout-logs'))
+export const useStudentTrainingStats = (id: string) => useCoachQuery<TrainingStats>(['member', id, 'training-stats'], memberPath(id, 'training-stats'))
 export const useStudentCheckIns = (id: string) => useCoachQuery<CheckIn[]>(['member', id, 'check-ins'], memberPath(id, 'check-ins'))
 export const useStudentMeasurements = (id: string) => useCoachQuery<Measurement[]>(['member', id, 'measurements'], memberPath(id, 'measurements'))
 export const useStudentMonthly = (id: string) => useCoachQuery<MonthlyRecord[]>(['member', id, 'monthly-records'], memberPath(id, 'monthly-records'))

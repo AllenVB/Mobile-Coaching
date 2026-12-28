@@ -29,7 +29,7 @@ export function HealthConsent() {
       </Body>
       <Body muted>
         Rıza vermek zorunda değilsin: vermezsen yalnızca ölçüm, fotoğraf ve durum bildirimi bölümleri kapalı kalır.
-        Rızanı istediğin zaman koçuna yazarak geri alabilirsin.
+        Rızanı istediğin zaman Profil → Gizlilik ve verilerim'den geri alabilirsin.
       </Body>
       <View style={styles.links}>
         <Text accessibilityRole="link" style={styles.link} onPress={() => void Linking.openURL(`${API_BASE_URL}/yasal/acik-riza`)}>

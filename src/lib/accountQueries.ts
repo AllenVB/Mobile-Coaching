@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
+import { setStepsEnabled } from '@/lib/stepsSync'
 import type { Member, UpdateMyProfileBody } from '@/types/member'
 import type { Story } from '@/types/story'
 
@@ -47,6 +48,23 @@ export function useSetReminders() {
 export function useGrantHealthConsent() {
   const request = useApi()
   return useMemberChange(() => request<Member>('/api/member/consent/health-data', { method: 'POST' }))
+}
+
+/**
+ * Takes the health-data consent back (KVKK articles 6 and 11). The server clears the height and weight, closes the
+ * health sections and tells the coach to delete the records kept so far. Steps are health data too, so the phone stops
+ * reading them; the member can turn that on again after a new consent.
+ */
+export function useWithdrawHealthConsent() {
+  const request = useApi()
+  const { updateMember } = useAuth()
+  return useMutation({
+    mutationFn: () => request<Member>('/api/member/consent/health-data', { method: 'DELETE' }),
+    onSuccess: async (member) => {
+      await updateMember(member)
+      await setStepsEnabled(false)
+    },
+  })
 }
 
 /** true sends the deletion request to the coach, false takes it back. */

@@ -69,8 +69,12 @@ hareketin adından (sunucu `MuscleShares` tablosu), o da yoksa kas grubundan; `e
 Gelişim kaydı (1RM): her antrenmanda her hareketin en güçlü seti, Epley kg × (1 + tekrar/30) en yüksek olan (12 tekrar
 üstü ve kilosuz set sayılmaz; `src/lib/oneRepMax.ts`, sunucu `TrainingStatsCalculator` ile aynı). Kayıt ekranında o set ★
 ile işaretlenir ve geçen seferle kıyaslanır; Planlarım → "Gelişim kayıtlarım" (`src/app/gecmis/gelisim.tsx`,
-`/api/member/training-stats`, `useTrainingStats`): hareket başına en iyi 1RM, açılınca her antrenmanın en iyi seti
-(kg × tekrar alanları s2000Coaching `feat/session-best-set` ile gelir; yoksa yalnızca 1RM yazılır).
+`/api/member/training-stats`, `useTrainingStats`): hareket başına en iyi 1RM, açılınca 1RM grafiği
+(`src/components/tracking/LiftProgress.tsx`, mantık `src/lib/liftProgress.ts`): her antrenman bir nokta, noktalar çizgiyle
+birleşir, 1/3/6 ay/Tümü, altındaki satırlarda not olarak kullanılan ağırlık ("Not: 100 kg × 5 · İtiş"). Yalnızca 12 tekrar
+üstü yapılan antrenman da nokta olur ama rekor sayılmaz. Sunucu kayıtları programdan ayrı `exercise_record` tablosunda tutar
+(s2000Coaching `feat/exercise-records`): plan, gün ya da hareket silinse veya değişse de kalır; kas haritası set
+kayıtlarından hesaplanmaya devam eder.
 Yük önerisi (`src/lib/loadSuggestion.ts`, sunucu `TrainingStatsCalculator.suggest` ile aynı kural): kayıt ekranında
 "Geçen sefer"in altında "Bugün X kg dene / ile devam" ve "Çalışma setlerine X kg yaz" (yalnız NORMAL setler, dolu kutuya
 dokunmaz). Geçen seferin en ağır setleri çalışma setidir; hepsi tekrar hedefinin üstüne ulaştıysa ve ort. RPE ≤ 8,5 ise
@@ -91,7 +95,7 @@ Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 `src/lib/workout.ts`), geçmiş antrenmanlar, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
 Öğrenci Profil alt sayfaları: düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
-(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`), "Verilerimi indir" (zip,
+(`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`) ve geri alma (`hesap/gizlilik`; adım aktarımını da kapatır), "Verilerimi indir" (zip,
 paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
@@ -147,7 +151,7 @@ ver/sil, öğrenciyi sil; `components/student/account.tsx`, mantık `src/lib/stu
 eski bağlantılar Takip'in o parçasını açar (`studentSectionOf`). Yeni öğrenci: Öğrenciler → "+ Yeni" (`src/app/ogrenci/yeni.tsx`;
 boy/kilo yok, özet onayı, sonra dosyanın Bilgiler'i `?davet=` ile e-postanın gidip gitmediğini söyler). Sorgular `src/lib/coachQueries.ts`.
 Antrenman sistemleri (s2000Coaching #128; 6'lı set, piramit, A-B-A, rest-pause ...): koçta Plan → Sistemler (`src/components/plans/TrainingSystems.tsx`, ad + ilke + adımlar, `/api/admin/training-systems`, `useTrainingSystems`, doğrulama `src/lib/trainingSystemDraft.ts`); hareket düzenleyicide "Antrenman sistemi" seçimi (`systemId`); öğrenci antrenman gününde "Sistem" notu, kayıt ekranında açılır kutu (`src/components/SystemNote.tsx`), plan PDF'inde "Sistem" satırı (`systemText`). Tip `src/types/trainingSystem.ts` siteden kopya.
-Ağırlık takibi (s2000Coaching #130): öğrenci dosyası → Takip → Antrenman'ın en üstünde (`src/components/student/WeightTracker.tsx`, mantık `src/lib/weightTracking.ts` siteden kopya): gün çipi → hareket → 1/3/6 ay; her nokta o antrenmanın en ağır seti, noktalar birleşik çizgi (`react-native-svg`), altında tablo. Günler ve hareketler ada göre eşlenir, program değişince çizgi sürer.
+Ağırlık takibi: öğrenci dosyası → Takip → Antrenman'ın en üstünde (`src/components/student/WeightTracker.tsx`, `useStudentTrainingStats`): aynı 1RM grafiği (`LiftProgress`), hareket → dönem; gün çipleri ("Tüm günler" varsayılan) o adlı günde yapılanlara daraltır. Programın kayıtları silinmiş olsa da görünür.
 Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki şablonlar (`src/app/koc/planlar.tsx`), ikisi de
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama
