@@ -2,7 +2,7 @@ import { Redirect, router } from 'expo-router'
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
 
-import { Body, Button, ErrorText, Field } from '@/components/ui'
+import { Body, Button, ErrorText, PasswordField } from '@/components/ui'
 import { useChangeCoachPassword, useChangeMemberPassword } from '@/lib/accountQueries'
 import { useAuth } from '@/lib/auth'
 import { validatePasswordChange, type PasswordDraft, type PasswordErrors } from '@/lib/profileForm'
@@ -52,28 +52,25 @@ export default function ChangePassword() {
               : 'Bir şifre belirlersen bundan sonra e-posta ve şifrenle girebilirsin.'}
         </Body>
         {hasPassword ? (
-          <Field
+          <PasswordField
             label="Mevcut şifre"
-            secureTextEntry
-            autoComplete="current-password"
+              autoComplete="current-password"
             textContentType="password"
             value={draft.currentPassword}
             onChangeText={set('currentPassword')}
             error={errors.currentPassword}
           />
         ) : null}
-        <Field
+        <PasswordField
           label={`Yeni şifre (en az ${minLength} karakter; büyük, küçük harf, rakam ve özel karakter)`}
-          secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
           value={draft.newPassword}
           onChangeText={set('newPassword')}
           error={errors.newPassword}
         />
-        <Field
+        <PasswordField
           label="Yeni şifre (tekrar)"
-          secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
           value={draft.newPasswordRepeat}

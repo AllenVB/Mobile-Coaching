@@ -2,6 +2,7 @@ import type { Activity, UpsertActivityInput } from '@/types/activity'
 import type { Intake, IntakeDayType, UpsertIntakeInput } from '@/types/intake'
 import { caloriesOf, amountText } from '@/lib/home'
 import { targetsOf, type DayTargets, type NutritionPlan } from '@/types/nutrition'
+import { shiftDay } from '@/lib/workout'
 import { parseFigure } from '@/types/monthlyRecord'
 import type { Macros } from '@/types/weeklyNutrition'
 
@@ -33,6 +34,21 @@ export function intakeDraftOf(existing: Intake | undefined): IntakeDraft {
     protein: text(existing?.proteinG),
     water: text(existing?.waterLiters),
   }
+}
+
+/** How far back "tekrarla" looks for a day to repeat. */
+const REPEAT_DAYS = 14
+
+/** The last day written before `date`, for "Dünküyü tekrarla"; null when there is none lately. */
+export function dayToRepeat(intakes: readonly Intake[], date: string): Intake | null {
+  const earliest = shiftDay(date, -REPEAT_DAYS)
+  return intakes.filter((row) => row.consumedOn < date && row.consumedOn >= earliest).reduce<Intake | null>((last, row) => (last === null || row.consumedOn > last.consumedOn ? row : last), null)
+}
+
+/** That day's food as the form for another day. A logged workout decides the kind of day; else it is the same as then. */
+export function repeatedDraft(previous: Intake, trained: boolean): IntakeDraft {
+  const draft = intakeDraftOf(previous)
+  return trained ? { ...draft, dayType: 'ANTRENMAN' } : draft
 }
 
 /** Calories implied by the typed macros (4 kcal per gram of carbohydrate and protein, 9 of fat); null when none is typed. */

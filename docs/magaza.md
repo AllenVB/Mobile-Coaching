@@ -112,7 +112,10 @@ eas submit --platform android --latest
 Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığını yaz; yeter.
 
 **Açılış ve giriş**
-- [ ] Uygulama ikonu, açılış ekranı, giriş ekranı düzgün; klavye alanları kapatmıyor.
+- [ ] Uygulama ikonu (çapraz dumbell), açılış efekti (dumbell kalkar, halka, KoçHub) sıçramadan akıyor; klavye alanları kapatmıyor.
+- [ ] Kayıt ol: yeni bir e-postayla iki adım + kod; uygulamaya giriyor. E-postadaki "Uygulamada aç" uygulamayı kodu dolu açıyor.
+- [ ] Oturum açıkken uygulamayı kapatıp aç: Face ID soruyor, yanlış yüzde açılmıyor, "Şifreyle gir" çalışıyor.
+- [ ] Bilgiler önce telefondaki son haliyle hemen görünüyor, sonra yenileniyor (uçak modunda da açılıyor).
 - [ ] Öğrenci girişi, "Şifremi unuttum" kodu e-postaya geliyor ve şifre belirleniyor.
 - [ ] Face ID / parmak izi: şifreli girişten sonra bir kez soruluyor; uygulamayı kapatıp açınca onunla giriliyor; elle
       çıkıştan sonra kendiliğinden istenmiyor.
@@ -127,6 +130,9 @@ Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığı
 - [ ] Antrenmanı kaydet → set kilo/tekrar girişi, tarih çipleri, kaydet. ★ en güçlü set ve geçen seferle kıyas görünüyor.
 - [ ] Planlarım → Kendi programlarım: program oluştur, hareket ekle, o günü kaydet.
 - [ ] Planlarım → PDF olarak paylaş (paylaşım penceresi açılıyor, PDF düzgün).
+- [ ] iPhone: seti ✓ ile bitir, ekranı kilitle → kilit ekranında (ve Dynamic Island'da) geri sayım; bitince "Dinlenme bitti"; uygulamaya dönünce kayboluyor.
+- [ ] ✓ hafif, yeni rekor belirgin titreşim veriyor.
+- [ ] **Uçak modu:** mesaj yaz → "Tekrar dene" ile duruyor; uçak modunu kapatıp dokununca bir kez gidiyor.
 - [ ] **Uçak modu:** antrenman kaydet → "bekliyor" görünüyor; uçak modunu kapat → kendiliğinden gönderiliyor.
 
 **Ölçüm ve fotoğraf**
@@ -223,11 +229,11 @@ Koçunun hazırladığı antrenman ve beslenme planı, set set kayıt, 3D kas ha
 **Açıklama:**
 
 ```
-KoçHub, S2000 Fitness Coaching öğrencilerinin koçlarıyla birlikte çalıştığı uygulamadır. Hesabını koçun açar; uygulamaya koçuna verdiğin e-posta adresiyle girersin, "Şifremi unuttum" ile kendi şifreni belirlersin.
+KoçHub, S2000 Fitness Coaching öğrencilerinin koçlarıyla birlikte çalıştığı uygulamadır. Uygulamada ücretsiz kayıt olursun; hesabını koçun açtıysa "Şifremi unuttum" ile kendi şifreni belirlersin.
 
 ANTRENMAN
 • Koçunun hazırladığı programı gün gün gör, hareketlerin görselini ve videosunu aç.
-• Setleri kilo ve tekrarla kaydet; ✓ ile seti bitir, dinlenme sayacı kendiliğinden başlasın.
+• Setleri kilo ve tekrarla kaydet; ✓ ile seti bitir, dinlenme sayacı kendiliğinden başlasın; iPhone'da kilit ekranında geri saysın.
 • Geçen seferki kilolarını gör, bugün için yük önerisi al.
 • İnternet yokken de kaydet; bağlantı gelince kendiliğinden gönderilir.
 • Kendi programlarını koçunun hareket listesinden oluştur.
@@ -269,6 +275,7 @@ Uygulama baştan yenilendi:
 • Beslenme, adım ve kardiyo kaydı
 • Sesli ve fotoğraflı mesaj, randevu
 • İnternet yokken kayıt, Face ID ile giriş
+• Uygulamadan kayıt, kilit ekranında dinlenme sayacı, haftalık seri
 ```
 
 **Adresler:**
@@ -293,7 +300,7 @@ App Store Connect → App Review Information:
 ```
 KoçHub is the companion app for clients of S2000 Fitness Coaching, a one-to-one online personal training service.
 
-Sign in: on the login screen keep "Öğrenci" (student) selected and use the demo account above. There is no sign-up in the app: the coach creates each client's account, and the client sets a password with "Şifremi unuttum" (forgot password).
+Sign in: tap "Giriş yap" (sign in) and use the demo account above. New clients can also create a free account with "Kayıt ol" (sign up); it needs a code sent by e-mail.
 
 The demo account already has a training plan, a nutrition plan, logged workouts and measurements, so every screen has data:
 - Ana Menü (home): rest timer, 3D muscle map, today's workout and calories.
@@ -308,7 +315,7 @@ Account deletion: Profil → Gizlilik ve verilerim → Hesabımı sil.
 
 Permissions: camera and photos (progress and meal photos, chat), microphone (voice messages), Face ID (optional sign-in), notifications, and Apple Health read access to daily step count only (optional; nothing is written to Health).
 
-A second mode for the coach (the business owner) exists behind the same login screen ("Koç"); it is used only by the coach and is not needed to review the client experience.
+A second mode for the coach (the business owner) exists behind the same login screen; it is used only by the coach and is not needed to review the client experience.
 
 Health data (weight, measurements, photos) is processed only with the client's explicit consent, shown in the app, and is shared only with their coach.
 ```
@@ -328,6 +335,7 @@ Health data (weight, measurements, photos) is processed only with the client's e
 
 ## 14. Sunucu tarafı
 
+- **Bu sürümden önce sunucuyu güncelle:** uzayan oturum, e-postadaki "Uygulamada aç" ve `/uygulama` sayfası sunucudan gelir.
 - Koçun telefon bildirimi sunucuda canlıda (s2000Coaching #108); `/api/admin/push/config` bayrağı sunucudaki APNs/FCM
   ayarlarına bağlı.
 - Eski Capacitor sürümünü zorla güncelletmek istersen sunucuda `MIN_CLIENT_VERSION`'ı yeni derleme numarasına çek

@@ -4,10 +4,12 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { MonthSummaryCard, RecentRecordsCard, RenewalNotice, TodayCard, UpcomingAppointmentStrip } from '@/components/home'
+import { FirstStepsCard } from '@/components/FirstStepsCard'
 import { Icon, type IconName } from '@/components/icons'
 import { Text } from '@/components/Text'
 import { NotificationBell } from '@/components/NotificationBell'
 import { RestTimer } from '@/components/RestTimer'
+import { StreakCard } from '@/components/StreakCard'
 import { MuscleEmblem } from '@/components/muscle/MuscleEmblem'
 import { Eyebrow, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
@@ -16,6 +18,7 @@ import { useMuscleLoad, useTodayWorkout, useUnread } from '@/lib/queries'
 import { showOnWidget } from '@/lib/phone'
 import { useRefreshAll } from '@/lib/refresh'
 import { firstName } from '@/lib/session'
+import { weekStreak } from '@/lib/streak'
 import { colors, radius, space } from '@/lib/theme'
 import { widgetLines, workoutsThisWeek } from '@/lib/widgetData'
 
@@ -80,12 +83,14 @@ export default function Home() {
 
         <RenewalNotice />
         <UpcomingAppointmentStrip />
+        <FirstStepsCard onLog={openToday} />
 
         <MuscleEmblem tints={tints} caption={emblemCaption(load.data)} onPress={() => router.push('/kas-haritasi')} />
 
         {consented ? (
           <TodayCard nextDayName={today.loggedToday ? null : (today.day?.name ?? null)} loggedDayName={today.loggedToday ? (today.day?.name ?? null) : null} onLog={openToday} />
         ) : null}
+        {today.logs.length > 0 ? <StreakCard streak={weekStreak(today.logs, today.today, plannedDays)} /> : null}
 
         <View style={styles.grid}>
           {tiles.map((tile) => (

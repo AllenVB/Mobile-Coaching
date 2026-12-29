@@ -16,6 +16,7 @@ import { bestCell, bestSet, bestSetText } from '@/lib/oneRepMax'
 import { useOwnPlans } from '@/lib/ownPlanQueries'
 import { SystemNote } from '@/components/SystemNote'
 import { exercisesOf } from '@/lib/plan'
+import { tapLight, tapSuccess } from '@/lib/haptics'
 import { phoneStore } from '@/lib/phoneStore'
 import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
 import { completeSet, isSetDone, setFill, volumeChangeText, workoutProgress } from '@/lib/setEntry'
@@ -241,6 +242,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
     finishing.current = true
     save.mutate(result.input, {
       onSuccess: ({ queued }) => {
+        tapSuccess()
         if (memberId) void removeDraft(phoneStore, memberId, day.id, date).catch(() => undefined)
         // Offline: the workout waits on the phone; Kayıtlarım says so until it has gone.
         if (queued) inform('İnternet yok', 'Antrenmanın telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.')
@@ -360,6 +362,11 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
                   return
                 }
                 setError(null)
+                // The set that first beats last time's best is felt in the hand; every other one is a light tap.
+                const now = bestCell(completeSet(row, index, fill))
+                const beats = (cell: typeof now) => cell !== null && before !== null && cell.estimateKg > before.estimateKg
+                if (beats(now) && !beats(best)) tapSuccess()
+                else tapLight()
                 setCells((current) => ({ ...current, [exercise.id]: completeSet(current[exercise.id], index, fill) }))
                 const last = exercise === items[items.length - 1].exercise && index === row.length - 1
                 if (!last) onRest(exercise.restSeconds ?? null)

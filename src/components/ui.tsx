@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Icon } from '@/components/icons'
 import { Text, TextInput } from '@/components/Text'
 import { DISPLAY } from '@/lib/fonts'
 import { upper } from '@/lib/text'
@@ -102,6 +103,37 @@ export function Field({ label, error, style, ...props }: TextInputProps & { labe
         {...props}
         style={[styles.input, style, error ? { borderColor: colors.error } : null]}
       />
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+    </View>
+  )
+}
+
+/** A password box with an eye at its end that shows what is typed, so a second box to repeat it is not needed. */
+export function PasswordField({ label, error, style, ...props }: Omit<TextInputProps, 'secureTextEntry'> & { label: string; error?: string | null }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <View>
+        <TextInput
+          placeholderTextColor={colors.textMuted}
+          selectionColor={colors.primary}
+          accessibilityLabel={label}
+          autoCapitalize="none"
+          autoCorrect={false}
+          {...props}
+          secureTextEntry={!shown}
+          style={[styles.input, { paddingRight: 56 }, style, error ? { borderColor: colors.error } : null]}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={shown ? 'Şifreyi gizle' : 'Şifreyi göster'}
+          onPress={() => setShown(!shown)}
+          style={styles.eye}
+        >
+          <Icon name={shown ? 'eyeOff' : 'eye'} size={22} color={shown ? colors.primary : colors.textMuted} />
+        </Pressable>
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   )
@@ -203,6 +235,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     fontSize: 16,
   },
+  eye: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 52, alignItems: 'center', justifyContent: 'center' },
   error: { color: colors.error, fontSize: 13 },
   errorBox: {
     color: colors.error,

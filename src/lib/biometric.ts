@@ -37,6 +37,21 @@ export async function biometricEnabled(): Promise<boolean> {
   return (await AsyncStorage.getItem(ENABLED_KEY)) === 'true'
 }
 
+/**
+ * Whether opening the app asks for the face or finger while somebody is still signed in: for the coach always (the phone
+ * then holds every student's records), for a member when they chose it. A phone without either set up is never locked.
+ */
+export async function lockWanted(role: 'member' | 'coach'): Promise<boolean> {
+  if (!(await biometricAvailable())) return false
+  return role === 'coach' || (await biometricEnabled())
+}
+
+/** The phone's own Face ID / fingerprint question, with its passcode as the way round. */
+export async function unlockWithPhone(): Promise<boolean> {
+  const answer = await LocalAuthentication.authenticateAsync({ promptMessage: 'KoçHub’ı aç', cancelLabel: 'Vazgeç' })
+  return answer.success
+}
+
 /** Whether to offer it after this password sign-in: available, not on yet and not declined before. */
 export async function shouldOfferBiometric(): Promise<boolean> {
   if (!(await biometricAvailable())) return false

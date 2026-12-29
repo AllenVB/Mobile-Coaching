@@ -8,7 +8,7 @@ import { Chat } from '@/components/Chat'
 import { FormCheckPanel } from '@/components/FormCheckPanel'
 import { Text } from '@/components/Text'
 import { Eyebrow, Segmented, Title } from '@/components/ui'
-import { useSendMessage, useThread, useUnread } from '@/lib/queries'
+import { useThread, useUnread } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -65,28 +65,25 @@ export default function MemberMessages() {
 
 function Conversation() {
   const thread = useThread()
-  const send = useSendMessage()
-  const [draft, setDraft] = useState('')
+  // Which topic was tapped, and how often: the same one works again after its message has gone.
+  const [topic, setTopic] = useState({ draft: '', taps: 0 })
   return (
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.topicStrip} contentContainerStyle={styles.topics}>
-        {TOPICS.map((topic) => (
-          <Pressable key={topic.label} accessibilityRole="button" onPress={() => setDraft(topic.draft)} style={styles.topic}>
-            <Text style={styles.topicText}>{upper(topic.label)}</Text>
+        {TOPICS.map(({ label, draft }) => (
+          <Pressable key={label} accessibilityRole="button" onPress={() => setTopic({ draft, taps: topic.taps + 1 })} style={styles.topic}>
+            <Text style={styles.topicText}>{upper(label)}</Text>
           </Pressable>
         ))}
       </ScrollView>
       <Chat
         // A topic chip starts the writing box over with its opening.
-        key={draft}
-        initialDraft={draft || undefined}
+        key={topic.taps}
+        initialDraft={topic.draft || undefined}
         messages={thread.data}
         me="MEMBER"
         loading={thread.isLoading}
         error={thread.isError ? thread.error.message : null}
-        onSend={(body, done) => send.mutate(body, { onSuccess: done })}
-        sending={send.isPending}
-        sendError={send.isError ? send.error.message : null}
         emptyText="Henüz mesaj yok. İlk mesajı sen yazabilirsin; yukarıdaki konulardan birine dokunmak başlamayı kolaylaştırır."
       />
     </>

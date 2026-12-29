@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
 
 import { ApiError } from '@/lib/api'
 import { useApi, useAuth } from '@/lib/auth'
 import { attachmentUploadPath } from '@/lib/chat'
 import { cacheLogs, cachePlan, enqueueWorkoutLog, flushPendingLogs, isNetworkError, pendingLogsOf, readCachedLogs, readCachedPlan } from '@/lib/offline'
+import { newestAt, stillOutgoing, type Outgoing } from '@/lib/outbox'
 import { phoneStore } from '@/lib/phoneStore'
 import { appendFile } from '@/lib/photoFile'
 import { suggestedDayId, todayIso } from '@/lib/workout'
@@ -12,7 +13,7 @@ import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
 import type { MemberNotification } from '@/types/memberNotification'
 import type { MuscleLoad, MuscleWeeks } from '@/types/muscleLoad'
-import type { ConversationSummary, Message, UnreadSummary } from '@/types/message'
+import type { ConversationSummary, Message, MessageSender, UnreadSummary } from '@/types/message'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { SaveWorkoutLogInput, TrainingPlan, TrainingStats, WorkoutLog } from '@/types/training'
 
@@ -222,12 +223,65 @@ export function useSendMessage(memberId?: string) {
   return useMutation({
     mutationFn: (body: string) => request<Message>(threadPath(memberId), { method: 'POST', body: { body } }),
     onSuccess: (sent) => {
-      queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => [...(old ?? []), sent])
+      queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => (old ? [...old, sent] : undefined))
       void queryClient.invalidateQueries({ queryKey: ['coach', 'threads'] })
       void queryClient.invalidateQueries({ queryKey: ['unread'] })
     },
   })
 }
+
+/**
+ * The conversation's messages on their way (`outbox.ts`): written ones appear at once, a failed one waits for "tekrar
+ * dene". Sends go one after another, so two quick messages arrive in the order they were written.
+ */
+export function useOutbox(memberId?: string) {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  const id = memberId ?? 'me'
+  const me: MessageSender = memberId ? 'COACH' : 'MEMBER'
+  const outbox = useQuery<Outgoing[]>({ queryKey: ['outbox', id], queryFn: skipToken, initialData: [], staleTime: Infinity, gcTime: Infinity })
+  const messages = useThread(memberId).data
+
+  // Only an existing list is changed: an answer that comes after signing out must not put anything back.
+  const patch = (change: (rows: Outgoing[]) => Outgoing[]) => queryClient.setQueryData<Outgoing[]>(['outbox', id], (rows) => (rows ? change(rows) : undefined))
+
+  const deliver = (entry: Outgoing) => {
+    const send = async () => {
+      try {
+        const sent = await request<Message>(threadPath(memberId), { method: 'POST', body: { body: entry.body } })
+        queryClient.setQueryData<Message[]>(['thread', id], (old) => (old && !old.some((message) => message.id === sent.id) ? [...old, sent] : old))
+        patch((rows) => rows.filter((row) => row.key !== entry.key))
+        void queryClient.invalidateQueries({ queryKey: ['coach', 'threads'] })
+        void queryClient.invalidateQueries({ queryKey: ['unread'] })
+      } catch (failure) {
+        const error = failure instanceof Error ? failure.message : undefined
+        patch((rows) => rows.map((row) => (row.key === entry.key ? { ...row, status: 'failed', error } : row)))
+      }
+    }
+    // A send that hangs on a bad line holds the next ones back only for a while.
+    sendQueue = sendQueue.then(() => Promise.race([send(), new Promise<void>((resolve) => setTimeout(resolve, SEND_WAIT_MS))]))
+  }
+
+  return {
+    outgoing: useMemo(() => stillOutgoing(outbox.data ?? [], messages, me), [outbox.data, messages, me]),
+    send: (body: string) => {
+      const known = queryClient.getQueryData<Message[]>(['thread', id])
+      const entry: Outgoing = { key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, body, at: new Date().toISOString(), after: newestAt(known), status: 'sending' }
+      // What has arrived after all is cleared here, so the list does not grow.
+      patch((rows) => [...stillOutgoing(rows, known, me), entry])
+      deliver(entry)
+    },
+    retry: (entry: Outgoing) => {
+      const again: Outgoing = { ...entry, status: 'sending', error: undefined }
+      patch((rows) => rows.map((row) => (row.key === entry.key ? again : row)))
+      deliver(again)
+    },
+    discard: (entry: Outgoing) => void patch((rows) => rows.filter((row) => row.key !== entry.key)),
+  }
+}
+
+const SEND_WAIT_MS = 20_000
+let sendQueue: Promise<void> = Promise.resolve()
 
 /** Unread messages for the tab badge: the member's from the coach, or the coach's from everyone. */
 export function useUnread() {
@@ -270,7 +324,7 @@ export function useSendAttachment(memberId?: string) {
       return request<Message>(attachmentUploadPath(memberId), { method: 'POST', body: form })
     },
     onSuccess: (sent) => {
-      queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => [...(old ?? []), sent])
+      queryClient.setQueryData<Message[]>(['thread', memberId ?? 'me'], (old) => (old ? [...old, sent] : undefined))
       void queryClient.invalidateQueries({ queryKey: ['coach', 'threads'] })
     },
   })

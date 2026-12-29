@@ -3,10 +3,13 @@ import { useFonts } from 'expo-font'
 import * as Notifications from 'expo-notifications'
 import { Stack, router, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { AppLock } from '@/components/AppLock'
 import { CrashScreen } from '@/components/CrashScreen'
+import { StartUp } from '@/components/StartUp'
 import { AuthProvider } from '@/lib/auth'
 import { noteScreen, sendCrashReports, watchForCrashes } from '@/lib/crashReporter'
 import { FONT_ASSETS } from '@/lib/fontAssets'
@@ -16,6 +19,8 @@ import { phoneFeaturesAvailable, showNotificationsInForeground } from '@/lib/pho
 import { colors } from '@/lib/theme'
 
 watchForCrashes()
+// The phone's own start-up picture stays until ours, which begins as the same picture, is drawn (StartUp).
+void SplashScreen.preventAutoHideAsync().catch(() => undefined)
 showNotificationsInForeground()
 
 /** Any screen that fails to draw shows this instead of closing the app (expo-router looks for this export). */
@@ -54,7 +59,12 @@ export default function RootLayout() {
   useNotificationTaps()
   useCrashRecord()
   const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
+    () => {
+      const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } })
+      // An unsent message is not an answer that can be asked for again: it is never thrown away on its own.
+      client.setQueryDefaults(['outbox'], { gcTime: Infinity })
+      return client
+    },
   )
   // The website's typefaces, from the app bundle. Nothing is drawn until they are in (a split second); if they cannot
   // be loaded the app goes on in the phone's own font rather than stay blank.
@@ -107,6 +117,8 @@ export default function RootLayout() {
             <Stack.Screen name="takip/aktivite" options={{ headerShown: true, title: 'Adım ve kardiyo', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="takip/ogunler" options={{ headerShown: true, title: 'Öğün fotoğrafları', headerBackTitle: 'Geri' }} />
           </Stack>
+          <AppLock />
+          <StartUp />
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

@@ -12,7 +12,7 @@ import { Body, Button, Card, Empty, ErrorText, Field, Loading, Segmented } from 
 import { useMemberSession } from '@/lib/auth'
 import { confirmAction } from '@/lib/confirm'
 import { amountText } from '@/lib/home'
-import { checkWeek, eatenOf, intakeDraftOf, macroCalories, macrosLine, missingWeeks, percentTotalText, remainingMacrosText, validateIntake, type IntakeDraft, type WeekDraft } from '@/lib/nutritionLog'
+import { checkWeek, dayToRepeat, eatenOf, intakeDraftOf, macroCalories, macrosLine, missingWeeks, percentTotalText, remainingMacrosText, repeatedDraft, validateIntake, type IntakeDraft, type WeekDraft } from '@/lib/nutritionLog'
 import { pickPhoto } from '@/lib/photoFile'
 import { useNutritionPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
@@ -89,7 +89,7 @@ function DailyLog({ initialDate }: { initialDate?: string }) {
           previousDisabled={date <= earliest}
           nextDisabled={date >= today}
         />
-        {intakes.isLoading ? <Loading /> : <IntakeForm key={date} date={date} existing={existing} />}
+        {intakes.isLoading ? <Loading /> : <IntakeForm key={date} date={date} existing={existing} previous={dayToRepeat(intakes.data ?? [], date)} />}
       </Card>
 
       {intakes.isError ? <ErrorText>{intakes.error.message}</ErrorText> : null}
@@ -130,7 +130,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   )
 }
 
-function IntakeForm({ date, existing }: { date: string; existing: Intake | undefined }) {
+function IntakeForm({ date, existing, previous }: { date: string; existing: Intake | undefined; previous: Intake | null }) {
   const save = useSaveIntake()
   const plan = useNutritionPlan().data
   const logs = useWorkoutLogs().data
@@ -157,6 +157,19 @@ function IntakeForm({ date, existing }: { date: string; existing: Intake | undef
 
   return (
     <View style={{ gap: space.md }}>
+      {!existing && previous ? (
+        <View style={{ gap: space.xs }}>
+          <Button
+            label={date === todayIso() && previous.consumedOn === shiftDay(date, -1) ? 'Dünküyü tekrarla' : `${dateLabel(previous.consumedOn, todayIso())} kaydını tekrarla`}
+            variant="secondary"
+            onPress={() => {
+              setError(null)
+              setDraft(repeatedDraft(previous, trained))
+            }}
+          />
+          <Text style={styles.small}>Rakamlar kutulara gelir; istersen değiştir, sonra kaydet.</Text>
+        </View>
+      ) : null}
       <Chips label="Gün türü" options={DAY_TYPES} value={draft.dayType === '' ? null : draft.dayType} onChange={(value) => setDraft((current) => ({ ...current, dayType: value }))} />
       <Text style={styles.small}>{draft.dayType === '' && trained ? 'O gün antrenman kaydın var.' : 'Kalori hedefi antrenman ve dinlenme gününe göre değişir.'}</Text>
       <View style={styles.row}>

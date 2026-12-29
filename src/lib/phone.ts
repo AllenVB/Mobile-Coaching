@@ -150,6 +150,42 @@ function todayWidget(): WidgetHandle | null {
   return widgetHandle
 }
 
+type RestActivityHandle = typeof import('@/widgets/RestActivity').default
+let restHandle: RestActivityHandle | null | undefined
+
+/** Loaded like the widget: on first use, and only in a build with its native part. */
+function restActivity(): RestActivityHandle | null {
+  if (restHandle === undefined) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    restHandle = Platform.OS === 'ios' ? loadWithNativePart('ExpoWidgets', () => (require('@/widgets/RestActivity') as { default: RestActivityHandle }).default) : null
+  }
+  return restHandle
+}
+
+/**
+ * The countdown on the iPhone's lock screen and in the Dynamic Island. Started while the app is open; from then on the
+ * phone counts by itself. A phone that has Live Activities off, or is too old for them, just goes without.
+ */
+export function showRestOnLockScreen(seconds: number): void {
+  try {
+    hideRestFromLockScreen()
+    const startsAt = Date.now()
+    const endsAt = startsAt + seconds * 1000
+    restActivity()?.start({ startsAt, endsAt }, 's2000fitness://', new Date(endsAt))
+  } catch {
+    // Live Activities switched off in Settings.
+  }
+}
+
+/** Removes it: the rest was stopped, or it ended and the member is back in the app. */
+export function hideRestFromLockScreen(): void {
+  try {
+    for (const activity of restActivity()?.getInstances() ?? []) void activity.end('immediate').catch(() => undefined)
+  } catch {
+    // Nothing to remove.
+  }
+}
+
 const REST_END_ID = 'rest-end'
 
 /**
@@ -176,6 +212,7 @@ export async function cancelRestEnd(): Promise<void> {
 /** On sign-out: no reminders, no badge, no notifications for the person who left. */
 export async function forgetPhoneSession(request: ApiRequest, token: string, role: PushRole = 'member'): Promise<void> {
   showOnWidget(SIGNED_OUT_LINES)
+  hideRestFromLockScreen()
   if (!phoneFeaturesAvailable) return
   // Someone who had notifications on gets them back at the next sign-in; a "no" is remembered.
   if (await pushTokenOnThisPhone()) await AsyncStorage.removeItem(PUSH_ASKED_KEY)

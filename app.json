@@ -17,6 +17,7 @@
     },
     "android": {
       "package": "me.s2000coaching.app",
+      "allowBackup": false,
       "permissions": [
         "android.permission.health.READ_STEPS"
       ],
