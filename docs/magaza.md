@@ -317,7 +317,10 @@ Health data (weight, measurements, photos) is processed only with the client's e
 
 - **App Privacy** (hepsi "kullanıcıya bağlı", hiçbiri izleme/reklam için değil, amaç "Uygulama işlevi"):
   Sağlık ve fitness (ölçümler, adım), Fotoğraflar ve videolar, Ses verisi (sesli mesaj), İletişim bilgisi (ad, e-posta,
-  telefon), Kullanıcı içeriği (mesajlar), Tanımlayıcılar (kullanıcı kimliği). Çökme/analitik verisi toplanmıyor.
+  telefon), Kullanıcı içeriği (mesajlar), Tanımlayıcılar (kullanıcı kimliği).
+- **Tanılama → Çökme verisi (Crash Data):** hata kaydını içeren sürümle birlikte işaretle; "kullanıcıya bağlı **değil**",
+  izleme yok, amaç "Uygulama işlevi". Kayıt kendi sunucumuza gider: hata metni, ekranın adı, platform, sürüm; kişi yok,
+  90 gün sonra silinir. Google Play'de aynı şey Veri güvenliği → Uygulama bilgileri ve performansı → Kilitlenme günlükleri.
 - **HealthKit:** yalnızca adım okunur, yazılmaz; açıklama metni `app.json`'da.
 - **Google Play:** Uygulama içeriği → Sağlık uygulamaları beyanı (Health Connect, yalnızca "Adımlar" okuma) ve Veri
   güvenliği formu; hesap silme bağlantısı olarak uygulama içi "Hesabımı sil" yolunu yaz.

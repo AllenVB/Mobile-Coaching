@@ -1,19 +1,32 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFonts } from 'expo-font'
 import * as Notifications from 'expo-notifications'
-import { Stack, router } from 'expo-router'
+import { Stack, router, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { CrashScreen } from '@/components/CrashScreen'
 import { AuthProvider } from '@/lib/auth'
+import { noteScreen, sendCrashReports, watchForCrashes } from '@/lib/crashReporter'
 import { FONT_ASSETS } from '@/lib/fontAssets'
 import { HEADER_FONT } from '@/lib/fonts'
 import { appRouteFor } from '@/lib/notificationLinks'
 import { phoneFeaturesAvailable, showNotificationsInForeground } from '@/lib/phone'
 import { colors } from '@/lib/theme'
 
+watchForCrashes()
 showNotificationsInForeground()
+
+/** Any screen that fails to draw shows this instead of closing the app (expo-router looks for this export). */
+export { CrashScreen as ErrorBoundary }
+
+/** Tells the crash record which screen is open, and sends what an earlier crash left behind. */
+function useCrashRecord() {
+  const segments = useSegments()
+  useEffect(() => noteScreen(segments), [segments])
+  useEffect(() => void sendCrashReports(), [])
+}
 
 /** A tapped notification opens its screen: a reminder carries the app route, the coach's notifications a website path. */
 function routeOf(response: Notifications.NotificationResponse): string {
@@ -39,6 +52,7 @@ function useNotificationTaps() {
 
 export default function RootLayout() {
   useNotificationTaps()
+  useCrashRecord()
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }),
   )
@@ -70,6 +84,9 @@ export default function RootLayout() {
             <Stack.Screen name="hesapla" options={{ headerShown: true, title: 'Hesapla', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="randevular" options={{ headerShown: true, title: 'Randevular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="rapor" options={{ headerShown: true, title: 'Haftalık rapor', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="guc/index" options={{ headerShown: true, title: '1RM takibi', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="guc/[memberId]" options={{ headerShown: true, title: '1RM grafikleri', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="hatalar" options={{ headerShown: true, title: 'Uygulama hataları', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="son-girilenler" options={{ headerShown: true, title: 'Son girilenler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="basvurular" options={{ headerShown: true, title: 'Başvurular', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="ogrenci/[memberId]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />

@@ -5,6 +5,7 @@ import { Platform } from 'react-native'
 
 import type { ApiRequest } from '@/lib/api'
 import { loadWithNativePart } from '@/lib/nativePart'
+import { pushPrompt } from '@/lib/pushPrompt'
 import { SIGNED_OUT_LINES, type WidgetLines } from '@/lib/widgetData'
 import { REMINDER_IDENTIFIERS, parseReminderSettings, scheduledReminders, type ReminderSettings } from '@/lib/reminders'
 
@@ -20,6 +21,7 @@ const pushBase = (role: PushRole) => (role === 'coach' ? '/api/admin/push' : '/a
 
 const PUSH_TOKEN_KEY = 's2000.pushToken'
 const REMINDERS_KEY = 's2000.reminders'
+const PUSH_ASKED_KEY = 's2000.pushAsked'
 
 export const phoneFeaturesAvailable = Platform.OS !== 'web'
 
@@ -77,6 +79,27 @@ export async function turnOffPush(request: ApiRequest, token: string, role: Push
 
 export async function readReminderSettings(): Promise<ReminderSettings> {
   return parseReminderSettings(await AsyncStorage.getItem(REMINDERS_KEY))
+}
+
+/**
+ * On coming into the app: asks for notifications, once per person on this phone (`pushPrompt`). `explain` says what
+ * they are for before the phone's own question. While the server cannot send any, nothing is asked and nothing is
+ * remembered, so the question comes once it can.
+ */
+export async function askForPushOnce(request: ApiRequest, token: string, role: PushRole, account: string, explain: () => Promise<void>): Promise<void> {
+  const [askedAccount, saved] = await Promise.all([AsyncStorage.getItem(PUSH_ASKED_KEY), pushTokenOnThisPhone()])
+  if (saved || askedAccount === account || !(await pushSupported(request, token, role))) return
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync()
+  const prompt = pushPrompt({ askedAccount, account, registered: Boolean(saved), permission: { granted, canAskAgain } })
+  if (prompt === 'skip') return
+  if (prompt === 'ask') await explain()
+  try {
+    await turnOnPush(request, token, role)
+  } catch (cause) {
+    // Allowed, but the phone or the server could not be reached: the next opening finishes it without asking again.
+    if (!(cause instanceof PushPermissionError)) return
+  }
+  await AsyncStorage.setItem(PUSH_ASKED_KEY, account)
 }
 
 export class ReminderPermissionError extends Error {}
@@ -154,6 +177,8 @@ export async function cancelRestEnd(): Promise<void> {
 export async function forgetPhoneSession(request: ApiRequest, token: string, role: PushRole = 'member'): Promise<void> {
   showOnWidget(SIGNED_OUT_LINES)
   if (!phoneFeaturesAvailable) return
+  // Someone who had notifications on gets them back at the next sign-in; a "no" is remembered.
+  if (await pushTokenOnThisPhone()) await AsyncStorage.removeItem(PUSH_ASKED_KEY)
   await turnOffPush(request, token, role).catch(() => undefined)
   await Promise.all(REMINDER_IDENTIFIERS.concat(REST_END_ID).map((identifier) => Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined)))
   await AsyncStorage.removeItem(REMINDERS_KEY)

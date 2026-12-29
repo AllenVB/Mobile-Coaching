@@ -10,6 +10,8 @@ describe('notification links', () => {
     expect(appRouteFor('/uye/mesajlar?sekme=form')).toBe('/uye/mesajlar?sekme=form')
     expect(appRouteFor('/uye/mesajlar?sekme=randevu')).toBe('/uye/mesajlar?sekme=randevu')
     expect(appRouteFor('/uye/planlarim')).toBe('/uye/planlar')
+    expect(appRouteFor('/uye/planlarim?sekme=antrenman')).toBe('/uye/planlar?sekme=antrenman')
+    expect(appRouteFor('/uye/planlarim?sekme=beslenme')).toBe('/uye/planlar?sekme=beslenme')
     expect(appRouteFor('/uye/planlarim?sekme=beslenme&gorunum=gir')).toBe('/takip/beslenme')
     expect(appRouteFor('/uye/planlarim?sekme=kardiyo&gorunum=gecmis')).toBe('/takip/aktivite')
     expect(appRouteFor('/uye/planlarim?sekme=antrenman&gorunum=gecmis')).toBe('/gecmis/antrenman')

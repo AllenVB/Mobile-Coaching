@@ -75,6 +75,21 @@ birleşir, 1/3/6 ay/Tümü, altındaki satırlarda not olarak kullanılan ağır
 üstü yapılan antrenman da nokta olur ama rekor sayılmaz. Sunucu kayıtları programdan ayrı `exercise_record` tablosunda tutar
 (s2000Coaching `feat/exercise-records`): plan, gün ya da hareket silinse veya değişse de kalır; kas haritası set
 kayıtlarından hesaplanmaya devam eder.
+Koçun 1RM takibi (Panel → "1RM takibi", `src/app/guc`, mantık `src/lib/strength.ts`): her öğrencide son 4/8/12 haftanın en
+iyi tahmini 1RM'i önceki aynı süreyle kıyaslanır (±%2,5 içi "aynı"), gerileyenler üstte, süzgeçli; öğrenciye dokununca
+hareketleri küçük grafiklerle alt alta, dokunulan hareket büyük grafikle açılır, altta önceki/sonraki öğrenci. Uç
+`GET /api/admin/reports/strength?days=` (s2000Coaching `feat/plan-notice-and-coach-tools`; yoksa 404 → "Sunucu güncellemesi bekleniyor").
+Öğrenci listesi (`src/lib/studentList.ts`): son antrenman ve üyelik bitişi satırda, süzgeç ve sıralama;
+`GET /api/admin/member-overview`, yoksa liste eskisi gibi çalışır.
+İlerleme raporu PDF'i (`src/lib/progressReport.ts`, `progressHtml.ts`, `ProgressReportButton`): son 30 gün; öğrencide Ana
+Menü → Son 30 gün, koçta dosya → Özet. Hareketler sitedeki gibi en ağır setle değil tahmini 1RM ile kıyaslanır.
+Aşağı çekince Ana Menü, Panel ve Öğrenciler ekranda açık her şeyi yeniler (`useRefreshAll`).
+Bildirim izni kişi başına bir kez, içeri girince sorulur (`useAskForPush`, kural `src/lib/pushPrompt.ts`). Açıklamada tek
+düğme var ("Devam"): "sonra" düğmesi App Review'da ret sebebi. Plan atanınca sunucu, koç planlara 10 dakika dokunmayınca
+öğrenciye tek bildirim atar; bildirim Planlarım'ı ilgili sekmede açar (`/uye/planlar?sekme=`).
+Hata ekranı ve kaydı (`CrashScreen`, `src/lib/crashReporter.ts`): çizilemeyen ekran uygulamayı kapatmaz; JavaScript hatası
+önce telefona yazılır, sonra `POST /api/client-errors`'a gider (kim olduğu yok, dış servis yok). Koç Site → Hesap →
+"Uygulama hataları"nda görür. Telefonun kendi (native) çökmeleri buradan geçmez: App Store Connect / Play Console.
 Yük önerisi (`src/lib/loadSuggestion.ts`, sunucu `TrainingStatsCalculator.suggest` ile aynı kural): kayıt ekranında
 "Geçen sefer"in altında "Bugün X kg dene / ile devam" ve "Çalışma setlerine X kg yaz" (yalnız NORMAL setler, dolu kutuya
 dokunmaz). Geçen seferin en ağır setleri çalışma setidir; hepsi tekrar hedefinin üstüne ulaştıysa ve ort. RPE ≤ 8,5 ise

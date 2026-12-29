@@ -14,6 +14,7 @@ import { useMemberSession } from '@/lib/auth'
 import { emblemCaption, weekTints } from '@/lib/muscleVolume'
 import { useMuscleLoad, useTodayWorkout, useUnread } from '@/lib/queries'
 import { showOnWidget } from '@/lib/phone'
+import { useRefreshAll } from '@/lib/refresh'
 import { firstName } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 import { widgetLines, workoutsThisWeek } from '@/lib/widgetData'
@@ -31,6 +32,7 @@ export default function Home() {
   const load = useMuscleLoad(7)
   const unread = useUnread().data?.unread ?? 0
   const tints = useMemo(() => weekTints(load.data), [load.data])
+  const { refreshing, refresh } = useRefreshAll()
   const consented = Boolean(session?.member.healthDataConsentAt)
 
   // The home-screen widget shows the same next day; it is refreshed whenever the app works it out again.
@@ -64,7 +66,7 @@ export default function Home() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl tintColor={colors.primary} refreshing={false} onRefresh={() => void load.refetch()} />}
+        refreshControl={<RefreshControl tintColor={colors.primary} refreshing={refreshing} onRefresh={refresh} />}
       >
         <RestTimer />
 
