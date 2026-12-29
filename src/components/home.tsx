@@ -4,9 +4,11 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native'
 
 import { AddToCalendarButton } from '@/components/appointments'
 import { Icon } from '@/components/icons'
+import { ProgressReportButton } from '@/components/ProgressReportButton'
 import { Text } from '@/components/Text'
 import { Card, Segmented } from '@/components/ui'
 import { useMyAppointments } from '@/lib/appointmentQueries'
+import { useMemberSession } from '@/lib/auth'
 import { isWebLink, soonBooking, whenText } from '@/lib/appointments'
 import { DISPLAY } from '@/lib/fonts'
 import {
@@ -315,6 +317,7 @@ function SeeAll({ label, onPress }: { label: string; onPress: () => void }) {
 
 /** "Son 30 gün": days trained (against the thirty before), active weeks of the last four, and the weight's move. */
 export function MonthSummaryCard({ onLog }: { onLog: () => void }) {
+  const session = useMemberSession()
   const logs = useWorkoutLogs()
   const monthly = useMonthlyRecords()
   if (!logs.data) return null
@@ -344,7 +347,9 @@ export function MonthSummaryCard({ onLog }: { onLog: () => void }) {
           </Text>
           ; koçun görüp ona göre ayarlasın.
         </Text>
-      ) : null}
+      ) : (
+        <ProgressReportButton memberName={session?.member.fullName ?? ''} />
+      )}
     </Card>
   )
 }

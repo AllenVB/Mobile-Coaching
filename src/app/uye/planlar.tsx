@@ -1,4 +1,4 @@
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,15 +16,20 @@ import { INTENSITY_LABELS, weeklyMinutes } from '@/types/cardio'
 import { DAY_TYPES, splitBlocks, targetsOf, type Meal, type NutritionDayType } from '@/types/nutrition'
 
 type Tab = 'antrenman' | 'beslenme' | 'kardiyo'
+const isTab = (value: string | undefined): value is Tab => value === 'antrenman' || value === 'beslenme' || value === 'kardiyo'
 
 /**
  * "Planlarım", as on the website: one tab each for training, nutrition and cardio, always shown (a plan not assigned yet
  * says so). "+" at the top right opens today's entry for that kind; "Geçmiş verilerim" under the plan opens what was
- * entered before. Pull down to refresh.
+ * entered before. Pull down to refresh. `?sekme=` opens one of
+ * them (the "Koçun yeni … planını hazırladı" notification).
  */
 export default function MyPlans() {
   const session = useMemberSession()
-  const [tab, setTab] = useState<Tab>('antrenman')
+  const { sekme } = useLocalSearchParams<{ sekme?: string }>()
+  // The address holds the open tab: this screen stays mounted, and a notification changes only the address.
+  const tab: Tab = isTab(sekme) ? sekme : 'antrenman'
+  const setTab = (next: Tab) => router.setParams({ sekme: next })
   const todayWorkout = useTodayWorkout()
   const training = useTrainingPlan()
   const nutrition = useNutritionPlan()

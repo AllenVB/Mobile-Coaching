@@ -7,6 +7,7 @@ import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
 import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
+import { ProgressReportButton } from '@/components/ProgressReportButton'
 import { PlanKindPicker, PlansList } from '@/components/plans/PlansList'
 import { WeightTracker } from '@/components/student/WeightTracker'
 import { MuscleInsights } from '@/components/muscle/MuscleInsights'
@@ -166,6 +167,10 @@ function Overview({ member }: { member: Member }) {
         <Row label="Son haftalık takip" value={lastCheckIn ? formatWeek({ start: lastCheckIn.weekStart, end: weekEnd(lastCheckIn.weekStart) }) : '—'} />
         <Row label="Son ölçüm" value={lastMeasurement ? `${shortDate(lastMeasurement.measuredOn)} · ${decimalText(lastMeasurement.weightKg)} kg` : '—'} />
         <Row label="Sağlık verisi rızası" value={member.healthDataConsentAt ? longDate(member.healthDataConsentAt) : 'Verilmedi'} />
+      </Section>
+      <Section title="Gelişim">
+        <Button label="1RM grafikleri" onPress={() => router.push({ pathname: '/guc/[memberId]', params: { memberId: member.id } })} />
+        <ProgressReportButton memberName={member.fullName} memberId={member.id} />
       </Section>
     </>
   )

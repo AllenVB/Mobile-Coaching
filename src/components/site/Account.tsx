@@ -25,6 +25,7 @@ export function SiteAccount() {
         items={[
           { title: 'Bildirimler', hint: 'Bu telefona bildirim, Face ID', icon: 'bell', href: '/hesap/telefon' },
           { title: 'Şifre', hint: 'Şifreni değiştir', icon: 'key', href: '/hesap/sifre' },
+          { title: 'Uygulama hataları', hint: 'Telefonlarda çıkan hataların kaydı', icon: 'pulse', href: '/hatalar' },
         ]}
       />
       <MailCard />

@@ -22,7 +22,7 @@ export function appRouteFor(linkPath: string | null | undefined): string {
       if (tab === 'beslenme' && params.get('gorunum')) return '/takip/beslenme'
       if (tab === 'kardiyo' && params.get('gorunum')) return '/takip/aktivite'
       if (params.get('gorunum') === 'gecmis') return '/gecmis/antrenman'
-      return '/uye/planlar'
+      return tab === 'antrenman' || tab === 'beslenme' || tab === 'kardiyo' ? `/uye/planlar?sekme=${tab}` : '/uye/planlar'
     case '/uye/mesajlar':
       return tab === 'form' || tab === 'randevu' ? `/uye/mesajlar?sekme=${tab}` : '/uye/mesajlar'
     case '/uye/gecmis':

@@ -9,6 +9,7 @@ import { useApi, useAuth } from '@/lib/auth'
 import { useFlushPendingLogs, useUnread } from '@/lib/queries'
 import { homeOf } from '@/lib/session'
 import { syncSteps } from '@/lib/stepsSync'
+import { useAskForPush } from '@/lib/useAskForPush'
 
 /**
  * The student's area, five places as on the website: Planlar · Ölçüm · Ana Menü (the raised middle button, where the app
@@ -19,6 +20,7 @@ export default function MemberLayout() {
   const unread = useUnread().data?.unread ?? 0
   useStepsOnOpen(session?.role === 'member' ? session.token : null)
   useSendQueuedWorkouts(session?.role === 'member')
+  useAskForPush('member')
   if (session === undefined) return null
   if (session?.role !== 'member') return <Redirect href={homeOf(session)} />
   return (

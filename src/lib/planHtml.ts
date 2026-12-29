@@ -27,7 +27,7 @@ export interface PlanHtmlInput {
   cardio?: CardioPlan | null
 }
 
-const BRAND = 'SÜLEYMAN EMRE ARLI · KOÇHUB'
+export const BRAND = 'SÜLEYMAN EMRE ARLI · KOÇHUB'
 
 /** Text into HTML, safely: plan names and notes are typed by people. */
 export function escapeHtml(text: string): string {
@@ -359,7 +359,7 @@ ${body}
 }
 
 /** "program-antrenman-ayse.pdf": no spaces or Turkish letters, so every app takes it. */
-export function pdfFileName(kind: string, memberName: string): string {
+export function pdfFileName(kind: string, memberName: string, prefix = 'program'): string {
   const ascii = (text: string) =>
     text
       .toLocaleLowerCase('tr-TR')
@@ -371,5 +371,5 @@ export function pdfFileName(kind: string, memberName: string): string {
       .replace(/ü/g, 'u')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
-  return `program-${ascii(kind)}-${ascii(memberName.split(/\s+/)[0] ?? 'uye') || 'uye'}.pdf`
+  return `${prefix}-${ascii(kind)}-${ascii(memberName.split(/\s+/)[0] ?? 'uye') || 'uye'}.pdf`
 }

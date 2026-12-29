@@ -12,6 +12,7 @@ import { useAttention, useDashboard } from '@/lib/coachQueries'
 import { DISPLAY } from '@/lib/fonts'
 import { longDate } from '@/lib/profileForm'
 import { useStudents } from '@/lib/queries'
+import { useRefreshAll } from '@/lib/refresh'
 import { useLeads } from '@/lib/siteQueries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
@@ -30,22 +31,14 @@ export default function Panel() {
   const leads = useLeads()
   const newLeads = (leads.data ?? []).filter((lead) => lead.status === 'NEW').length
   const deletions = (students.data ?? []).filter((member) => member.deletionRequestedAt)
-  const refreshing = dashboard.isRefetching || attention.isRefetching
+  const { refreshing, refresh } = useRefreshAll()
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
-          <RefreshControl
-            tintColor={colors.primary}
-            refreshing={refreshing}
-            onRefresh={() => {
-              void dashboard.refetch()
-              void attention.refetch()
-              void students.refetch()
-            }}
-          />
+          <RefreshControl tintColor={colors.primary} refreshing={refreshing} onRefresh={refresh} />
         }
       >
         <View style={styles.header}>
@@ -70,6 +63,7 @@ export default function Panel() {
         <CommunicationCard />
 
         <LinkCard icon="chart" title="Haftalık rapor" detail="Her öğrencinin haftası: antrenman, takip, kilo, rekorlar" onPress={() => router.push('/rapor')} />
+        <LinkCard icon="trendingUp" title="1RM takibi" detail="Kim güçleniyor, kim geriliyor: her öğrencinin hareketleri grafikle" onPress={() => router.push('/guc')} />
         <LinkCard icon="calendar" title="Randevular" detail="Görüşme saati aç, alınan saatlere bağlantı ekle" onPress={() => router.push('/randevular')} />
         <LinkCard
           icon="users"
@@ -84,7 +78,7 @@ export default function Panel() {
               <Row
                 key={member.id}
                 title={member.fullName}
-                detail={`${longDate(member.deletionRequestedAt!)} tarihinde istedi. Siteden (Öğrenciler → Bilgiler) silebilirsin.`}
+                detail={`${longDate(member.deletionRequestedAt!)} tarihinde istedi. Dosyasından (Bilgiler → Üyeliği sil) silebilirsin.`}
                 tone="error"
                 onPress={() => router.push(studentRoute(member.id, 'bilgiler'))}
               />

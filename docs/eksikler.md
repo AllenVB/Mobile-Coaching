@@ -15,7 +15,7 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Ana Menü: **Bugün kartı** (`TodayCard`: bugünkü antrenman, kalori hedefi/kalan, haftanın 7 dairesi) | aynı | ✅ | Günlük kalori girişi ekranı 4. adımda |
 | Ana Menü: **Programlarım** kutusu | aynı | ✅ | |
 | Ana Menü: **Hesapla** kutusu (1RM, protein, kalori) | aynı (`app/hesapla.tsx`) | ✅ | Sitedeki makro dağılımı ve vücut kompozisyonu hesapları yok |
-| Ana Menü: **Son kayıtlarım** (`RecentRecordsCard`), **Son 30 gün** (`MonthSummaryCard`) | aynı | ✅ | Son 30 gün'deki "Raporu indir (PDF)" yok |
+| Ana Menü: **Son kayıtlarım** (`RecentRecordsCard`), **Son 30 gün** (`MonthSummaryCard`) | aynı | ✅ | |
 | Planlarım: antrenman/beslenme/kardiyo planı, PDF, kendi programlarım | var | ✅ | |
 | Planlarım → Beslenme: **Günlük kalori/makro/su girişi** (`DailyIntakeLog`, `/api/member/intake`) + geçmişi | aynı (`takip/beslenme`) | ✅ | |
 | Planlarım → Beslenme: öğün fotoğrafı | var | ✅ | |
@@ -52,7 +52,7 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Dosya: **Analiz** (`MemberAnalysisTab`, `/members/{id}/analysis`) | Takip → Analiz | ✅ | Kalori-kilo dağılım grafiği yerine yalnız korelasyon sayıları |
 | Dosya: **Değişimlerim** (başarı hikâyesi: yaz → öğrenciye gönder → onay → yayınla) | Takip → Değişimler | ✅ | `/api/admin/success-stories` |
 | Dosya → Bilgiler: **üyelik ver/sil**, **başlangıç anketi**, **öğrenci şifresi belirle**, **öğrenciyi sil**, doğrulama | aynı | ✅ | Siparişler hariç (⛔) |
-| Dosya → Özet: ruh hali eğilimi, ilerleme raporu PDF | yok | 🟡 | Ruh hali ⛔ (veri artık toplanmıyor); PDF raporu sonra |
+| Dosya → Özet: ruh hali eğilimi, ilerleme raporu PDF | PDF raporu var | ✅ | Ruh hali ⛔ (veri artık toplanmıyor) |
 | Plan araçları: düzenleme, şablonlar, şablonu öğrencilere ver | var | ✅ | |
 | Plan: **geçmiş sürümler / geri yükleme** (`PlanHistoryDialog`), **öğrenciye değişikliği bildir** (`NotifyStudentDialog`, `/change-summary`) | planın "Geçmiş" ve aktif planda "Öğrenciye bildir" | ✅ | `plan/gecmis`, `plan/bildir` |
 | **Egzersiz kataloğu** (`ExerciseCatalogPage`: ekle/düzenle/sil, görsel, video, kas payları, kas önerisi) | Plan → Hareketler | ✅ | Hareket düzenleyicide ad yazarken katalogdan öneri |
@@ -91,4 +91,4 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 7. Koç Site: ziyaretçiler, içerik (sosyal, istatistik, yasal metinler, tecrübelerim), hesap (test e-postası); Panel'de lead'ler, iletişim kartı, son hareketler, mesaj istatistiği.
 8. Yayın hazırlığı: `docs/magaza.md` (build/yükleme komutları, App Review notu şablonu, 6,9" ekran görüntüleri, mağaza metinleri). ✅ Ekran görüntüleri `store/ios-6.9/`. Mağaza adı 30 karakteri geçiyordu; öneri "KoçHub: Fitness Koçluk Sistemi".
 
-1–8 tamam. Açık kalan 🟡 satır (ilerleme raporu PDF) ayrı iş.
+1–8 tamam; ilerleme raporu PDF'i de eklendi.

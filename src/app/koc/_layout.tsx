@@ -5,6 +5,7 @@ import { TabBar, tabScreenOptions } from '@/components/tabs'
 import { useAuth } from '@/lib/auth'
 import { useUnread } from '@/lib/queries'
 import { homeOf } from '@/lib/session'
+import { useAskForPush } from '@/lib/useAskForPush'
 
 /**
  * The coach's area, after the website's management panel and its phone tab bar: Panel · Öğrenci · Plan · Mesaj · Site.
@@ -13,6 +14,7 @@ import { homeOf } from '@/lib/session'
 export default function CoachLayout() {
   const { session } = useAuth()
   const unread = useUnread().data?.unread ?? 0
+  useAskForPush('coach')
   if (session === undefined) return null
   if (session?.role !== 'coach') return <Redirect href={homeOf(session)} />
   return (

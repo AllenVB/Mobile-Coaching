@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { ApiError } from '@/lib/api'
 import { useApi, useAuth } from '@/lib/auth'
 import { appendFile } from '@/lib/photoFile'
 import type { Activity } from '@/types/activity'
@@ -15,6 +16,7 @@ import type { CreateMemberInput, CreateMemberResponse, Member, ProgressPhoto, Re
 import type { Membership } from '@/types/membership'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 import type { NutritionPlan } from '@/types/nutrition'
+import type { ClientError, MemberOverview, StrengthReport } from '@/types/overview'
 import type { Questionnaire } from '@/types/questionnaire'
 import type { CreateStoryInput, Story, UpdateStoryInput } from '@/types/story'
 import type { TrainingPlan, TrainingStats, WorkoutLog } from '@/types/training'
@@ -40,6 +42,40 @@ export const useDashboard = () => useCoachQuery<AdminDashboard>(['dashboard'], '
 export const useAttention = () => useCoachQuery<Attention>(['attention'], '/api/admin/attention')
 /** The weekly report of every active student for the week starting `monday`. */
 export const useWeeklyReport = (monday: string) => useCoachQuery<WeeklyReport>(['weekly-report', monday], `/api/admin/reports/weekly?week=${monday}`)
+
+/** A read the server may not have yet (404): null then, so the screen can go on without it. */
+function useNewerCoachQuery<T>(key: unknown[], path: string) {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['coach', ...key],
+    queryFn: async () => {
+      try {
+        return (await request<T>(path)) as T
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
+    },
+    enabled: session?.role === 'coach',
+  })
+}
+
+/** Each student's last workout, membership end and plans, for the student list. */
+export const useMemberOverview = () => useNewerCoachQuery<MemberOverview[]>(['member-overview'], '/api/admin/member-overview')
+/** Every active student's 1RMs of the last `days` days against the `days` before. */
+export const useStrengthReport = (days: string) => useNewerCoachQuery<StrengthReport>(['strength', days], `/api/admin/reports/strength?days=${days}`)
+export const useClientErrors = () => useNewerCoachQuery<ClientError[]>(['client-errors'], '/api/admin/client-errors')
+
+export function useDeleteClientError() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => request<void>(`/api/admin/client-errors/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['coach', 'client-errors'] }),
+  })
+}
+
 export const useStudent = (id: string) => useCoachQuery<Member>(['member', id], `/api/admin/members/${id}`)
 
 const memberPath = (id: string, what: string) => `/api/admin/members/${id}/${what}`

@@ -7,7 +7,7 @@ import type { ExerciseStats } from '@/types/training'
  */
 
 /** Past this many reps the estimate is rough, and the server does not count the set as a record. */
-const RELIABLE_REPS = 12
+export const RELIABLE_REPS = 12
 
 /** The ISO date `months` calendar months before `today` (the 31st falls back to the month's last day). */
 export function monthsBefore(today: string, months: number): string {
