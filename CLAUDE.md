@@ -16,8 +16,9 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 - Uygulamanın adı **KoçHub** (ikon altında; `plugins/withDisplayName.js`). `app.json` `name` ASCII kalır (`KocHub`): EAS'in Xcode adımı "ç"li adı prebuild'den farklı bir klasör adına çeviriyor ve iOS derlemesi düşüyor; mağazadaki ad App Store Connect / Play Console'dan girilir ve 30 karakteri geçemez: "KoçHub - Fitness Koçluk Sistemi" 31 karakter, öneri "KoçHub: Fitness Koçluk Sistemi" (`docs/magaza.md` bölüm 11); giriş ekranındaki satır "Fitness Koçluk Sistemi".
 - Site satış/tanıtım sayfası olacak. Öğrenciler yalnızca bu uygulamadan girecek (sitedeki üye alanı, uygulama App Store
   ve Google Play'de yayınlanınca kapanacak). Koç hem siteden (/yonetim) hem uygulamadan girebilir.
-- Uygulamada üye olma ve satış/ödeme yok (Apple kuralı); satışa giden bağlantı da yok. Öğrencinin hesabını koç açar;
-  öğrenci "Şifremi unuttum" ile kod alıp şifre belirler. Satış, kupon ve site ayarları sitede kalır.
+- Uygulamada **ücretsiz üye olma var** (Kayıt ol; sitedeki formla aynı uç), satış/ödeme yok (Apple kuralı); satışa giden
+  bağlantı da yok. Koçun açtığı hesapta öğrenci "Şifremi unuttum" ile kod alıp şifre belirler. Satış, kupon ve site
+  ayarları sitede kalır.
 - Uygulama kimliği `me.s2000coaching.app`: mağazadaki mevcut (Capacitor) uygulamanın yerine güncelleme olarak çıkacak.
 
 ## Şu an olanlar
@@ -105,10 +106,29 @@ sayısı + aynı tekrar hedefi + dinlenme + not (`src/lib/ownPlan.ts`). Hiçbiri
 girer. Koç öğrenci dosyasında (Planlar → Antrenman) ve sitede salt okunur görür; sunucu koçun bu planları
 düzenlemesini/aktifleştirmesini reddeder (s2000Coaching `feat/member-own-plans`, `MemberOwnPlanController`). Sorgular
 `src/lib/ownPlanQueries.ts`. Çevrimdışı önbellek yok (koç planı gibi telefonda tutulmuyor).
-Giriş (öğrenci/koç) + şifremi unuttum, oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`).
+Giriş (`src/app/giris.tsx`, formlar `src/components/auth/`): telefonda kimse girmediyse "Giriş yap" / "Kayıt ol", sonra
+doğrudan giriş formu (son e-posta hatırlanır). Rol seçimi yok: `POST /api/auth/login` koç mu öğrenci mi söyler
+(`src/lib/signIn.ts`). Kayıt iki adım (`src/lib/register.ts`, siteyle aynı kurallar; sağlık rızası ayrı ve isteğe bağlı,
+rızasız boy/kilo gönderilmez) + e-posta kodu. Kod e-postasındaki bağlantı sitedeki `/uygulama` sayfasından
+`s2000fitness://giris?adim=sifre|onay&kod=&eposta=` ile kodu dolu açar.
+Oturum SecureStore'da (`src/lib/auth.tsx`, `src/lib/sessionStore.ts`) ve kullanıldıkça sunucuda uzar (30 gün dokunulmazsa
+ya da 180 günde biter; `PhoneSessionPolicy`): telefondaki `expiresAt` yalnızca ilk tarihtir, **oturumu 401 bitirir**.
+Bu yüzden açılışta ve 15 dakikadan uzun arka plandan dönüşte `AppLock` Face ID / parmak izi sorar (koçta her zaman,
+öğrencide açtıysa; `src/lib/appLock.ts`).
+Açılış efekti `src/components/StartUp.tsx`: telefonun açılış resmiyle aynı yerde aynı dumbell (`src/components/Logo.tsx`;
+`assets/` ikonlarıyla aynı çizim, 200 px `app.json` `imageWidth` ile eş kalmalı). Hareketi azalt açıksa yalnızca solma.
+Son cevaplar telefonda (`src/lib/queryCache.ts`, hesap başına ayrı anahtarlar, 7 gün, sürüm değişince atılır): ekranlar
+dolu açılır, arkada yenilenir. Koçta yalnızca liste ve panel; tek öğrencinin dosyası tutulmaz. Giriş ve çıkışta silinir;
+Android yedeği kapalı (`allowBackup`). Yeni bir sorguyu saklatmak/saklatmamak `isKept`'te.
+Mesaj gönderme (`useOutbox`, `src/lib/outbox.ts`): balon hemen görünür; gönderilemeyen "Tekrar dene / Sil" ile durur,
+uygulama kapansa da kalır; cevabı kaybolup sunucuya varmış mesaj ikinci kez gönderilmez.
+Ana Menü'de "İlk adımların" (`src/lib/firstSteps.ts`, ilk 30 gün) ve haftalık seri (`src/lib/streak.ts`: haftada 2 gün
+yeter, süren hafta seriyi bozmaz). Beslenme kaydında "Dünküyü tekrarla" (`dayToRepeat`, son 14 gün).
+Dinlenme sayacı iPhone kilit ekranında ve Dynamic Island'da (`src/widgets/RestActivity.ios.tsx`, `showRestOnLockScreen`):
+Live Activity, `app.json` `widgets[]`'e **eklenmez**. Titreşim `src/lib/haptics.ts`. İkisi ve AppLock gerçek cihazda denenmedi.
 Öğrenci: Planlarım (önerilen gün: bugün kaydedilen, yoksa son kaydedilenden sonraki, yoksa ilk gün; `suggestedDayId`),
 antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
-`src/lib/workout.ts`), geçmiş antrenmanlar, Mesajlar (yalnızca yazı; `src/components/Chat.tsx`).
+`src/lib/workout.ts`), geçmiş antrenmanlar, Mesajlar (`src/components/Chat.tsx`).
 Öğrenci Profil alt sayfaları: düzenleme (`src/app/hesap/profil.tsx`), şifre değiştir/belirle
 (`src/app/hesap/sifre.tsx`), sağlık verisi açık rızası (`src/components/HealthConsent.tsx`) ve geri alma (`hesap/gizlilik`; adım aktarımını da kapatır), "Verilerimi indir" (zip,
 paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular

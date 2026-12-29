@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { firstName, homeOf, isExpired, parseStoredSession, type Session } from '@/lib/session'
+import { firstName, homeOf, parseStoredSession, type Session } from '@/lib/session'
 
 const member: Session = {
   role: 'member',
@@ -9,7 +9,6 @@ const member: Session = {
   member: { id: 'm', fullName: 'Ayşe Yılmaz' } as never,
 }
 const coach: Session = { role: 'coach', token: 'c', expiresAt: '2026-12-02T10:00:00Z', coach: { id: 'c', fullName: 'Koç' } as never }
-const now = new Date('2026-12-01T10:00:00Z')
 
 describe('session', () => {
   it('opens the member on their plans, the coach on the students, everyone else on sign-in', () => {
@@ -18,18 +17,16 @@ describe('session', () => {
     expect(homeOf(null)).toBe('/giris')
   })
 
-  it('treats a session past its end as signed out', () => {
-    expect(isExpired(member, now)).toBe(false)
-    expect(isExpired(member, new Date('2026-12-02T10:00:00Z'))).toBe(true)
-    expect(parseStoredSession(JSON.stringify(member), new Date('2026-12-03T00:00:00Z'))).toBeNull()
+  it('keeps a session past its first end: the server has moved it on, or answers 401', () => {
+    expect(parseStoredSession(JSON.stringify({ ...member, expiresAt: '2020-01-01T00:00:00Z' }))).not.toBeNull()
   })
 
   it('reads back a stored session and drops anything malformed', () => {
-    expect(parseStoredSession(JSON.stringify(member), now)).toEqual(member)
-    expect(parseStoredSession(JSON.stringify(coach), now)).toEqual(coach)
-    expect(parseStoredSession('{not json', now)).toBeNull()
-    expect(parseStoredSession(JSON.stringify({ role: 'member', token: 't', expiresAt: member.expiresAt }), now)).toBeNull()
-    expect(parseStoredSession(null, now)).toBeNull()
+    expect(parseStoredSession(JSON.stringify(member))).toEqual(member)
+    expect(parseStoredSession(JSON.stringify(coach))).toEqual(coach)
+    expect(parseStoredSession('{not json')).toBeNull()
+    expect(parseStoredSession(JSON.stringify({ role: 'member', token: 't', expiresAt: member.expiresAt }))).toBeNull()
+    expect(parseStoredSession(null)).toBeNull()
   })
 
   it('greets by first name', () => {

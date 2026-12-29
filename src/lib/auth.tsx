@@ -1,12 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import Constants from 'expo-constants'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { ApiError } from '@/lib/api'
 import { markManualSignOut } from '@/lib/biometric'
 import { api } from '@/lib/client'
 import { clearCachedPlan } from '@/lib/offline'
 import { forgetPhoneSession } from '@/lib/phone'
-import { phoneStore } from '@/lib/phoneStore'
+import { answerStore, phoneStore } from '@/lib/phoneStore'
+import { forgetAnswers, keepAnswers, restoreAnswers } from '@/lib/queryCache'
 import type { Session } from '@/lib/session'
 import type { Member } from '@/types/member'
 import { loadSession, saveSession } from '@/lib/sessionStore'
@@ -21,24 +23,49 @@ interface AuthState {
   updateMember: (member: Member) => Promise<void>
 }
 
+/** What wrote the kept answers: after an update of the app they are fetched afresh. */
+const APP_VERSION = `${Constants.expoConfig?.version ?? ''}.${Constants.nativeBuildVersion ?? ''}`
+
 const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const queryClient = useQueryClient()
 
+  // Stops keeping answers for whoever is signed in now.
+  const stopKeeping = useRef<(() => void) | null>(null)
+  const keepFor = useCallback((current: Session) => {
+    stopKeeping.current?.()
+    stopKeeping.current = keepAnswers(answerStore, queryClient, current, APP_VERSION)
+  }, [queryClient])
+
   useEffect(() => {
+    let live = true
     loadSession()
-      .then(setSession)
-      .catch(() => setSession(null))
-  }, [])
+      .then(async (stored) => {
+        // The last answers go in before the first screen asks for them, so it opens filled in.
+        if (stored) await restoreAnswers(answerStore, queryClient, stored, APP_VERSION).catch(() => undefined)
+        if (!live) return
+        if (stored) keepFor(stored)
+        setSession(stored)
+      })
+      .catch(() => live && setSession(null))
+    return () => {
+      live = false
+      stopKeeping.current?.()
+      stopKeeping.current = null
+    }
+  }, [queryClient, keepFor])
 
   const signIn = useCallback(async (next: Session) => {
+    stopKeeping.current?.()
     queryClient.clear()
+    await forgetAnswers(answerStore).catch(() => undefined)
     await saveSession(next)
+    keepFor(next)
     setSession(next)
     await markManualSignOut(false).catch(() => undefined)
-  }, [queryClient])
+  }, [queryClient, keepFor])
 
   const signOut = useCallback(async (manual = false) => {
     const current = session
@@ -47,8 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (manual) await markManualSignOut(true).catch(() => undefined)
     // The plan and past workouts should not stay readable on a shared phone; unsent workouts are kept for their owner.
     if (current?.role === 'member') await clearCachedPlan(phoneStore, current.member.id).catch(() => undefined)
+    stopKeeping.current?.()
+    stopKeeping.current = null
     setSession(null)
     queryClient.clear()
+    await forgetAnswers(answerStore).catch(() => undefined)
     await saveSession(null)
     // Ends the session on the server too; a failure here changes nothing for the phone.
     if (current) {

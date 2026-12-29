@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { NutritionPlan } from '@/types/nutrition'
 import {
   checkWeek,
+  dayToRepeat,
   targetGapText,
   eatenOf,
   intakeDraftOf,
@@ -13,6 +14,7 @@ import {
   percentTotalText,
   remainingMacrosText,
   validateActivity,
+  repeatedDraft,
   validateIntake,
   wholeOrNull,
   type IntakeDraft,
@@ -58,6 +60,23 @@ describe('daily intake', () => {
     expect(intakeDraftOf(saved)).toEqual({ dayType: 'DINLENME', calories: '2100', carbs: '200', fat: '', protein: '150', water: '2,5' })
     expect(intakeDraftOf(undefined)).toEqual(empty)
     expect(macrosLine(saved)).toBe('200 / — / 150')
+  })
+})
+
+describe('repeating a day', () => {
+  const row = (consumedOn: string, dayType: Intake['dayType'] = 'DINLENME') =>
+    ({ id: consumedOn, consumedOn, dayType, calories: 2100, carbsG: 200, fatG: 60, proteinG: 150, waterLiters: 2.5 }) as Intake
+
+  it('takes the last day written before it, not a later or a very old one', () => {
+    const rows = [row('2026-12-30'), row('2026-12-28'), row('2026-12-25')]
+    expect(dayToRepeat(rows, '2026-12-29')?.consumedOn).toBe('2026-12-28')
+    expect(dayToRepeat([row('2026-12-01')], '2026-12-29')).toBeNull()
+    expect(dayToRepeat([], '2026-12-29')).toBeNull()
+  })
+
+  it('copies the food and lets a logged workout decide the kind of day', () => {
+    expect(repeatedDraft(row('2026-12-28'), false)).toEqual({ dayType: 'DINLENME', calories: '2100', carbs: '200', fat: '60', protein: '150', water: '2,5' })
+    expect(repeatedDraft(row('2026-12-28'), true).dayType).toBe('ANTRENMAN')
   })
 })
 

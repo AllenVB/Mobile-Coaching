@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Vibration, View } from 'react-native'
+import { AppState, Pressable, StyleSheet, Vibration, View } from 'react-native'
 
 import { Icon } from '@/components/icons'
 import { Text } from '@/components/Text'
-import { cancelRestEnd, scheduleRestEnd } from '@/lib/phone'
+import { cancelRestEnd, hideRestFromLockScreen, scheduleRestEnd, showRestOnLockScreen } from '@/lib/phone'
 import { phoneStore } from '@/lib/phoneStore'
 import { REST_LENGTHS, clockText, parseRestSeconds, restProgress, secondsLeft } from '@/lib/restTimer'
 import { colors, radius, space } from '@/lib/theme'
@@ -43,7 +43,9 @@ export function RestTimer({ request }: { request?: RestRequest | null }) {
   const finished = endsAt !== null && left === 0
 
   useEffect(() => {
-    if (finished) Vibration.vibrate([0, 400, 200, 400])
+    if (!finished) return
+    Vibration.vibrate([0, 400, 200, 400])
+    if (AppState.currentState === 'active') hideRestFromLockScreen()
   }, [finished])
 
   const start = (seconds = length) => {
@@ -52,6 +54,7 @@ export function RestTimer({ request }: { request?: RestRequest | null }) {
     setEndsAt(at + seconds * 1000)
     setRunLength(seconds)
     void scheduleRestEnd(seconds)
+    showRestOnLockScreen(seconds)
   }
 
   // A set ticked on the log screen: rest starts with that exercise's time, without changing the picked length.
@@ -65,6 +68,7 @@ export function RestTimer({ request }: { request?: RestRequest | null }) {
   const stop = () => {
     setEndsAt(null)
     void cancelRestEnd()
+    hideRestFromLockScreen()
   }
 
   const pick = (seconds: number) => {

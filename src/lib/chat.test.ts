@@ -25,13 +25,18 @@ describe('chat', () => {
       ],
       'MEMBER',
     )
-    expect(rows.map((row) => (row.kind === 'day' ? `day:${row.day}` : `${row.message.id}${row.mine ? ':mine' : ''}${row.seen ? ':seen' : ''}`))).toEqual([
+    expect(rows.map((row) => (row.kind === 'day' ? `day:${row.day}` : row.kind === 'outgoing' ? row.key : `${row.message.id}${row.mine ? ':mine' : ''}${row.seen ? ':seen' : ''}`))).toEqual([
       'day:2026-11-30',
       '1:mine:seen',
       '2',
       'day:2026-12-01',
       '3:mine',
     ])
+  })
+
+  it('puts what is on its way at the end, under its own day', () => {
+    const rows = chatRows([message('1', 'COACH', '2026-11-30T09:00:00Z')], 'MEMBER', [{ key: 'k', body: 'Geliyorum', at: '2026-12-01T09:00:00Z', after: null, status: 'sending' }])
+    expect(rows.map((row) => row.key)).toEqual(['day-2026-11-30', '1', 'day-2026-12-01', 'k'])
   })
 
   it('names a photo or a voice note sent without text', () => {

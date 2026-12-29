@@ -1,9 +1,12 @@
-import { Redirect, router } from 'expo-router'
+import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native'
 
+import { RegisterForm } from '@/components/auth/RegisterForm'
+import { ForgotForm, LoginForm, ResetForm, VerifyForm, type TypedLogin } from '@/components/auth/SignInForms'
+import { Logo } from '@/components/Logo'
 import { Text } from '@/components/Text'
-import { Body, Button, ErrorText, Eyebrow, Field, Screen, Segmented, Title } from '@/components/ui'
+import { Button, ErrorText, Loading, Screen, Title } from '@/components/ui'
 import {
   biometricEnabled,
   biometricName,
@@ -19,27 +22,52 @@ import { ApiError } from '@/lib/api'
 import { api } from '@/lib/client'
 import { useAuth } from '@/lib/auth'
 import { DISPLAY } from '@/lib/fonts'
-import { PASSWORD_RULES_MESSAGE, isStrongPassword } from '@/lib/password'
+import { phoneStore } from '@/lib/phoneStore'
 import { homeOf, type Session } from '@/lib/session'
+import { codeLinkOf, readLastEmail, rememberEmail, signInWith, type CodeLink } from '@/lib/signIn'
 import { colors, space } from '@/lib/theme'
-import type { CoachSession } from '@/types/coach'
-import type { MemberSession } from '@/types/member'
 
-type Role = 'member' | 'coach'
-type Step = { name: 'login' } | { name: 'forgot' } | { name: 'reset'; email: string }
+type Step =
+  /** Nobody has signed in on this phone yet: "Giriş yap" or "Kayıt ol". */
+  | { name: 'welcome' }
+  | { name: 'login'; email: string }
+  | { name: 'register' }
+  | { name: 'verify'; email: string; password: string; code: string }
+  | { name: 'forgot'; email: string }
+  | { name: 'reset'; email: string; code: string }
 
 /**
- * Sign-in for both sides: students ("Öğrenci") and the coach ("Koç"). There is no sign-up here: a student's account is
- * opened by the coach (or on the website), and on first use the student sets a password with "Şifremi unuttum".
+ * The way in for students and the coach alike (the server tells them apart), and "Kayıt ol" for a new student. A
+ * code e-mail's link opens it on the right step with the code filled in (`?adim=sifre|onay&kod=&eposta=`).
  */
 export default function SignIn() {
+  const link = codeLinkOf(useLocalSearchParams<{ adim?: string; kod?: string; eposta?: string }>())
+  const [lastEmail, setLastEmail] = useState<string | null>(null)
+  useEffect(() => {
+    void readLastEmail(phoneStore).then(setLastEmail)
+  }, [])
+  if (lastEmail === null) return <Screen scroll={false}><Loading /></Screen>
+  // Another link while this screen is open starts it over on that link's step.
+  return <Steps key={link ? `${link.step}${link.code}${link.email}` : 'plain'} link={link} lastEmail={lastEmail} />
+}
+
+function firstStep(link: CodeLink | null, lastEmail: string): Step {
+  if (link?.step === 'reset') return { name: 'reset', email: link.email, code: link.code }
+  if (link?.step === 'verify') return { name: 'verify', email: link.email, password: '', code: link.code }
+  return lastEmail ? { name: 'login', email: lastEmail } : { name: 'welcome' }
+}
+
+function Steps({ link, lastEmail }: { link: CodeLink | null; lastEmail: string }) {
   const { session, signIn } = useAuth()
-  const [role, setRole] = useState<Role>('member')
-  const [step, setStep] = useState<Step>({ name: 'login' })
+  const [step, setStep] = useState<Step>(() => firstStep(link, lastEmail))
   const [biometric, setBiometric] = useState<{ name: string } | null>(null)
   const [biometricError, setBiometricError] = useState<string | null>(null)
 
-  const enter = async (next: Session) => {
+  const enter = async (next: Session, login?: TypedLogin) => {
+    if (login) {
+      await rememberEmail(phoneStore, login.email)
+      await offerBiometric({ role: next.role, ...login }).catch(() => undefined)
+    }
     await signIn(next)
     router.replace(homeOf(next))
   }
@@ -49,7 +77,7 @@ export default function SignIn() {
     const saved = await readBiometricLogin()
     if (!saved) return
     try {
-      await enter(await loginWith(saved))
+      await enter(await signInWith(api, saved.email, saved.password))
     } catch (failure) {
       // The password changed elsewhere: the saved one is useless now.
       if (failure instanceof ApiError && failure.status === 401) {
@@ -66,60 +94,77 @@ export default function SignIn() {
     latest.current = { session, signInWithBiometric }
   })
 
+  const cameByLink = link !== null
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      if (latest.current.session || !(await biometricEnabled())) return
+      if (cameByLink || latest.current.session || !(await biometricEnabled())) return
       const name = await biometricName()
       if (cancelled) return
       setBiometric({ name })
+      setStep((current) => (current.name === 'welcome' ? { name: 'login', email: '' } : current))
       // Asked for by itself on opening, unless the member signed out by hand.
       if (!(await signedOutByHand())) await latest.current.signInWithBiometric()
     })().catch(() => undefined)
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [cameByLink])
 
   if (session) return <Redirect href={homeOf(session)} />
+
+  const toLogin = (email = lastEmail) => setStep({ name: 'login', email })
+  const toForgot = (email: string) => setStep({ name: 'forgot', email })
+  const toVerify = (email: string, password: string) => setStep({ name: 'verify', email, password, code: '' })
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
-        <View style={styles.brand}>
-          <Eyebrow>Süleyman Emre Arlı</Eyebrow>
-          <Text style={styles.wordmark}>KoçHub</Text>
-          <Text style={styles.tagline}>Fitness Koçluk Sistemi</Text>
-          <Body muted>Programların, kayıtların ve koçunla yazışmaların tek yerde.</Body>
-        </View>
+        <Brand large={step.name === 'welcome'} />
 
+        {step.name === 'welcome' ? (
+          <View style={{ gap: space.md }}>
+            <Button label="Giriş yap" onPress={() => toLogin()} />
+            <Button label="Kayıt ol" variant="secondary" onPress={() => setStep({ name: 'register' })} />
+          </View>
+        ) : null}
         {step.name === 'login' ? (
           <>
-            <Segmented
-              options={[
-                { value: 'member', label: 'Öğrenci' },
-                { value: 'coach', label: 'Koç' },
-              ]}
-              value={role}
-              onChange={setRole}
-            />
+            <Title>Giriş yap</Title>
             {biometric ? <Button label={`${biometric.name} ile gir`} variant="secondary" onPress={() => void signInWithBiometric()} /> : null}
             {biometricError ? <ErrorText>{biometricError}</ErrorText> : null}
-            <LoginForm role={role} onSignedIn={enter} onForgot={() => setStep({ name: 'forgot' })} />
+            <LoginForm initialEmail={step.email} onSignedIn={enter} onForgot={toForgot} onRegister={() => setStep({ name: 'register' })} onVerify={toVerify} />
           </>
         ) : null}
-        {step.name === 'forgot' ? <ForgotForm onSent={(email) => setStep({ name: 'reset', email })} onBack={() => setStep({ name: 'login' })} /> : null}
-        {step.name === 'reset' ? <ResetForm email={step.email} onSignedIn={enter} onBack={() => setStep({ name: 'login' })} /> : null}
+        {step.name === 'register' ? (
+          <RegisterForm onVerify={toVerify} onSignedIn={(opened, login) => enter({ role: 'member', ...opened }, login)} onLogin={() => toLogin()} onForgot={toForgot} />
+        ) : null}
+        {step.name === 'verify' ? <VerifyForm email={step.email} password={step.password} initialCode={step.code} onSignedIn={enter} onBack={() => toLogin(step.email)} /> : null}
+        {step.name === 'forgot' ? <ForgotForm initialEmail={step.email} onSent={(email) => setStep({ name: 'reset', email, code: '' })} onBack={() => toLogin(step.email)} /> : null}
+        {step.name === 'reset' ? <ResetForm email={step.email} initialCode={step.code} onSignedIn={enter} onBack={() => toLogin(step.email)} /> : null}
       </Screen>
     </KeyboardAvoidingView>
   )
 }
 
-function loginWith(login: SavedLogin): Promise<Session> {
-  const body = { email: login.email, password: login.password }
-  return login.role === 'member'
-    ? api<MemberSession>('/api/member/auth/login', { method: 'POST', body }).then((result) => ({ role: 'member' as const, ...result }))
-    : api<CoachSession>('/api/admin/auth/login', { method: 'POST', body }).then((result) => ({ role: 'coach' as const, ...result }))
+/** The mark and the name: large on the welcome step, one line above the forms. */
+function Brand({ large }: { large: boolean }) {
+  if (!large) {
+    return (
+      <View style={styles.brandRow}>
+        <Logo size={44} />
+        <Text style={styles.wordmarkSmall}>KoçHub</Text>
+      </View>
+    )
+  }
+  return (
+    <View style={styles.brand}>
+      <Logo size={132} />
+      <Text style={styles.wordmark}>KoçHub</Text>
+      <Text style={styles.tagline}>Fitness Koçluk Sistemi</Text>
+      <Text style={styles.pitch}>Programların, kayıtların ve koçunla yazışmaların tek yerde.</Text>
+    </View>
+  )
 }
 
 /** After a sign-in with the password, asks once whether to use Face ID / fingerprint from now on. */
@@ -127,135 +172,18 @@ async function offerBiometric(login: SavedLogin): Promise<void> {
   if (!(await shouldOfferBiometric())) return
   const name = await biometricName()
   await new Promise<void>((resolve) => {
-    Alert.alert(`${name} ile giriş`, `Bir dahaki sefere şifre yazmadan ${name} ile girmek ister misin? Profil'den kapatabilirsin.`, [
+    Alert.alert(`${name} ile giriş`, `Bundan sonra uygulamayı ${name} ile açmak ister misin? Profil'den kapatabilirsin.`, [
       { text: 'Şimdi değil', style: 'cancel', onPress: () => void declineBiometric().finally(resolve) },
       { text: 'Aç', onPress: () => void saveBiometricLogin(login).catch(() => undefined).finally(resolve) },
     ])
   })
 }
 
-function LoginForm({ role, onSignedIn, onForgot }: { role: Role; onSignedIn: (session: Session) => Promise<void>; onForgot: () => void }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async () => {
-    if (!email.trim() || !password) {
-      setError('E-posta ve şifreni yaz.')
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      const login: SavedLogin = { role, email: email.trim(), password }
-      const next = await loginWith(login)
-      await offerBiometric(login)
-      await onSignedIn(next)
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Giriş yapılamadı.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <View style={styles.form}>
-      <Field label="E-posta" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" />
-      <Field label="Şifre" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={() => void submit()} />
-      {error ? <ErrorText>{error}</ErrorText> : null}
-      <Button label="Giriş yap" onPress={() => void submit()} busy={busy} />
-      {role === 'member' ? (
-        <>
-          <Button label="Şifremi unuttum" variant="ghost" onPress={onForgot} />
-          <Text style={styles.hint}>Hesabını koçun açar. İlk girişte "Şifremi unuttum" ile e-postana gelen kodla kendi şifreni belirle.</Text>
-        </>
-      ) : null}
-    </View>
-  )
-}
-
-function ForgotForm({ onSent, onBack }: { onSent: (email: string) => void; onBack: () => void }) {
-  const [email, setEmail] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async () => {
-    if (!email.trim()) {
-      setError('E-posta adresini yaz.')
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      await api<void>('/api/member/auth/request-code', { method: 'POST', body: { email: email.trim() } })
-      onSent(email.trim())
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Kod gönderilemedi.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <View style={styles.form}>
-      <Title>Şifre belirle</Title>
-      <Body muted>E-posta adresini yaz; 6 haneli bir kod gönderelim. Kodla yeni şifreni belirlersin.</Body>
-      <Field label="E-posta" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-      {error ? <ErrorText>{error}</ErrorText> : null}
-      <Button label="Kod gönder" onPress={() => void submit()} busy={busy} />
-      <Button label="Girişe dön" variant="ghost" onPress={onBack} />
-    </View>
-  )
-}
-
-function ResetForm({ email, onSignedIn, onBack }: { email: string; onSignedIn: (session: Session) => Promise<void>; onBack: () => void }) {
-  const [code, setCode] = useState('')
-  const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async () => {
-    if (!/^\d{6}$/.test(code.trim())) {
-      setError('E-postana gelen 6 haneli kodu yaz.')
-      return
-    }
-    if (!isStrongPassword(password)) {
-      setError(PASSWORD_RULES_MESSAGE)
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      const result = await api<MemberSession>('/api/member/auth/reset-password', {
-        method: 'POST',
-        body: { email, code: code.trim(), newPassword: password },
-      })
-      await onSignedIn({ role: 'member', ...result })
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Şifre belirlenemedi.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <View style={styles.form}>
-      <Title>Kodu gir</Title>
-      <Body muted>{email} adresine gelen 6 haneli kodu ve yeni şifreni yaz.</Body>
-      <Field label="Kod" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" />
-      <Field label="Yeni şifre (en az 8 karakter; büyük, küçük harf, rakam ve özel karakter)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
-      {error ? <ErrorText>{error}</ErrorText> : null}
-      <Button label="Şifreyi kaydet ve gir" onPress={() => void submit()} busy={busy} />
-      <Button label="Girişe dön" variant="ghost" onPress={onBack} />
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
-  brand: { gap: space.sm, paddingTop: space.xxl, paddingBottom: space.lg },
-  wordmark: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 44, fontWeight: '900', letterSpacing: -1, lineHeight: 48 },
-  tagline: { color: colors.primary, fontSize: 16, fontWeight: '800', marginTop: -space.xs },
-  form: { gap: space.lg },
-  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center' },
+  brand: { alignItems: 'center', gap: space.sm, paddingTop: 72, paddingBottom: space.xxl },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.md },
+  wordmark: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 48, fontWeight: '900', letterSpacing: -1, lineHeight: 54, marginTop: space.md },
+  wordmarkSmall: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 24, fontWeight: '900', letterSpacing: -0.5 },
+  tagline: { color: colors.primary, fontSize: 16, fontWeight: '800', marginTop: -space.xs, marginBottom: space.sm },
+  pitch: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, textAlign: 'center', maxWidth: 300 },
 })

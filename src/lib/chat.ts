@@ -1,3 +1,4 @@
+import type { Outgoing } from '@/lib/outbox'
 import type { Message, MessageSender } from '@/types/message'
 
 /** "14:05" in Istanbul time. */
@@ -23,12 +24,14 @@ export function bodyOf(message: Pick<Message, 'body' | 'attachment'>): string {
 export type ChatRow =
   | { kind: 'day'; key: string; day: string }
   | { kind: 'message'; key: string; message: Message; mine: boolean; seen: boolean }
+  /** One of mine that is still on its way, or could not be sent. */
+  | { kind: 'outgoing'; key: string; entry: Outgoing }
 
 /**
  * The thread as rows to draw, oldest first: a day separator before each new day, and "Görüldü" under the newest of
- * my messages the other side has read.
+ * my messages the other side has read. What is still on its way stands at the end.
  */
-export function chatRows(messages: Message[], me: MessageSender): ChatRow[] {
+export function chatRows(messages: Message[], me: MessageSender, outgoing: readonly Outgoing[] = []): ChatRow[] {
   const sorted = [...messages].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const lastSeenMine = [...sorted].reverse().find((message) => message.sender === me && message.readAt)
   const rows: ChatRow[] = []
@@ -40,6 +43,14 @@ export function chatRows(messages: Message[], me: MessageSender): ChatRow[] {
       previousDay = day
     }
     rows.push({ kind: 'message', key: message.id, message, mine: message.sender === me, seen: message.id === lastSeenMine?.id })
+  }
+  for (const entry of outgoing) {
+    const day = dayOf(entry.at)
+    if (previousDay === null || day > previousDay) {
+      rows.push({ kind: 'day', key: `day-${day}`, day })
+      previousDay = day
+    }
+    rows.push({ kind: 'outgoing', key: entry.key, entry })
   }
   return rows
 }

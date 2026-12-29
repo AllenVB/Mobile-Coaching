@@ -8,7 +8,7 @@ import { ErrorText, Loading } from '@/components/ui'
 import { VoiceNote, VoiceRecorder } from '@/components/Voice'
 import { MAX_MESSAGE_LENGTH, attachmentPath, bodyOf, captionOf, chatRows, dayLabel, timeText } from '@/lib/chat'
 import { pickPhoto } from '@/lib/photoFile'
-import { useSendAttachment } from '@/lib/queries'
+import { useOutbox, useSendAttachment } from '@/lib/queries'
 import { colors, radius, space } from '@/lib/theme'
 import { todayIso } from '@/lib/workout'
 import type { Message, MessageSender } from '@/types/message'
@@ -22,9 +22,6 @@ export function Chat({
   me,
   loading,
   error,
-  onSend,
-  sending,
-  sendError,
   emptyText,
   keyboardOffset = 0,
   memberId,
@@ -35,9 +32,6 @@ export function Chat({
   me: MessageSender
   loading: boolean
   error: string | null
-  onSend: (body: string, done: () => void) => void
-  sending: boolean
-  sendError: string | null
   emptyText: string
   keyboardOffset?: number
   /** The member's id when the coach is writing; the member's own thread otherwise. */
@@ -52,6 +46,7 @@ export function Chat({
   const [menuOpen, setMenuOpen] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)
   const attachment = useSendAttachment(memberId)
+  const outbox = useOutbox(memberId)
 
   const sendPhoto = async (source: 'camera' | 'library') => {
     setMenuOpen(false)
@@ -65,12 +60,13 @@ export function Chat({
   }
   const today = todayIso()
   // Inverted list: the newest row first, drawn at the bottom.
-  const rows = useMemo(() => chatRows(messages ?? [], me).reverse(), [messages, me])
-  const canSend = draft.trim().length > 0 && !sending
+  const rows = useMemo(() => chatRows(messages ?? [], me, outbox.outgoing).reverse(), [messages, me, outbox.outgoing])
+  const canSend = draft.trim().length > 0
 
   const send = () => {
     if (!canSend) return
-    onSend(draft.trim(), () => setDraft(''))
+    outbox.send(draft.trim())
+    setDraft('')
   }
 
   return (
@@ -98,6 +94,26 @@ export function Chat({
         renderItem={({ item }) =>
           item.kind === 'day' ? (
             <Text style={styles.day}>{dayLabel(item.day, today)}</Text>
+          ) : item.kind === 'outgoing' ? (
+            <View style={[styles.bubbleRow, styles.right]}>
+              <View style={[styles.bubble, styles.mine, { opacity: 0.6 }]}>
+                <Text style={[styles.body, { color: colors.canvas }]}>{item.entry.body}</Text>
+                {item.entry.status === 'sending' ? <Text style={[styles.time, { color: 'rgba(10, 8, 7, 0.6)' }]}>Gönderiliyor…</Text> : null}
+              </View>
+              {item.entry.status === 'failed' ? (
+                <View style={styles.failed}>
+                  <Text accessibilityRole="alert" style={styles.failedText}>{item.entry.error ?? 'Gönderilemedi.'}</Text>
+                  <View style={styles.failedActions}>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Mesajı sil" onPress={() => outbox.discard(item.entry)} hitSlop={6} style={styles.failedAction}>
+                      <Text style={styles.failedText}>Sil</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Mesajı tekrar gönder" onPress={() => outbox.retry(item.entry)} hitSlop={6} style={styles.failedAction}>
+                      <Text style={styles.retry}>Tekrar dene</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : null}
+            </View>
           ) : (
             <View style={[styles.bubbleRow, item.mine ? styles.right : styles.left]}>
               <View style={[styles.bubble, item.mine ? styles.mine : styles.theirs]}>
@@ -117,9 +133,9 @@ export function Chat({
           )
         }
       />
-      {sendError || attachError || attachment.isError ? (
+      {attachError || attachment.isError ? (
         <View style={{ paddingHorizontal: space.lg }}>
-          <ErrorText>{sendError ?? attachError ?? attachment.error?.message}</ErrorText>
+          <ErrorText>{attachError ?? attachment.error?.message}</ErrorText>
         </View>
       ) : null}
       {composerTools ? composerTools(draft, setDraft) : null}
@@ -210,6 +226,11 @@ const styles = StyleSheet.create({
   empty: { padding: space.xl, transform: [{ scaleY: -1 }] },
   emptyText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center', lineHeight: 20 },
   day: { alignSelf: 'center', color: colors.textMuted, fontSize: 12, fontWeight: '700', marginVertical: space.sm },
+  failed: { alignItems: 'flex-end' },
+  failedActions: { flexDirection: 'row', gap: space.lg },
+  failedAction: { minHeight: 32, justifyContent: 'center' },
+  failedText: { color: colors.error, fontSize: 12, textAlign: 'right' },
+  retry: { color: colors.primary, fontSize: 13, fontWeight: '800' },
   bubbleRow: { maxWidth: '82%', gap: 2 },
   left: { alignSelf: 'flex-start' },
   // No alignItems here: a flex-end child sizes to its content and a long link would overflow the bubble.

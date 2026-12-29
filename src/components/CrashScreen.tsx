@@ -1,10 +1,13 @@
 import type { ErrorBoundaryProps } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/Text'
 import { Button } from '@/components/ui'
 import { reportCrash } from '@/lib/crashReporter'
+import { answerStore } from '@/lib/phoneStore'
+import { forgetAnswers } from '@/lib/queryCache'
 import { colors, space } from '@/lib/theme'
 
 /**
@@ -14,6 +17,10 @@ import { colors, space } from '@/lib/theme'
 export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     void reportCrash(error)
+    // A failure at start-up would otherwise stay hidden behind the phone's start-up picture.
+    void SplashScreen.hideAsync().catch(() => undefined)
+    // If a kept answer is what the screen cannot draw, the next opening must not start from it again.
+    void forgetAnswers(answerStore).catch(() => undefined)
   }, [error])
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={styles.content}>
