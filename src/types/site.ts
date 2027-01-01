@@ -38,8 +38,16 @@ export interface LegalDocument {
   updatedAt: string | null
 }
 
+/** Where the app is downloaded; null leaves the button out. */
+export interface SiteAppLinks {
+  ios: string | null
+  android: string | null
+}
+
 export interface AdminSiteSettings {
   social: SiteSocial
+  /** Missing on a server from before the links. */
+  app?: SiteAppLinks
   stats: SiteStat[] | null
   legal: LegalDocument[]
 }

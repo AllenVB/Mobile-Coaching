@@ -11,6 +11,42 @@ export type TrackingPart = 'antrenman' | 'kas' | 'beslenme' | 'haftalik' | 'olcu
 
 const TRACKING_PARTS: readonly string[] = ['antrenman', 'kas', 'beslenme', 'haftalik', 'olcum', 'veriler', 'foto', 'form', 'analiz', 'degisim'] satisfies TrackingPart[]
 
+/** Takip under five headings; each opens on its first part. */
+export const TRACKING_GROUPS: { value: string; label: string; parts: { value: TrackingPart; label: string }[] }[] = [
+  {
+    value: 'antrenman',
+    label: 'Antrenman',
+    parts: [
+      { value: 'antrenman', label: 'Kayıtlar' },
+      { value: 'kas', label: 'Kas haritası' },
+      { value: 'form', label: 'Form videoları' },
+    ],
+  },
+  { value: 'beslenme', label: 'Beslenme', parts: [{ value: 'beslenme', label: 'Beslenme' }] },
+  {
+    value: 'olcum',
+    label: 'Ölçüm',
+    parts: [
+      { value: 'olcum', label: 'Kilo ve ölçü' },
+      { value: 'foto', label: 'Fotoğraflar' },
+      { value: 'degisim', label: 'Değişimler' },
+    ],
+  },
+  { value: 'haftalik', label: 'Haftalık', parts: [{ value: 'haftalik', label: 'Haftalık' }] },
+  {
+    value: 'analiz',
+    label: 'Analiz',
+    parts: [
+      { value: 'analiz', label: 'Analiz' },
+      { value: 'veriler', label: 'Tüm veriler' },
+    ],
+  },
+]
+
+export function groupOf(part: TrackingPart) {
+  return TRACKING_GROUPS.find((group) => group.parts.some((entry) => entry.value === part)) ?? TRACKING_GROUPS[0]
+}
+
 /** Where a `?sekme=` link opens the file: a tracking part ("haftalik") opens Takip on that part. */
 export function studentSectionOf(sekme?: string): { section: StudentSection; part: TrackingPart } {
   if (sekme && TRACKING_PARTS.includes(sekme)) return { section: 'takip', part: sekme as TrackingPart }

@@ -1,5 +1,5 @@
 import { decimalText } from '@/lib/tracking'
-import { FIGURES, type FigureKey, type MonthlyRecord } from '@/types/monthlyRecord'
+import { FIGURES, type MonthlyRecord } from '@/types/monthlyRecord'
 import { MEASURE_FIELDS, type MeasureKey, type Measurement } from '@/types/measurement'
 
 /**
@@ -23,31 +23,31 @@ export interface TrendSeries {
 /** dd.mm from yyyy-mm-dd. */
 const dayLabel = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`
 
-/** One series per measure the member actually entered, oldest first; weight first. */
-export function measurementSeries(rows: readonly Measurement[]): TrendSeries[] {
-  const sorted = [...rows].sort((a, b) => a.measuredOn.localeCompare(b.measuredOn))
-  return MEASURE_FIELDS.map((field) => ({
-    key: field.key,
-    label: field.label,
-    unit: field.unit,
-    points: sorted
-      .filter((row) => row[field.key as MeasureKey] !== null)
-      .map((row) => ({ label: dayLabel(row.measuredOn), value: Number(row[field.key as MeasureKey]) })),
-  })).filter((series) => series.points.length > 0)
-}
-
-/** The monthly table's figures as series, height left out (it does not change). */
-export function monthlySeries(records: readonly MonthlyRecord[]): TrendSeries[] {
-  const sorted = [...records].sort((a, b) => a.recordedOn.localeCompare(b.recordedOn))
+/**
+ * One series per figure, oldest first, out of both places a figure can come from: the weight entered on its own (older
+ * entries also carry sizes) and the table of measures. On one day the table wins. Height is left out: it does not change.
+ */
+export function bodySeries(measurements: readonly Measurement[], records: readonly MonthlyRecord[]): TrendSeries[] {
   return FIGURES.filter((figure) => figure.key !== 'heightCm')
-    .map((figure) => ({
-      key: figure.key,
-      label: figure.label.replace(' Çevresi', ''),
-      unit: figure.unit,
-      points: sorted
-        .filter((record) => record[figure.key as FigureKey] !== null)
-        .map((record) => ({ label: `${record.recordedOn.slice(8, 10)}.${record.recordedOn.slice(5, 7)}`, value: Number(record[figure.key as FigureKey]) })),
-    }))
+    .map((figure) => {
+      const byDay = new Map<string, number>()
+      if (MEASURE_FIELDS.some((field) => field.key === figure.key)) {
+        for (const row of measurements) {
+          const value = row[figure.key as MeasureKey]
+          if (value !== null && value !== undefined) byDay.set(row.measuredOn, Number(value))
+        }
+      }
+      for (const record of records) {
+        const value = record[figure.key]
+        if (value !== null) byDay.set(record.recordedOn, Number(value))
+      }
+      return {
+        key: figure.key as string,
+        label: figure.label.replace(' Çevresi', ''),
+        unit: figure.unit,
+        points: [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, value]) => ({ label: dayLabel(day), value })),
+      }
+    })
     .filter((series) => series.points.length > 0)
 }
 

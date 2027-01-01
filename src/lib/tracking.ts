@@ -1,5 +1,6 @@
 import { parseFigure, FIGURES, MAX_PER_MONTH, formatDay, formatPeriod, type FigureKey, type MonthlyRecord, type MonthlyRecordInput } from '@/types/monthlyRecord'
 import { todayIso } from '@/lib/workout'
+import { CHECK_IN_SCALES } from '@/types/checkIn'
 
 /**
  * Weeks, months and the checks of the member's tracking forms, as the website does them
@@ -38,11 +39,6 @@ export function weekEnd(start: string): string {
   return shift(start, 6)
 }
 
-/** The day a week's weight is recorded on: today for the current week, otherwise the week's last day. */
-export function weighInDate(week: WeekRange, today: string = todayIso()): string {
-  return week.end > today ? today : week.end
-}
-
 /** "24 Kasım – 30 Kasım 2026" */
 export function formatWeek(week: WeekRange): string {
   const fmt = (iso: string, withYear: boolean) =>
@@ -55,33 +51,31 @@ export function formatWeek(week: WeekRange): string {
   return `${fmt(week.start, false)} – ${fmt(week.end, true)}`
 }
 
-export interface WeeklyCheckDraft {
-  weight: string
-  diet: string
-}
+/** The weekly form's four scores; null while not picked. */
+export type WeeklyScores = Record<(typeof CHECK_IN_SCALES)[number]['key'], number | null>
 
-/** The weekly form's own checks; the 1–5 answers cannot be wrong, they are picked. */
-export function validateWeeklyCheck(draft: WeeklyCheckDraft): { weightKg: number; dietAdherencePercent: number | null } | { error: string } {
-  const weight = parseFigure(draft.weight)
-  if (weight === null || weight === 'invalid' || weight < 30 || weight > 300) {
-    return { error: 'Seçtiğin haftanın kilosunu 30 ile 300 kg arasında gir.' }
-  }
-  const dietText = draft.diet.trim()
-  const diet = dietText === '' ? null : Number(dietText.replace(',', '.'))
-  if (diet !== null && !(Number.isFinite(diet) && diet >= 0 && diet <= 100)) {
+/** The week as it is sent: every score picked by the member, the diet percentage optional. Nothing is filled in for them. */
+export function validateWeeklyCheck(scores: WeeklyScores, diet: string): { scores: Record<keyof WeeklyScores, number>; dietAdherencePercent: number | null } | { error: string } {
+  const missing = CHECK_IN_SCALES.filter((scale) => scores[scale.key] === null)
+  if (missing.length > 0) return { error: `${missing.map((scale) => scale.label).join(', ')} için 1 ile 5 arasında bir puan seç.` }
+  const dietText = diet.trim()
+  const percent = dietText === '' ? null : Number(dietText.replace(',', '.'))
+  if (percent !== null && !(Number.isFinite(percent) && percent >= 0 && percent <= 100)) {
     return { error: 'Beslenmeye uyum 0 ile 100 arasında olmalı.' }
   }
-  return { weightKg: weight, dietAdherencePercent: diet === null ? null : Math.round(diet) }
+  return { scores: scores as Record<keyof WeeklyScores, number>, dietAdherencePercent: percent === null ? null : Math.round(percent) }
+}
+
+/** A weight typed by hand, in the range the server takes; null otherwise. */
+export function parseWeight(text: string): number | null {
+  const weight = parseFigure(text)
+  if (weight === null || weight === 'invalid' || weight < 30 || weight > 300) return null
+  return Math.round(weight * 10) / 10
 }
 
 /** "2026-12" for the month of `today`. */
 export function monthOf(today: string = todayIso()): string {
   return today.slice(0, 7)
-}
-
-/** How many tables a month already holds. */
-export function countInMonth(existing: readonly Pick<MonthlyRecord, 'period'>[], period: string): number {
-  return existing.filter((row) => row.period === period).length
 }
 
 /** "Aralık 2026" */
@@ -97,12 +91,13 @@ export function emptyMonthlyDraft(): MonthlyDraft {
 
 /**
  * A body table: every figure is optional but at least one is needed. A day that already has a table is refused, and
- * so is a fifth table in one month (a saved table can only be corrected by the coach); the server checks the same.
+ * so is a day for which the month has no check left (`checks`: the days with a weight or a table); the server checks the same.
  */
 export function validateMonthly(
   date: string,
   draft: MonthlyDraft,
-  existing: readonly Pick<MonthlyRecord, 'period' | 'recordedOn'>[],
+  existing: readonly Pick<MonthlyRecord, 'recordedOn'>[],
+  checks: readonly string[],
   today: string = todayIso(),
 ): { input: MonthlyRecordInput } | { error: string } {
   if (!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date)) return { error: 'Ölçümü yaptığın günü seç.' }
@@ -110,8 +105,8 @@ export function validateMonthly(
   if (existing.some((row) => row.recordedOn === date)) {
     return { error: `${formatDay(date)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçuna yaz.` }
   }
-  if (countInMonth(existing, date.slice(0, 7)) >= MAX_PER_MONTH) {
-    return { error: `${formatPeriod(date.slice(0, 7))} için en fazla ${MAX_PER_MONTH} kayıt girilebilir. Düzeltme için koçuna yaz.` }
+  if (!checks.includes(date) && checks.filter((day) => day.startsWith(date.slice(0, 7))).length >= MAX_PER_MONTH) {
+    return { error: `${formatPeriod(date.slice(0, 7))} için en fazla ${MAX_PER_MONTH} kontrol olabilir; kontroller 2 haftada bir yapılır.` }
   }
   const input = { recordedOn: date } as MonthlyRecordInput
   let filled = 0

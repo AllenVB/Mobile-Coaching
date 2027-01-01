@@ -132,11 +132,15 @@ Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığı
 - [ ] Planlarım → PDF olarak paylaş (paylaşım penceresi açılıyor, PDF düzgün).
 - [ ] iPhone: seti ✓ ile bitir, ekranı kilitle → kilit ekranında (ve Dynamic Island'da) geri sayım; bitince "Dinlenme bitti"; uygulamaya dönünce kayboluyor.
 - [ ] ✓ hafif, yeni rekor belirgin titreşim veriyor.
+- [ ] Antrenmanı bitir → özet ekranı (süre, rekorlar, geçen sefere göre fark, seri). "Hikâyende paylaş" → paylaşım penceresi
+      açılıyor, kart 1080×1920 ve yazı tipi uygulamadakiyle aynı.
 - [ ] **Uçak modu:** mesaj yaz → "Tekrar dene" ile duruyor; uçak modunu kapatıp dokununca bir kez gidiyor.
 - [ ] **Uçak modu:** antrenman kaydet → "bekliyor" görünüyor; uçak modunu kapat → kendiliğinden gönderiliyor.
 
 **Ölçüm ve fotoğraf**
-- [ ] Haftalık takip gönder; aylık ölçüm gir.
+- [ ] Ölçüm → kilo − / + ile tek dokunuşta kaydediliyor; 14 gün dolmadan ikinci kontrol alınmıyor (ayda en çok 3).
+- [ ] Haftalık takip gönder; aynı haftayı yeniden açınca puanlar ve not dolu geliyor, son 1 ayın ortalaması görünüyor.
+- [ ] Fotoğraf: her poz tek tek kaydediliyor; aynı pozun ilk ve son hali yan yana.
 - [ ] İlerleme fotoğrafı kameradan ve galeriden; öğün fotoğrafı (Planlarım → "+").
 
 **Mesajlar**
@@ -154,7 +158,8 @@ Her maddede sorun çıkarsa ekran görüntüsü + telefon modeli + ne yaptığı
 - [ ] Çıkış: tekrar girişte eski kullanıcının verisi görünmüyor.
 
 **Koç hesabı**
-- [ ] Panel, Dikkat listesi, öğrenci dosyası (Takip → Kas dahil), plan düzenleme, şablonlar.
+- [ ] Panel (Dikkat en üstte), öğrenci dosyası (Özet → "Son 1 haftada ne değişti", Takip'in 5 başlığı), plan düzenleme, şablonlar.
+- [ ] Yanıt sırası: mesaj, form ve takip tek listede; yanıtlayınca sıradakine geçiyor, "Sonraya bırak" sona atıyor.
 - [ ] Antrenmana tepki/yorum, hazır cevap, zamanlı mesaj, toplu duyuru.
 - [ ] Koçun telefon bildirimi: öğrenci mesaj atınca koçun telefonuna bildirim geliyor.
 
@@ -190,18 +195,18 @@ Mağazadaki eski (Capacitor) uygulamanın kullanıcıları bu sürümü güncell
 uydurma bir öğrenciyle ("Mert Kaya", `mert.kaya@example.com`) çekildi; hiçbirinde gerçek kişi, e-posta ya da telefon yok.
 Önerilen sıra (dosya adındaki numara):
 
-| # | Ekran | Ne gösteriyor |
+| # | Ekran | Üstündeki başlık |
 |---|---|---|
-| 01 | Ana Menü | Dinlenme sayacı, 3D kas figürü, bugünün antrenmanı ve kalorisi, haftanın antrenmanları |
-| 02 | Planlarım | Koçun hazırladığı 3 günlük program, geçmiş, gelişim kayıtları, kendi programların |
-| 03 | Antrenman kaydı | Set set giriş, ✓ ile dinlenme sayacı, yük önerisi, geçen sefer |
-| 04 | Kas haritam | Haftalık hedefe göre renklenen 3D kas haritası ve özet |
-| 05 | Gelişim kayıtlarım | Hareket başına tahmini 1RM ve yeni rekorlar |
-| 06 | Ölçümlerim | Kilo ve ölçü grafiği, haftalık takip formu |
-| 07 | Beslenme kaydı | Günlük kalori, makro ve su; hedefe kalan |
-| 08 | Mesajlar | Koçla yazışma (yazı, fotoğraf, sesli mesaj) |
-| 09 | Hesapla | Kalori, protein ve 1RM hesaplayıcıları |
-| 10 | Koç: öğrenci dosyası | Koçun gördüğü özet (istersen çıkar; öğrenciler için gereksiz olabilir) |
+| 01 | Ana Menü | "Bugün ne yapacağın tek ekranda" |
+| 02 | Planlarım | "Koçunun programı hep cebinde" |
+| 03 | Antrenman kaydı | "Setini kaydet, dinlenme başlasın" |
+| 04 | Antrenman özeti | "Rekorlarını anında gör" |
+| 05 | Paylaşım kartı | "Antrenmanını hikâyende paylaş" |
+| 06 | Kas haritam | "Kaslarını 3D takip et" |
+| 07 | Gelişim kayıtlarım | "Güçlendiğini grafikte gör" |
+| 08 | Ölçüm | "Kilonu saniyede gir" |
+| 09 | Beslenme kaydı | "Kalori ve makron kontrol altında" |
+| 10 | Mesajlar | "Koçun bir mesaj uzağında" |
 
 Notlar:
 - Görüntülerde telefonun üst durum çubuğu (saat, pil) yok; Apple bunu şart koşmaz.
@@ -235,13 +240,15 @@ ANTRENMAN
 • Koçunun hazırladığı programı gün gün gör, hareketlerin görselini ve videosunu aç.
 • Setleri kilo ve tekrarla kaydet; ✓ ile seti bitir, dinlenme sayacı kendiliğinden başlasın; iPhone'da kilit ekranında geri saysın.
 • Geçen seferki kilolarını gör, bugün için yük önerisi al.
+• Bitirince özetini gör: süre, rekorlar, geçen sefere göre fark ve haftalık serin. İstersen kartını hikâyende paylaş.
 • İnternet yokken de kaydet; bağlantı gelince kendiliğinden gönderilir.
 • Kendi programlarını koçunun hareket listesinden oluştur.
 
 GELİŞİM
 • 3D kas haritası: hangi kasın haftalık hedefe ulaştığını, hangisinin geride kaldığını renklerle gör.
 • Her hareket için tahmini 1 tekrar maksimumu ve yeni rekorlar.
-• Kilo ve vücut ölçüsü grafikleri, haftalık takip formu, ilerleme fotoğrafları.
+• İki haftada bir kilo ve ölçü kontrolü, grafikler, haftalık takip formu.
+• İlerleme fotoğraflarında ilk ve son halin yan yana.
 
 BESLENME
 • Koçunun beslenme planı, günlük kalori, makro ve su hedefi.
@@ -276,6 +283,8 @@ Uygulama baştan yenilendi:
 • Sesli ve fotoğraflı mesaj, randevu
 • İnternet yokken kayıt, Face ID ile giriş
 • Uygulamadan kayıt, kilit ekranında dinlenme sayacı, haftalık seri
+• Antrenman özeti ve hikâyede paylaşım kartı
+• İlk ve son fotoğraf yan yana, kilo tek dokunuşla
 ```
 
 **Adresler:**
@@ -335,7 +344,10 @@ Health data (weight, measurements, photos) is processed only with the client's e
 
 ## 14. Sunucu tarafı
 
-- **Bu sürümden önce sunucuyu güncelle:** uzayan oturum, e-postadaki "Uygulamada aç" ve `/uygulama` sayfası sunucudan gelir.
+- **Bu sürümden önce sunucuyu güncelle:** uzayan oturum, e-postadaki "Uygulamada aç", `/uygulama` sayfası, 2 haftada bir
+  kontrol kuralı ve koçun yanıt sırası sunucudan gelir.
+- **Uygulama yayına girince** App Store bağlantısını koç hesabında Site → İçerik → Uygulama bağlantıları'na yapıştır; site ana
+  sayfasında, üye ana sayfasında ve altbilgide indirme düğmesi o zaman görünür. Boşken hiçbir yerde görünmez.
 - Koçun telefon bildirimi sunucuda canlıda (s2000Coaching #108); `/api/admin/push/config` bayrağı sunucudaki APNs/FCM
   ayarlarına bağlı.
 - Eski Capacitor sürümünü zorla güncelletmek istersen sunucuda `MIN_CLIENT_VERSION`'ı yeni derleme numarasına çek

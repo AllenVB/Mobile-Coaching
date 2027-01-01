@@ -18,13 +18,14 @@ import { SystemNote } from '@/components/SystemNote'
 import { exercisesOf } from '@/lib/plan'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { phoneStore } from '@/lib/phoneStore'
-import { useSaveWorkout, useTrainingPlan, useWorkoutLogs } from '@/lib/queries'
+import { useSaveWorkout, useTrainingPlan, useTrainingStats, useWorkoutLogs } from '@/lib/queries'
 import { completeSet, isSetDone, setFill, volumeChangeText, workoutProgress } from '@/lib/setEntry'
 import { upper } from '@/lib/text'
 import { SET_TONE_COLORS, setToneOf } from '@/lib/setTone'
 import { colors, radius, space } from '@/lib/theme'
 import { buildWorkout, copyWeights, dateLabel, kgText, previousSets, previousText, seedCells, shiftDay, shortDate, todayIso, type Cell } from '@/lib/workout'
 import { draftStillWanted, fitDraft, isBlank, readDraft, removeDraft, signatureOf, writeDraft } from '@/lib/workoutDraft'
+import { keepResult, workoutResult, type WorkoutClock } from '@/lib/workoutResult'
 import type { PlanDay, SetType, WorkoutLog } from '@/types/training'
 
 /**
@@ -97,7 +98,7 @@ export default function LogWorkout() {
         {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
         {logs.isError && !pastLogs ? <ErrorText>{logs.error.message}</ErrorText> : null}
         {!finding && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
-        {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={pastLogs} onRest={(seconds) => setRest({ id: Date.now(), seconds })} /> : null}
+        {day && pastLogs ? <Logger key={`${day.id}|${date}`} day={day} plannedDays={days.length} date={date} existing={existing} logs={pastLogs} onRest={(seconds) => setRest({ id: Date.now(), seconds })} /> : null}
       </ScrollView>
       {day ? (
         <View style={styles.restBar}>
@@ -120,8 +121,10 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
 
 type SaveState = { kind: 'idle' } | { kind: 'sent'; at: number } | { kind: 'queued' } | { kind: 'failed' }
 
-function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: string; existing?: WorkoutLog; logs: WorkoutLog[]; onRest: (seconds: number | null) => void }) {
+function Logger({ day, plannedDays, date, existing, logs, onRest }: { day: PlanDay; plannedDays: number; date: string; existing?: WorkoutLog; logs: WorkoutLog[]; onRest: (seconds: number | null) => void }) {
   const save = useSaveWorkout()
+  // Already asked for on this screen, the records of earlier programmes are there by the time it is finished.
+  const stats = useTrainingStats()
   const { session } = useAuth()
   const memberId = session?.role === 'member' ? session.member.id : null
   const [cells, setCells] = useState<Record<string, Cell[]>>(() => seedCells(day, existing))
@@ -137,6 +140,8 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
   latest.current = { cells, note }
   const sent = useRef<string | null>(null)
   const finishing = useRef(false)
+  // First and last set of a workout done now, for its length; a past day's has none.
+  const clock = useRef<WorkoutClock | null>(null)
   // What is on its way to the server: leaving fires more than one event, and one send is enough.
   const sending = useRef<string | null>(null)
 
@@ -153,6 +158,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
         setCells(fitDraft(day, draft.cells))
         setNote(draft.note)
         sent.current = draft.sentSignature
+        clock.current = draft.clock ?? null
         if (draft.sentSignature !== null) setSaveState({ kind: 'sent', at: draft.savedAt })
       })
       .catch(() => undefined)
@@ -173,7 +179,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
         void removeDraft(phoneStore, memberId, day.id, date).catch(() => undefined)
         return
       }
-      void writeDraft(phoneStore, memberId, day.id, date, { cells, note, savedAt: Date.now(), sentSignature: sent.current }).catch(() => undefined)
+      void writeDraft(phoneStore, memberId, day.id, date, { cells, note, savedAt: Date.now(), sentSignature: sent.current, clock: clock.current }).catch(() => undefined)
     }, 400)
     return () => clearTimeout(timer)
   }, [cells, note, restored, memberId, day.id, date])
@@ -198,7 +204,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
         sent.current = signature
         setSaveState({ kind: 'sent', at: Date.now() })
         if (memberId) {
-          void writeDraft(phoneStore, memberId, day.id, date, { ...latest.current, savedAt: Date.now(), sentSignature: signature }).catch(() => undefined)
+          void writeDraft(phoneStore, memberId, day.id, date, { ...latest.current, savedAt: Date.now(), sentSignature: signature, clock: clock.current }).catch(() => undefined)
         }
       })
       .catch(() => setSaveState({ kind: 'failed' }))
@@ -226,7 +232,14 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
 
   if (items.length === 0) return <Empty title="Bu güne henüz hareket eklenmedi" />
 
+  const setWritten = () => {
+    if (date !== todayIso()) return
+    const now = Date.now()
+    clock.current = { startedAt: clock.current?.startedAt ?? now, lastSetAt: now }
+  }
+
   const change = (exerciseId: string, index: number, patch: Partial<Cell>) => {
+    if (patch.reps && !isSetDone(cells[exerciseId][index])) setWritten()
     // A warning about a box goes once the member starts fixing it.
     setError(null)
     setCells((current) => ({ ...current, [exerciseId]: current[exerciseId].map((cell, at) => (at === index ? { ...cell, ...patch } : cell)) }))
@@ -244,9 +257,9 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
       onSuccess: ({ queued }) => {
         tapSuccess()
         if (memberId) void removeDraft(phoneStore, memberId, day.id, date).catch(() => undefined)
-        // Offline: the workout waits on the phone; Kayıtlarım says so until it has gone.
-        if (queued) inform('İnternet yok', 'Antrenmanın telefonda saklandı; bağlantı gelince kendiliğinden gönderilecek.')
-        router.replace('/gecmis/antrenman')
+        // Offline too: the workout waits on the phone, and the summary says so.
+        keepResult(workoutResult({ day, date, cells, logs, stats: stats.data, clock: clock.current, plannedDays, today: todayIso(), queued }))
+        router.replace('/antrenman-ozeti')
       },
       onError: () => {
         finishing.current = false
@@ -362,6 +375,7 @@ function Logger({ day, date, existing, logs, onRest }: { day: PlanDay; date: str
                   return
                 }
                 setError(null)
+                setWritten()
                 // The set that first beats last time's best is felt in the hand; every other one is a light tap.
                 const now = bestCell(completeSet(row, index, fill))
                 const beats = (cell: typeof now) => cell !== null && before !== null && cell.estimateKg > before.estimateKg

@@ -65,13 +65,16 @@ function useInvalidating<TInput, TResult>(keys: string[], send: (input: TInput) 
   })
 }
 
-/** The weekly form: the week's weight goes in as a measurement, the rest as the week's check-in. */
-export function useSaveWeeklyCheck() {
+/** The week's scores and note; the same week again replaces it. */
+export function useSaveCheckIn() {
   const request = useApi()
-  return useInvalidating(['check-ins', 'measurements'], async (input: { measurement: UpsertMeasurementInput; checkIn: UpsertCheckInInput }) => {
-    await request<Measurement>('/api/member/measurements', { method: 'POST', body: input.measurement })
-    return request<CheckIn>('/api/member/check-ins', { method: 'POST', body: input.checkIn })
-  })
+  return useInvalidating(['check-ins'], (body: UpsertCheckInInput) => request<CheckIn>('/api/member/check-ins', { method: 'POST', body }))
+}
+
+/** The weight of a day; the same day again replaces it. The server answers 409 when the month has no check left. */
+export function useSaveWeight() {
+  const request = useApi()
+  return useInvalidating(['measurements'], (body: UpsertMeasurementInput) => request<Measurement>('/api/member/measurements', { method: 'POST', body }))
 }
 
 /** A saved month cannot be changed or removed by the member; the server answers 409 for a second one. */

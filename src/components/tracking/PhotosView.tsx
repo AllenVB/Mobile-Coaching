@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
-import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
-import { confirmAction } from '@/lib/confirm'
+import { Body, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { tapSuccess } from '@/lib/haptics'
 import { pickPhoto, type PickedPhoto } from '@/lib/photoFile'
 import { missingPoses, monthLabel, photosByMonth } from '@/lib/tracking'
 import { useProgressPhotos, useUploadProgressPhoto } from '@/lib/trackingQueries'
@@ -14,112 +14,34 @@ import { colors, radius, space } from '@/lib/theme'
 import { todayIso } from '@/lib/workout'
 import { PHOTO_POSES, type PhotoPose } from '@/types/member'
 
+import { PhotoCompare } from './PhotoCompare'
+
 /**
- * The monthly set of five poses, as on the website: the member picks all five, presses Kaydet and confirms once. Saved
- * photos cannot be changed or deleted (only the coach can), and a pose already sent this month is not asked again.
+ * The monthly set of five poses, saved one by one: a picked photo is shown first and goes with its own Kaydet, so a set
+ * can be finished over several days. Saved photos cannot be changed or deleted (only the coach can), and a pose already
+ * sent this month is not asked again. Above it, the first and the newest photo of a pose side by side.
  */
 export function PhotosView() {
   const photos = useProgressPhotos()
-  const upload = useUploadProgressPhoto()
-  const [picked, setPicked] = useState<Partial<Record<PhotoPose, PickedPhoto>>>({})
-  const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
-  const [busyPose, setBusyPose] = useState<PhotoPose | null>(null)
 
   if (photos.isLoading) return <Loading />
   const missing = missingPoses(PHOTO_POSES, photos.data ?? [])
-  const complete = missing.length > 0 && missing.every(({ value }) => picked[value])
-
-  const choose = async (pose: PhotoPose, source: 'camera' | 'library') => {
-    setError(null)
-    setBusyPose(pose)
-    try {
-      // Same size and quality as the website sends (2400 px, 0.92).
-      const photo = await pickPhoto(source, 2400, 0.92)
-      if (photo) setPicked((old) => ({ ...old, [pose]: photo }))
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Fotoğraf alınamadı.')
-    } finally {
-      setBusyPose(null)
-    }
-  }
-
-  const save = async () => {
-    setError(null)
-    const takenOn = todayIso()
-    const stored: PhotoPose[] = []
-    try {
-      for (const { value } of missing) {
-        await upload.mutateAsync({ uri: picked[value]!.uri, takenOn, pose: value })
-        stored.push(value)
-      }
-      setPicked({})
-      setSaved(true)
-    } catch (cause) {
-      // Whatever went through is kept on the server; drop it here so a retry sends only the rest.
-      setPicked((old) => {
-        const next = { ...old }
-        stored.forEach((pose) => delete next[pose])
-        return next
-      })
-      setError(cause instanceof Error ? cause.message : 'Fotoğraflar yüklenemedi.')
-    }
-  }
+  const sent = PHOTO_POSES.length - missing.length
 
   return (
     <>
+      <PhotoCompare photos={photos.data ?? []} pathOf={(id) => `/api/member/photos/${id}/content`} />
       <Card style={{ gap: space.md }}>
-        <Text style={styles.heading}>{upper('Aylık fotoğraflar')}</Text>
+        <Text style={styles.heading}>{upper(`Bu ayın fotoğrafları (${sent} / ${PHOTO_POSES.length})`)}</Text>
         <Body muted>
-          Her ay 5 fotoğraf istiyoruz: aynı ışıkta ve mesafede, aynı sırayla. Beşini de seç, sonra Kaydet'e bas; kaydedilen
-          fotoğraflar değiştirilemez ve silinemez. Fotoğraflarını yalnızca sen ve koçun görebilir.
+          Ayda bir, aynı ışıkta ve mesafede. Her fotoğraf tek tek kaydedilir; hepsini aynı gün çekmen gerekmez. Kaydedilen
+          fotoğraf değiştirilemez. Fotoğraflarını yalnızca sen ve koçun görebilir.
         </Body>
-        {missing.length === 0 ? (
-          <Text style={styles.success}>Bu ayın 5 fotoğrafı yüklendi ✓ Sonraki set gelecek ay yüklenebilir.</Text>
-        ) : (
-          <>
-            {PHOTO_POSES.map(({ value, label }) => {
-              const done = !missing.some((pose) => pose.value === value)
-              const photo = picked[value]
-              return (
-                <View key={value} style={[styles.pose, done && styles.poseDone]}>
-                  <View style={styles.thumbBox}>
-                    {photo ? <PreviewImage uri={photo.uri} /> : <Text style={styles.thumbText}>{done ? '✓' : '—'}</Text>}
-                  </View>
-                  <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.sm }}>
-                    <Text style={styles.poseLabel}>{label}</Text>
-                    {done ? (
-                      <Text style={styles.doneText}>Bu ay yüklendi ✓</Text>
-                    ) : (
-                      <View style={styles.actions}>
-                        <SmallButton label="Kamera" disabled={busyPose !== null || upload.isPending} onPress={() => void choose(value, 'camera')} />
-                        <SmallButton label="Galeri" disabled={busyPose !== null || upload.isPending} onPress={() => void choose(value, 'library')} />
-                      </View>
-                    )}
-                  </View>
-                </View>
-              )
-            })}
-            <Text style={styles.muted}>
-              {PHOTO_POSES.length - missing.length + missing.filter(({ value }) => picked[value]).length} / {PHOTO_POSES.length} fotoğraf seçildi
-            </Text>
-            {error ? <ErrorText>{error}</ErrorText> : null}
-            {saved ? <Text style={styles.success}>Fotoğrafların kaydedildi.</Text> : null}
-            <Button
-              label="Kaydet"
-              disabled={!complete}
-              busy={upload.isPending}
-              onPress={() =>
-                confirmAction(
-                  'Fotoğraflar kaydedilsin mi?',
-                  'Fotoğraflar ayda 1 kez yüklenebilir. Kaydettiğin fotoğraflar daha sonra değiştirilemez ve silinemez. Onaylıyor musun?',
-                  'Evet, kaydet',
-                  () => void save(),
-                )
-              }
-            />
-          </>
-        )}
+        {missing.length === 0 ? <Text style={styles.success}>Bu ayın 5 fotoğrafı tamam ✓ Sonraki set gelecek ay.</Text> : null}
+        {/* A failed read leaves it unknown which poses are in, so nothing is offered until the list is there. */}
+        {photos.data && missing.length > 0
+          ? PHOTO_POSES.map(({ value, label }) => <PoseRow key={value} pose={value} label={label} done={!missing.some((pose) => pose.value === value)} />)
+          : null}
       </Card>
 
       <Text style={styles.section}>{upper('Geçmiş aylar')}</Text>
@@ -144,15 +66,63 @@ export function PhotosView() {
   )
 }
 
-/** The picked photo, still on the phone; no token needed. */
-function PreviewImage({ uri }: { uri: string }) {
-  return <Image source={{ uri }} style={styles.thumb} contentFit="cover" />
+/** One pose: pick it, look at it, save it. */
+function PoseRow({ pose, label, done }: { pose: PhotoPose; label: string; done: boolean }) {
+  const upload = useUploadProgressPhoto()
+  const [picked, setPicked] = useState<PickedPhoto | null>(null)
+  const [choosing, setChoosing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const busy = choosing || upload.isPending
+
+  const choose = async (source: 'camera' | 'library') => {
+    setError(null)
+    setChoosing(true)
+    try {
+      // Same size and quality as the website sends (2400 px, 0.92).
+      const photo = await pickPhoto(source, 2400, 0.92)
+      if (photo) setPicked(photo)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Fotoğraf alınamadı.')
+    } finally {
+      setChoosing(false)
+    }
+  }
+
+  return (
+    <View style={[styles.pose, done && styles.poseDone]}>
+      <View style={styles.thumbBox}>
+        {picked && !done ? <Image source={{ uri: picked.uri }} style={styles.thumb} contentFit="cover" /> : <Text style={styles.thumbText}>{done ? '✓' : '—'}</Text>}
+      </View>
+      <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.sm }}>
+        <Text style={styles.poseLabel}>{label}</Text>
+        {done ? (
+          <Text style={styles.doneText}>Bu ay yüklendi ✓</Text>
+        ) : picked ? (
+          <View style={styles.actions}>
+            <SmallButton
+              filled
+              label={upload.isPending ? 'Yükleniyor…' : 'Kaydet'}
+              disabled={busy}
+              onPress={() => upload.mutate({ uri: picked.uri, takenOn: todayIso(), pose }, { onSuccess: tapSuccess })}
+            />
+            <SmallButton label="Başka seç" disabled={busy} onPress={() => setPicked(null)} />
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            <SmallButton label="Kamera" disabled={busy} onPress={() => void choose('camera')} />
+            <SmallButton label="Galeri" disabled={busy} onPress={() => void choose('library')} />
+          </View>
+        )}
+        {error || upload.isError ? <Text accessibilityRole="alert" style={styles.errorText}>{error ?? upload.error?.message}</Text> : null}
+      </View>
+    </View>
+  )
 }
 
-function SmallButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+function SmallButton({ label, onPress, disabled, filled = false }: { label: string; onPress: () => void; disabled?: boolean; filled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[styles.small, disabled && { opacity: 0.5 }]}>
-      <Text style={styles.smallText}>{upper(label)}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[styles.small, filled && styles.smallFilled, disabled && { opacity: 0.5 }]}>
+      <Text style={[styles.smallText, filled && { color: colors.canvas }]}>{upper(label)}</Text>
     </Pressable>
   )
 }
@@ -169,8 +139,9 @@ const styles = StyleSheet.create({
   doneText: { color: colors.success, fontSize: 13 },
   actions: { flexDirection: 'row', gap: space.sm },
   small: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
+  smallFilled: { backgroundColor: colors.primary, borderColor: colors.primary },
+  errorText: { color: colors.error, fontSize: 13 },
   smallText: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  muted: { color: colors.textMuted, fontSize: 13 },
   section: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5, marginTop: space.sm },
   gallery: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   galleryItem: { width: '31%', gap: 4 },

@@ -17,11 +17,18 @@ const PARTS: [x: number, y: number, width: number, height: number, rx: number][]
 export function Logo({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="118 118 788 788">
-      <G transform="rotate(-45 512 512)" fill={colors.primary} stroke={colors.canvas} strokeWidth={22}>
-        {PARTS.map(([x, y, width, height, rx]) => (
-          <Rect key={x} x={x} y={y} width={width} height={height} rx={rx} />
-        ))}
-      </G>
+      <LogoShape />
     </Svg>
+  )
+}
+
+/** The mark alone, for a drawing of its own (the share card). */
+export function LogoShape() {
+  return (
+    <G transform="rotate(-45 512 512)" fill={colors.primary} stroke={colors.canvas} strokeWidth={22}>
+      {PARTS.map(([x, y, width, height, rx]) => (
+        <Rect key={x} x={x} y={y} width={width} height={height} rx={rx} />
+      ))}
+    </G>
   )
 }

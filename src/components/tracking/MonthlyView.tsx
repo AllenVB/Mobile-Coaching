@@ -5,32 +5,39 @@ import { Text } from '@/components/Text'
 import { Stepper } from '@/components/form'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Row } from '@/components/ui'
 import { confirmAction } from '@/lib/confirm'
-import { countInMonth, decimalText, emptyMonthlyDraft, shift, validateMonthly, type MonthlyDraft } from '@/lib/tracking'
-import { useCreateMonthlyRecord, useMonthlyRecords } from '@/lib/trackingQueries'
+import { checkDays } from '@/lib/checks'
+import { decimalText, emptyMonthlyDraft, shift, validateMonthly, type MonthlyDraft } from '@/lib/tracking'
+import { useCreateMonthlyRecord, useMeasurements, useMonthlyRecords } from '@/lib/trackingQueries'
 import { upper } from '@/lib/text'
 import { colors, space } from '@/lib/theme'
-import { monthlySeries } from '@/lib/trend'
+import { bodySeries } from '@/lib/trend'
 import { todayIso } from '@/lib/workout'
 import { FIGURES, MAX_PER_MONTH, formatDay, type MonthlyRecord } from '@/types/monthlyRecord'
 
 import { TrendChart } from './TrendChart'
+import { WeightCard } from './WeightCard'
 
 /**
- * The body table, as on the website's Ölçümlerim: up to four a month, each on its own day, and fixed after a confirmed
- * save (only the coach corrects it). The week's weight comes from the weekly check-in, so there is no separate daily form.
+ * "Ölçüm": the two-weekly check. Today's weight in one tap, how the figures move, and the table of measures, folded until
+ * it is wanted; a table is fixed after a confirmed save (only the coach corrects it).
  */
 export function MonthlyView() {
   const records = useMonthlyRecords()
+  const weights = useMeasurements()
   const create = useCreateMonthlyRecord()
   const existing = useMemo(() => records.data ?? [], [records.data])
-  const series = useMemo(() => monthlySeries(existing), [existing])
+  const measurements = useMemo(() => weights.data ?? [], [weights.data])
+  const series = useMemo(() => bodySeries(measurements, existing), [measurements, existing])
+  const checks = useMemo(() => checkDays(measurements, existing), [measurements, existing])
+  const lastWeight = series.find((item) => item.key === 'weightKg')?.points.at(-1)?.value ?? null
+  const [tableOpen, setTableOpen] = useState(false)
   const today = todayIso()
   const [date, setDate] = useState(today)
   const [draft, setDraft] = useState<MonthlyDraft>(emptyMonthlyDraft())
   const [error, setError] = useState<string | null>(null)
 
   const submit = () => {
-    const checked = validateMonthly(date, draft, existing, today)
+    const checked = validateMonthly(date, draft, existing, checks, today)
     if ('error' in checked) {
       setError(checked.error)
       return
@@ -40,14 +47,22 @@ export function MonthlyView() {
       'Veriler kaydedilsin mi?',
       `${formatDay(date)} tarihi için girdiğin verilerin doğru olduğundan emin misin? Kaydedilen veriler sonradan değiştirilemez ve silinemez.`,
       'Evet, kaydet',
-      () => create.mutate(checked.input, { onSuccess: () => setDraft(emptyMonthlyDraft()) }),
+      () => create.mutate(checked.input, {
+          onSuccess: () => {
+            setDraft(emptyMonthlyDraft())
+            setTableOpen(false)
+          },
+        }),
     )
   }
 
-  if (records.isLoading) return <Loading />
+  if (records.isLoading || weights.isLoading) return <Loading />
   return (
     <>
-      <TrendChart title="Aylık ölçü değişimi" series={series} />
+      {weights.isError ? <ErrorText>{weights.error.message}</ErrorText> : <WeightCard measurements={measurements} checks={checks} lastWeight={lastWeight} today={today} />}
+      <TrendChart title="Kilo ve ölçü değişimi" series={series} />
+      {tableOpen ? null : <Button label="Ölçü tablosu gir" variant="secondary" onPress={() => setTableOpen(true)} />}
+      {tableOpen ? (
       <Card style={{ gap: space.lg }}>
         <Stepper
           caption={upper('Tarih')}
@@ -58,8 +73,7 @@ export function MonthlyView() {
           nextDisabled={date >= today}
         />
         <Body muted>
-          Ayda en fazla {MAX_PER_MONTH} kayıt girilebilir (bu ay: {countInMonth(existing, date.slice(0, 7))} / {MAX_PER_MONTH}). Kaydedilen tablo
-          değiştirilemez; bir yanlışlık olursa koçuna yaz.
+          2 haftada bir, ayda en fazla {MAX_PER_MONTH} kontrol. Kaydedilen tablo değiştirilemez; bir yanlışlık olursa koçuna yaz.
         </Body>
         <View style={styles.grid}>
           {FIGURES.map((figure) => (
@@ -76,7 +90,9 @@ export function MonthlyView() {
         {error ? <ErrorText>{error}</ErrorText> : null}
         {create.isError ? <ErrorText>{create.error.message}</ErrorText> : null}
         <Button label="Kaydet" busy={create.isPending} onPress={submit} />
+        <Button label="Vazgeç" variant="ghost" onPress={() => setTableOpen(false)} />
       </Card>
+      ) : null}
 
       <Text style={styles.section}>{upper('Kaydedilen ölçüler')}</Text>
       {records.isError ? <ErrorText>{records.error.message}</ErrorText> : null}

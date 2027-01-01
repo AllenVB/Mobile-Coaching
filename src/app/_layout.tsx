@@ -86,6 +86,7 @@ export default function RootLayout() {
           >
             <Stack.Screen name="antrenman/[dayId]" options={{ headerShown: true, title: 'Antrenman', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="kayit/[dayId]" options={{ headerShown: true, title: 'Antrenman kaydı', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="antrenman-ozeti" options={{ headerShown: true, title: 'Antrenman özeti', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="plan/[kind]/[planId]" options={{ headerShown: true, title: 'Plan', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="plan/hareket" options={{ headerShown: true, title: 'Hareket', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="plan/gecmis" options={{ headerShown: true, title: 'Plan geçmişi', headerBackTitle: 'Geri' }} />
@@ -96,6 +97,7 @@ export default function RootLayout() {
             <Stack.Screen name="rapor" options={{ headerShown: true, title: 'Haftalık rapor', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="guc/index" options={{ headerShown: true, title: '1RM takibi', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="guc/[memberId]" options={{ headerShown: true, title: '1RM grafikleri', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="yanit-sirasi" options={{ headerShown: true, title: 'Yanıt sırası', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hatalar" options={{ headerShown: true, title: 'Uygulama hataları', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="son-girilenler" options={{ headerShown: true, title: 'Son girilenler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="basvurular" options={{ headerShown: true, title: 'Başvurular', headerBackTitle: 'Geri' }} />

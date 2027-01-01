@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 
 import { Text } from '@/components/Text'
 import { AuthedImage } from '@/components/AuthedImage'
+import { Icon } from '@/components/icons'
 import { ReactionBox } from '@/components/comms'
 import { Chips } from '@/components/form'
 import { ProgressReportButton } from '@/components/ProgressReportButton'
@@ -18,7 +19,7 @@ import { StudentEating } from '@/components/student/Eating'
 import { StudentStories } from '@/components/student/Stories'
 import { Heading, Muted, ReplyBox, Section } from '@/components/student/parts'
 import { Body, Button, Card, Empty, ErrorText, Field, Loading, Pill, Row, Segmented } from '@/components/ui'
-import { studentSectionOf, type StudentSection, type TrackingPart } from '@/lib/attentionLinks'
+import { groupOf, studentSectionOf, TRACKING_GROUPS, type StudentSection, type TrackingPart } from '@/lib/attentionLinks'
 import {
   useAddNote,
   useDeleteNote,
@@ -36,9 +37,12 @@ import {
   useStudentWorkouts,
   useUpdateStudent,
 } from '@/lib/coachQueries'
+import { checkDays } from '@/lib/checks'
 import { confirmAction } from '@/lib/confirm'
 import { DISPLAY } from '@/lib/fonts'
 import { nextLoads } from '@/lib/loadSuggestion'
+import { CheckInAverages } from '@/components/tracking/Averages'
+import { PhotoCompare } from '@/components/tracking/PhotoCompare'
 import { TrendChart } from '@/components/tracking/TrendChart'
 import { ownPlanSummary, prescriptionText } from '@/lib/ownPlan'
 import { useStudentOwnPlans } from '@/lib/ownPlanQueries'
@@ -47,7 +51,8 @@ import { bodyOf, longDate } from '@/lib/profileForm'
 import { isMailDelivery } from '@/lib/studentAdmin'
 import { decimalText, formatWeek, monthLabel, photosByMonth, weekEnd } from '@/lib/tracking'
 import { colors, radius, space } from '@/lib/theme'
-import { measurementSeries, monthlySeries } from '@/lib/trend'
+import { bodySeries } from '@/lib/trend'
+import { weekChanges } from '@/lib/weekChanges'
 import { dateLabel, kgText, shortDate, todayIso, workoutSummary } from '@/lib/workout'
 import { CHECK_IN_SCALES } from '@/types/checkIn'
 import { formatMemberNumber, genderLabel, GENDERS, PHOTO_POSES, type MailDelivery, type Member, type MemberGender } from '@/types/member'
@@ -61,21 +66,9 @@ const SECTIONS: { value: StudentSection; label: string }[] = [
   { value: 'bilgiler', label: 'Bilgiler' },
 ]
 
-const PARTS: { value: TrackingPart; label: string }[] = [
-  { value: 'antrenman', label: 'Antrenman' },
-  { value: 'kas', label: 'Kas' },
-  { value: 'beslenme', label: 'Beslenme' },
-  { value: 'haftalik', label: 'Haftalık' },
-  { value: 'olcum', label: 'Ölçüm' },
-  { value: 'veriler', label: 'Veriler' },
-  { value: 'foto', label: 'Fotoğraf' },
-  { value: 'form', label: 'Form' },
-  { value: 'analiz', label: 'Analiz' },
-  { value: 'degisim', label: 'Değişimler' },
-]
-
 /**
- * One student's file for the coach, as the website's /yonetim/ogrenciler/<id>, in four sections: Özet, Planlar, Takip
+ * One student's file for the coach, in four sections: Özet (first what changed in the last week), Planlar, Takip
+ * under five headings
  * (workouts, the muscle map, the food log, weekly check-ins with the coach's answer, measurements, every figure with its
  * chart, photos, form videos, the analysis and success stories) and Bilgiler (details, the account: code, password,
  * questionnaire, memberships, deletion; and the coach's notes). The Planlar section creates, edits and activates the
@@ -89,6 +82,11 @@ export default function StudentFile() {
   const [part, setPart] = useState<TrackingPart>(initial.part)
   const student = useStudent(memberId)
   const [turning, setTurning] = useState(false)
+  const group = groupOf(part)
+  const openPart = (next: TrackingPart) => {
+    setPart(next)
+    setSection('takip')
+  }
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -111,11 +109,12 @@ export default function StudentFile() {
               <ErrorText>{longDate(student.data.deletionRequestedAt)} tarihinde hesabının silinmesini istedi. Silmek için Bilgiler → Üyeliği sil.</ErrorText>
             ) : null}
             <Segmented options={SECTIONS} value={section} onChange={setSection} />
-            {section === 'ozet' ? <Overview member={student.data} /> : null}
+            {section === 'ozet' ? <Overview member={student.data} onOpen={openPart} /> : null}
             {section === 'planlar' ? <StudentPlans memberId={memberId} /> : null}
             {section === 'takip' ? (
               <>
-                <Chips label="Takip" options={PARTS} value={part} onChange={setPart} />
+                <Chips label="Takip" options={TRACKING_GROUPS} value={group.value} onChange={(value) => setPart(TRACKING_GROUPS.find((entry) => entry.value === value)!.parts[0].value)} />
+                {group.parts.length > 1 ? <Segmented options={group.parts} value={part} onChange={setPart} /> : null}
                 {part === 'antrenman' ? <Workouts memberId={memberId} /> : null}
                 {part === 'kas' ? <MuscleInsights memberId={memberId} onTurning={setTurning} /> : null}
                 {part === 'beslenme' ? <StudentEating memberId={memberId} /> : null}
@@ -136,14 +135,30 @@ export default function StudentFile() {
   )
 }
 
-function Overview({ member }: { member: Member }) {
+function Overview({ member, onOpen }: { member: Member; onOpen: (part: TrackingPart) => void }) {
   const training = useStudentTrainingPlans(member.id)
   const nutrition = useStudentNutritionPlans(member.id)
   const cardio = useStudentCardioPlans(member.id)
   const workouts = useStudentWorkouts(member.id)
   const checkIns = useStudentCheckIns(member.id)
   const measurements = useStudentMeasurements(member.id)
+  const monthly = useStudentMonthly(member.id)
+  const photos = useStudentPhotos(member.id)
+  const formChecks = useStudentFormChecks(member.id)
   const today = todayIso()
+  const sources = [workouts, checkIns, measurements, monthly, photos, formChecks]
+  const changes = weekChanges(
+    {
+      workouts: workouts.data ?? [],
+      checkIns: checkIns.data ?? [],
+      measurements: measurements.data ?? [],
+      records: monthly.data ?? [],
+      photos: photos.data ?? [],
+      formChecks: formChecks.data ?? [],
+    },
+    today,
+  )
+  const failed = sources.find((source) => source.isError)
   const active = [
     ...(training.data ?? []).filter((plan) => plan.active).map((plan) => ({ kind: 'Antrenman', name: plan.name, detail: `${plan.days.length} gün` })),
     ...(nutrition.data ?? []).filter((plan) => plan.active).map((plan) => ({ kind: 'Beslenme', name: plan.name, detail: plan.targetCalories ? `${plan.targetCalories} kcal` : '' })),
@@ -151,10 +166,28 @@ function Overview({ member }: { member: Member }) {
   ]
   const lastWorkout = [...(workouts.data ?? [])].sort((a, b) => b.performedOn.localeCompare(a.performedOn))[0]
   const lastCheckIn = [...(checkIns.data ?? [])].sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0]
-  const lastMeasurement = [...(measurements.data ?? [])].sort((a, b) => b.measuredOn.localeCompare(a.measuredOn))[0]
+  const lastCheck = checkDays(measurements.data ?? [], monthly.data ?? [])[0]
+  const lastWeight = bodySeries(measurements.data ?? [], monthly.data ?? []).find((series) => series.key === 'weightKg')?.points.at(-1)?.value
 
   return (
     <>
+      <Section title="Son 1 haftada ne değişti">
+        {sources.some((source) => source.isLoading) ? (
+          <Loading />
+        ) : (
+          <>
+            {failed ? <ErrorText>{failed.error!.message}</ErrorText> : null}
+            {changes.length === 0 && !failed ? <Muted>Son 1 haftada yeni bir kayıt yok.</Muted> : null}
+            {changes.map((change) => (
+              <Pressable key={change.label} accessibilityRole="link" accessibilityLabel={`${change.label}: ${change.value}`} onPress={() => onOpen(change.part)} style={styles.change}>
+                <Text style={styles.changeLabel}>{change.label}</Text>
+                <Text style={[styles.changeValue, change.waiting && { color: colors.primary }]}>{change.value}</Text>
+                <Icon name="chevronRight" size={16} color={colors.textMuted} />
+              </Pressable>
+            ))}
+          </>
+        )}
+      </Section>
       <Section title="Aktif planlar">
         {training.isLoading || nutrition.isLoading || cardio.isLoading ? <Loading /> : null}
         {active.length === 0 && !training.isLoading ? <Muted>Aktif plan yok. Planlar sekmesinden hazırlayabilirsin.</Muted> : null}
@@ -165,7 +198,7 @@ function Overview({ member }: { member: Member }) {
       <Section title="Son durum">
         <Row label="Son antrenman" value={lastWorkout ? `${dateLabel(lastWorkout.performedOn, today)} · ${lastWorkout.dayName}` : '—'} />
         <Row label="Son haftalık takip" value={lastCheckIn ? formatWeek({ start: lastCheckIn.weekStart, end: weekEnd(lastCheckIn.weekStart) }) : '—'} />
-        <Row label="Son ölçüm" value={lastMeasurement ? `${shortDate(lastMeasurement.measuredOn)} · ${decimalText(lastMeasurement.weightKg)} kg` : '—'} />
+        <Row label="Son ölçüm" value={lastCheck ? `${shortDate(lastCheck)}${lastWeight === undefined ? '' : ` · ${decimalText(lastWeight)} kg`}` : '—'} />
         <Row label="Sağlık verisi rızası" value={member.healthDataConsentAt ? longDate(member.healthDataConsentAt) : 'Verilmedi'} />
       </Section>
       <Section title="Gelişim">
@@ -281,6 +314,7 @@ function NextLoads({ memberId, logs, today }: { memberId: string; logs: WorkoutL
   )
 }
 
+/** The scores only as the last month's averages; a week with a note has a box to answer. */
 function CheckIns({ memberId }: { memberId: string }) {
   const checkIns = useStudentCheckIns(memberId)
   const reply = useReply(memberId, 'check-ins')
@@ -289,9 +323,12 @@ function CheckIns({ memberId }: { memberId: string }) {
   if (checkIns.isError) return <ErrorText>{checkIns.error.message}</ErrorText>
   const list = [...(checkIns.data ?? [])].sort((a, b) => b.weekStart.localeCompare(a.weekStart))
   if (list.length === 0) return <Empty title="Henüz haftalık takip yok" />
+  const withNote = list.filter((checkIn) => checkIn.note !== null)
   return (
     <>
-      {list.map((checkIn) => (
+      <CheckInAverages checkIns={list} />
+      {withNote.length === 0 ? <Muted>Not yazdığı hafta yok; yanıt bekleyen bir şey de yok.</Muted> : null}
+      {withNote.map((checkIn) => (
         <Card key={checkIn.id} style={{ gap: space.sm }}>
           <Text style={styles.title}>{formatWeek({ start: checkIn.weekStart, end: weekEnd(checkIn.weekStart) })}</Text>
           <View style={styles.wrap}>
@@ -300,7 +337,7 @@ function CheckIns({ memberId }: { memberId: string }) {
             ))}
             {checkIn.dietAdherencePercent !== null ? <Pill label={`Uyum %${checkIn.dietAdherencePercent}`} /> : null}
           </View>
-          {checkIn.note ? <Body muted>İstek / şikayet: {checkIn.note}</Body> : null}
+          <Body>{checkIn.note}</Body>
           <ReplyBox
             reply={checkIn.coachReply}
             busy={reply.isPending && answering === checkIn.id}
@@ -321,8 +358,7 @@ function Measurements({ memberId }: { memberId: string }) {
   const monthly = useStudentMonthly(memberId)
   return (
     <>
-      <TrendChart title="Kilo ve ölçü değişimi" series={measurementSeries(measurements.data ?? [])} />
-      <TrendChart title="Aylık ölçü değişimi" series={monthlySeries(monthly.data ?? [])} />
+      <TrendChart title="Kilo ve ölçü değişimi" series={bodySeries(measurements.data ?? [], monthly.data ?? [])} />
       <Section title="Ölçümler">
         {measurements.isLoading ? <Loading /> : null}
         {measurements.data?.length === 0 ? <Muted>Henüz ölçüm yok.</Muted> : null}
@@ -357,6 +393,7 @@ function Photos({ memberId }: { memberId: string }) {
   const photos = useStudentPhotos(memberId)
   return (
     <>
+      <PhotoCompare photos={photos.data ?? []} pathOf={(id) => `/api/admin/photos/${id}/content`} />
       <Section title="İlerleme fotoğrafları">
         {photos.isLoading ? <Loading /> : null}
         {photos.data?.length === 0 ? <Muted>Henüz fotoğraf yok.</Muted> : null}
@@ -542,6 +579,9 @@ const styles = StyleSheet.create({
   name: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 22, fontWeight: '900' },
   date: { color: colors.primary, fontSize: 12, fontWeight: '800' },
   title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  change: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36 },
+  changeLabel: { color: colors.textSecondary, fontSize: 14, fontWeight: '600' },
+  changeValue: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 14, fontWeight: '800', textAlign: 'right' },
   loadRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   loadName: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
   loadValue: { color: colors.textSecondary, fontSize: 14, fontWeight: '800' },

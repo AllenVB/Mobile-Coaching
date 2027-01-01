@@ -29,7 +29,8 @@ import { useNutritionPlan, useWorkoutLogs } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { formatWeek } from '@/lib/tracking'
-import { useIntake, useMealPhotos, useMemberships, useMonthlyRecords } from '@/lib/trackingQueries'
+import { bodySeries } from '@/lib/trend'
+import { useIntake, useMealPhotos, useMeasurements, useMemberships, useMonthlyRecords } from '@/lib/trackingQueries'
 import { todayIso } from '@/lib/workout'
 
 /**
@@ -320,16 +321,14 @@ export function MonthSummaryCard({ onLog }: { onLog: () => void }) {
   const session = useMemberSession()
   const logs = useWorkoutLogs()
   const monthly = useMonthlyRecords()
+  const measurements = useMeasurements()
   if (!logs.data) return null
   const summary = summariseMonth(
     logs.data.map((log) => log.performedOn),
     todayIso(),
   )
-  // Weight from the monthly body table, oldest first (the list comes newest first).
-  const weights = [...(monthly.data ?? [])]
-    .reverse()
-    .flatMap((record) => (record.weightKg !== null ? [Number(record.weightKg)] : []))
-  const weight = weightTile(weights)
+  const weights = bodySeries(measurements.data ?? [], monthly.data ?? []).find((series) => series.key === 'weightKg')
+  const weight = weightTile((weights?.points ?? []).map((point) => point.value))
   const comparison = comparisonText(summary)
   return (
     <Card style={{ gap: space.md }}>

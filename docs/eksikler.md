@@ -31,7 +31,8 @@ Görünüm referansı: `master/s2000-fitness-coaching` (yalnızca görünüm; ko
 | Profil: **Hikâye onayı** (`StoryConsentPanel`, `/api/member/success-stories`) | aynı | ✅ | Koç önerince görünür |
 | Profil: uygulama ayarları (Face ID, rozet, hatırlatma, adım) | var (`hesap/telefon`) | ✅ | |
 | Günlük ruh hali sorusu (`/api/member/mood`) | — | ⛔ | Sitede de Ana Menü'den kaldırıldı |
-| Ölçüm → Aylık: **ayda en çok 4 tablo, her biri kendi tarihiyle** (s2000Coaching #125, `recordedOn`) | aynı (`recordedOn`, tarih seçilir) | ✅ | main'e #2 ile geldi; koçun Veriler tablosu da güne göre |
+| Ölçüm: **2 haftada bir, ayda en çok 3 kontrol** (`BodyCheckLimit`) | aynı (`src/lib/checks.ts`) | ✅ | Tartı ve tablo aynı gün tek kontrol; kural sunucuda |
+| — | Haftalık form ve 1 aylık ortalama, antrenman özeti, paylaşım kartı | ✅ | Yalnız uygulamada; ortalama sitede koçun öğrenci dosyasında da var |
 | Gizlilik: **ayrı rızalar, sağlık verisi rızasını geri çekme** (s2000Coaching 27752f5) | geri çekme var (`hesap/gizlilik`) | ✅ | Geri çekince telefondan adım aktarımı da kapanır; üyelik kaydındaki ayrı rızalar uygulamada yok (hesabı koç açar) |
 
 ## Koç (site `/yonetim`)

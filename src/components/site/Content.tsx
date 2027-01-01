@@ -9,10 +9,10 @@ import { API_BASE_URL } from '@/lib/client'
 import { confirmAction } from '@/lib/confirm'
 import { hasTemplate, legalTemplate, type LegalTemplateDetails } from '@/lib/legalTemplates'
 import { longDate } from '@/lib/profileForm'
-import { useAdminSiteSettings, useExperienceCategories, useStoredJson, useUpdateLegal, useUpdateSocial } from '@/lib/siteQueries'
+import { useAdminSiteSettings, useExperienceCategories, useStoredJson, useUpdateAppLinks, useUpdateLegal, useUpdateSocial } from '@/lib/siteQueries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import type { AdminSiteSettings, LegalDocument } from '@/types/site'
+import type { AdminSiteSettings, LegalDocument, SiteAppLinks } from '@/types/site'
 
 const DETAILS_KEY = 's2000.legalDetails'
 const isEmail = (value: string) => /\S+@\S+\.\S+/.test(value)
@@ -27,6 +27,7 @@ export function SiteContent() {
       {settings.data ? (
         <>
           <SocialCard settings={settings.data} />
+          {settings.data.app ? <AppLinksCard links={settings.data.app} /> : null}
           <LegalCard documents={settings.data.legal} />
         </>
       ) : null}
@@ -53,6 +54,22 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
       <Field label="YouTube" placeholder="youtube.com ya da youtu.be adresi" autoCapitalize="none" autoCorrect={false} keyboardType="url" value={youtube} onChangeText={setYoutube} />
       <Field label="WhatsApp" placeholder="+90 555 111 22 33 ya da wa.me adresi" autoCapitalize="none" autoCorrect={false} value={whatsapp} onChangeText={setWhatsapp} />
       <Button label="Kaydet" busy={update.isPending} onPress={() => update.mutate({ instagram, youtube, whatsapp })} />
+      <Saved error={update.error} saved={update.isSuccess} />
+    </Card>
+  )
+}
+
+function AppLinksCard({ links }: { links: SiteAppLinks }) {
+  const update = useUpdateAppLinks()
+  const [ios, setIos] = useState(links.ios ?? '')
+  const [android, setAndroid] = useState(links.android ?? '')
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Text style={styles.title}>{upper('Uygulama bağlantıları')}</Text>
+      <Text style={styles.small}>Uygulama mağazada yayınlanınca adresini yapıştır: sitede "Uygulamayı indir" düğmesi çıkar. Boş bıraktığın gösterilmez.</Text>
+      <Field label="App Store" placeholder="https://apps.apple.com/…" autoCapitalize="none" autoCorrect={false} keyboardType="url" value={ios} onChangeText={setIos} />
+      <Field label="Google Play" placeholder="https://play.google.com/…" autoCapitalize="none" autoCorrect={false} keyboardType="url" value={android} onChangeText={setAndroid} />
+      <Button label="Kaydet" busy={update.isPending} onPress={() => update.mutate({ ios, android })} />
       <Saved error={update.error} saved={update.isSuccess} />
     </Card>
   )
