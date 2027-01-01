@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Measurement } from '@/types/measurement'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 
-import { changeText, layoutTrend, measurementSeries, monthlySeries } from './trend'
+import { bodySeries, changeText, layoutTrend } from './trend'
 
 const measurement = (measuredOn: string, weightKg: number, waistCm: number | null = null): Measurement => ({
   id: measuredOn,
@@ -34,26 +34,22 @@ const month = (period: string, weightKg: number | null, waistCm: number | null):
   updatedAt: period,
 })
 
-describe('measurementSeries', () => {
-  it('shouldGiveOneSeriesPerEnteredMeasureOldestFirst', () => {
-    const series = measurementSeries([measurement('2026-11-20', 80, 85), measurement('2026-11-06', 82)])
-
-    expect(series.map((item) => item.key)).toEqual(['weightKg', 'waistCm'])
-    expect(series[0].points).toEqual([{ label: '06.11', value: 82 }, { label: '20.11', value: 80 }])
-    expect(series[1].points).toEqual([{ label: '20.11', value: 85 }])
-  })
-
-  it('shouldBeEmptyWithoutMeasurements', () => {
-    expect(measurementSeries([])).toEqual([])
-  })
-})
-
-describe('monthlySeries', () => {
-  it('shouldLeaveOutHeightAndEmptyFiguresAndShortenTheLabels', () => {
-    const series = monthlySeries([month('2026-11-20', 80, 84), month('2026-10-05', null, 86)])
+describe('bodySeries', () => {
+  it('shouldJoinTheWeightsAndTheTablesOldestFirst', () => {
+    const series = bodySeries([measurement('2026-11-20', 80, 85), measurement('2026-11-06', 82)], [month('2026-12-04', 79, 84)])
 
     expect(series.map((item) => item.label)).toEqual(['Kilo', 'Bel'])
-    expect(series[1].points).toEqual([{ label: '05.10', value: 86 }, { label: '20.11', value: 84 }])
+    expect(series[0].points).toEqual([{ label: '06.11', value: 82 }, { label: '20.11', value: 80 }, { label: '04.12', value: 79 }])
+    expect(series[1].points).toEqual([{ label: '20.11', value: 85 }, { label: '04.12', value: 84 }])
+  })
+
+  it('shouldTakeTheTableWhenBothAreOnOneDay', () => {
+    expect(bodySeries([measurement('2026-11-20', 80)], [month('2026-11-20', 80.4, null)])[0].points).toEqual([{ label: '20.11', value: 80.4 }])
+    expect(bodySeries([measurement('2026-11-20', 80)], [month('2026-11-20', null, 84)])[0].points).toEqual([{ label: '20.11', value: 80 }])
+  })
+
+  it('shouldBeEmptyWithoutFigures', () => {
+    expect(bodySeries([], [])).toEqual([])
   })
 })
 

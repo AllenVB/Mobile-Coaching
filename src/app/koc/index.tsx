@@ -1,4 +1,5 @@
 import { router } from 'expo-router'
+import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -8,7 +9,7 @@ import { Icon, type IconName } from '@/components/icons'
 import { Text } from '@/components/Text'
 import { Empty, ErrorText, Eyebrow, Loading, Title } from '@/components/ui'
 import { attentionRoute, severityTone, studentRoute } from '@/lib/attentionLinks'
-import { useAttention, useDashboard } from '@/lib/coachQueries'
+import { useAttention, useDashboard, useReplyQueue } from '@/lib/coachQueries'
 import { DISPLAY } from '@/lib/fonts'
 import { longDate } from '@/lib/profileForm'
 import { useStudents } from '@/lib/queries'
@@ -18,11 +19,14 @@ import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import type { Member } from '@/types/member'
 
+/** More than this pushes everything else off the screen. */
+const ATTENTION_SHOWN = 6
+
 const TONES = { error: colors.error, warning: '#f6b63c', muted: colors.textSecondary } as const
 
 /**
- * The coach's panel, as on the website's /yonetim: the numbers, who asked for their account to be deleted, and the
- * "Dikkat" list — students ranked by what needs the coach today — then who is waiting for an answer or for approval.
+ * The coach's panel: first "Dikkat", the students ranked by what needs the coach today, and the reply queue; then the
+ * numbers, today's appointments, the tools, and who asked for their account to be deleted or waits for approval.
  */
 export default function Panel() {
   const dashboard = useDashboard()
@@ -32,6 +36,11 @@ export default function Panel() {
   const newLeads = (leads.data ?? []).filter((lead) => lead.status === 'NEW').length
   const deletions = (students.data ?? []).filter((member) => member.deletionRequestedAt)
   const { refreshing, refresh } = useRefreshAll()
+  const attentionItems = attention.data?.items ?? []
+  const [allAttention, setAllAttention] = useState(false)
+  // Null on a server from before the queue: the panel then lists who waits for a message, as it used to.
+  const queue = useReplyQueue()
+  const waiting = queue.data ? queue.data.length : null
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -49,13 +58,53 @@ export default function Panel() {
           <ActivityBell />
         </View>
 
+        <Section title="Dikkat">
+          {attention.isLoading ? <Loading /> : null}
+          {attention.isError ? <ErrorText>{attention.error.message}</ErrorText> : null}
+          {attention.data?.items.length === 0 ? <Empty title="Her şey yolunda">Bugün ilgilenmen gereken bir öğrenci yok.</Empty> : null}
+          {(allAttention ? attentionItems : attentionItems.slice(0, ATTENTION_SHOWN)).map((item) => (
+            <View key={item.memberId} style={styles.attention}>
+              <Pressable accessibilityRole="link" onPress={() => router.push(studentRoute(item.memberId))}>
+                <Text style={styles.name}>{item.fullName}</Text>
+              </Pressable>
+              <View style={styles.reasons}>
+                {[...item.reasons]
+                  .sort((a, b) => b.severity - a.severity)
+                  .map((reason) => {
+                    const color = TONES[severityTone(reason.severity)]
+                    return (
+                      <Pressable
+                        key={reason.code}
+                        accessibilityRole="link"
+                        accessibilityLabel={`${item.fullName}: ${reason.label}`}
+                        onPress={() => router.push(attentionRoute(reason.code, item.memberId))}
+                        style={[styles.reason, { borderColor: color }]}
+                      >
+                        <Text style={[styles.reasonText, { color }]}>{reason.label}</Text>
+                      </Pressable>
+                    )
+                  })}
+              </View>
+            </View>
+          ))}
+          {attentionItems.length > ATTENTION_SHOWN ? (
+            <Pressable accessibilityRole="button" onPress={() => setAllAttention(!allAttention)} hitSlop={6}>
+              <Text style={styles.more}>{allAttention ? 'Daha az göster' : `Tümünü göster (${attentionItems.length})`}</Text>
+            </Pressable>
+          ) : null}
+        </Section>
+
+        {waiting !== null && waiting > 0 ? (
+          <LinkCard icon="chat" title={`Yanıt sırası (${waiting})`} detail="Mesaj, haftalık not ve form videoları: yanıtla, sıradakine geç" onPress={() => router.push('/yanit-sirasi')} />
+        ) : null}
+
         {dashboard.isLoading ? <Loading /> : null}
         {dashboard.isError ? <ErrorText>{dashboard.error.message}</ErrorText> : null}
         {dashboard.data ? (
           <View style={styles.stats}>
             <Stat value={dashboard.data.activeMembers} label="Aktif öğrenci" />
             <Stat value={dashboard.data.totalMembers} label="Toplam" />
-            <Stat value={dashboard.data.awaitingReply.length} label="Yanıt bekleyen" highlight={dashboard.data.awaitingReply.length > 0} />
+            <Stat value={waiting ?? dashboard.data.awaitingReply.length} label="Yanıt bekleyen" highlight={(waiting ?? dashboard.data.awaitingReply.length) > 0} />
           </View>
         ) : null}
 
@@ -86,38 +135,7 @@ export default function Panel() {
           </Section>
         ) : null}
 
-        <Section title="Dikkat">
-          {attention.isLoading ? <Loading /> : null}
-          {attention.isError ? <ErrorText>{attention.error.message}</ErrorText> : null}
-          {attention.data?.items.length === 0 ? <Empty title="Her şey yolunda">Bugün ilgilenmen gereken bir öğrenci yok.</Empty> : null}
-          {attention.data?.items.map((item) => (
-            <View key={item.memberId} style={styles.attention}>
-              <Pressable accessibilityRole="link" onPress={() => router.push(studentRoute(item.memberId))}>
-                <Text style={styles.name}>{item.fullName}</Text>
-              </Pressable>
-              <View style={styles.reasons}>
-                {[...item.reasons]
-                  .sort((a, b) => b.severity - a.severity)
-                  .map((reason) => {
-                    const color = TONES[severityTone(reason.severity)]
-                    return (
-                      <Pressable
-                        key={reason.code}
-                        accessibilityRole="link"
-                        accessibilityLabel={`${item.fullName}: ${reason.label}`}
-                        onPress={() => router.push(attentionRoute(reason.code, item.memberId))}
-                        style={[styles.reason, { borderColor: color }]}
-                      >
-                        <Text style={[styles.reasonText, { color }]}>{reason.label}</Text>
-                      </Pressable>
-                    )
-                  })}
-              </View>
-            </View>
-          ))}
-        </Section>
-
-        {dashboard.data && dashboard.data.awaitingReply.length > 0 ? (
+        {waiting === null && dashboard.data && dashboard.data.awaitingReply.length > 0 ? (
           <Section title="Mesajına yanıt bekleyenler">
             {dashboard.data.awaitingReply.map((member) => (
               <MemberRow key={member.id} member={member} onPress={() => router.push(`/sohbet/${member.id}`)} />
@@ -134,9 +152,9 @@ export default function Panel() {
         ) : null}
 
         {dashboard.data && dashboard.data.staleMembers.length > 0 ? (
-          <Section title={`${dashboard.data.staleAfterDays} gündür takip göndermeyenler`}>
+          <Section title={`${dashboard.data.staleAfterDays} gündür kilo ya da ölçü girmeyenler`}>
             {dashboard.data.staleMembers.map((member) => (
-              <MemberRow key={member.id} member={member} onPress={() => router.push(studentRoute(member.id, 'haftalik'))} />
+              <MemberRow key={member.id} member={member} onPress={() => router.push(studentRoute(member.id, 'olcum'))} />
             ))}
           </Section>
         ) : null}
@@ -213,6 +231,7 @@ const styles = StyleSheet.create({
   reasonText: { fontSize: 12, fontWeight: '700' },
   row: { gap: 2, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
   detail: { color: colors.textSecondary, fontSize: 13 },
+  more: { color: colors.primary, fontSize: 13, fontWeight: '800' },
   report: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
   reportIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 })

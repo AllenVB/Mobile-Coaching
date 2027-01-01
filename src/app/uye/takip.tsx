@@ -11,22 +11,22 @@ import { Body, Eyebrow, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { colors, space } from '@/lib/theme'
 
-type Tab = 'haftalik' | 'aylik' | 'fotograf'
+type Tab = 'aylik' | 'haftalik' | 'fotograf'
 
 const TABS: { value: Tab; label: string }[] = [
+  { value: 'aylik', label: 'Ölçüm' },
   { value: 'haftalik', label: 'Haftalık' },
-  { value: 'aylik', label: 'Aylık' },
   { value: 'fotograf', label: 'Fotoğraf' },
 ]
 
 /**
- * "Ölçümlerim", as on the website: the body data on one screen — the weekly check-in (the week's weight with it), the
- * monthly table and the progress photos. Everything here is health data, so it opens only after the explicit consent.
+ * "Ölçümlerim", as on the website: the body data on one screen — the two-weekly check (weight, measures), the weekly
+ * check-in and the progress photos. Everything here is health data, so it opens only after the explicit consent.
  */
 export default function Measurements() {
   const session = useMemberSession()
   const { sekme } = useLocalSearchParams<{ sekme?: string }>()
-  const [tab, setTab] = useState<Tab>(() => (TABS.some((entry) => entry.value === sekme) ? (sekme as Tab) : 'haftalik'))
+  const [tab, setTab] = useState<Tab>(() => (TABS.some((entry) => entry.value === sekme) ? (sekme as Tab) : 'aylik'))
   if (!session) return null
   const consented = Boolean(session.member.healthDataConsentAt)
 

@@ -13,6 +13,8 @@ import type { Intake } from '@/types/intake'
 import type { MealPhoto } from '@/types/mealPhoto'
 import type { Measurement } from '@/types/measurement'
 import type { CreateMemberInput, CreateMemberResponse, Member, ProgressPhoto, ResendCodeResponse } from '@/types/member'
+import { seenUntil } from '@/lib/replyQueue'
+import type { ReplyQueueItem } from '@/types/replyQueue'
 import type { Membership } from '@/types/membership'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 import type { NutritionPlan } from '@/types/nutrition'
@@ -66,6 +68,26 @@ export const useMemberOverview = () => useNewerCoachQuery<MemberOverview[]>(['me
 /** Every active student's 1RMs of the last `days` days against the `days` before. */
 export const useStrengthReport = (days: string) => useNewerCoachQuery<StrengthReport>(['strength', days], `/api/admin/reports/strength?days=${days}`)
 export const useClientErrors = () => useNewerCoachQuery<ClientError[]>(['client-errors'], '/api/admin/client-errors')
+
+/** Everything waiting for the coach's answer, longest first; reading it marks nothing as read. */
+export const useReplyQueue = () => useNewerCoachQuery<ReplyQueueItem[]>(['reply-queue'], '/api/admin/reply-queue')
+
+/**
+ * One answer from the queue. An empty one is for messages only: read, no answer needed. Messages are marked as read up to
+ * the newest one that was on the screen, so one that arrives meanwhile stays waiting.
+ */
+export function useAnswerQueueItem() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ item, reply }: { item: ReplyQueueItem; reply: string }) =>
+      item.kind === 'MESSAGE'
+        ? request<void>(`/api/admin/reply-queue/messages/${item.memberId}`, { method: 'POST', body: { ...(reply ? { reply } : {}), seenUntil: seenUntil(item) } })
+        : request<unknown>(`/api/admin/${item.kind === 'CHECK_IN' ? 'check-ins' : 'form-checks'}/${item.id}/reply`, { method: 'POST', body: { reply } }),
+    // Every list an answer shows up in: the queue, the inbox and its badge, the panel, the student's file.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['coach'] }),
+  })
+}
 
 export function useDeleteClientError() {
   const request = useApi()

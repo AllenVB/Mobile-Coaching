@@ -2,7 +2,7 @@ export interface MonthlyRecord {
   id: string
   /** "YYYY-MM", the month of {@link recordedOn}; shown to people as "MM/YYYY". */
   period: string
-  /** "YYYY-MM-DD": the day this table was taken. A month holds up to {@link MAX_PER_MONTH}. */
+  /** "YYYY-MM-DD": the day this table was taken. A month holds up to {@link MAX_PER_MONTH} checks. */
   recordedOn: string
   heightCm: number | null
   weightKg: number | null
@@ -34,8 +34,8 @@ export const FIGURES: { key: FigureKey; label: string; unit: string }[] = [
   { key: 'thighCm', label: 'Tek Bacak Çevresi', unit: 'cm' },
 ]
 
-/** Most tables one member can enter in one month; the server checks the same. */
-export const MAX_PER_MONTH = 4
+/** Most days with a weight or a table one member can have in one month (one every two weeks); the server checks the same. */
+export const MAX_PER_MONTH = 3
 
 /** "2026-10-07" as the "07.10.2026" people write. */
 export function formatDay(date: string): string {

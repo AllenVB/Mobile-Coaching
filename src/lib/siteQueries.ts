@@ -8,7 +8,7 @@ import type { CommunicationMetrics, ReplyStats } from '@/types/communication'
 import type { ExperienceCategory } from '@/types/experience'
 import type { Lead, LeadStatus } from '@/types/lead'
 import type { MailTestResponse } from '@/types/member'
-import type { AdminSiteSettings, SiteSocial } from '@/types/site'
+import type { AdminSiteSettings, SiteAppLinks, SiteSocial } from '@/types/site'
 
 /**
  * The coach's Panel extras and Site tab, with the website's endpoints (s2000Coaching → frontend/src/api/
@@ -98,6 +98,14 @@ export function useUpdateSocial() {
   return useSiteUpdate<SiteSocial>(
     () => '/api/admin/site-settings/social',
     (input) => ({ instagram: input.instagram ?? '', youtube: input.youtube ?? '', whatsapp: input.whatsapp ?? '' }),
+  )
+}
+
+/** The store links behind the site's "Uygulamayı indir"; an empty one takes its button away. */
+export function useUpdateAppLinks() {
+  return useSiteUpdate<SiteAppLinks>(
+    () => '/api/admin/site-settings/app-links',
+    (input) => ({ ios: input.ios ?? '', android: input.android ?? '' }),
   )
 }
 

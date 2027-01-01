@@ -122,6 +122,10 @@ dolu açılır, arkada yenilenir. Koçta yalnızca liste ve panel; tek öğrenci
 Android yedeği kapalı (`allowBackup`). Yeni bir sorguyu saklatmak/saklatmamak `isKept`'te.
 Mesaj gönderme (`useOutbox`, `src/lib/outbox.ts`): balon hemen görünür; gönderilemeyen "Tekrar dene / Sil" ile durur,
 uygulama kapansa da kalır; cevabı kaybolup sunucuya varmış mesaj ikinci kez gönderilmez.
+Antrenman sonu özeti (`src/app/antrenman-ozeti.tsx`, mantık `src/lib/workoutResult.ts`): süre (ilk setten son sete, 5–300 dk arası değilse
+gösterilmez), yeni rekorlar, hareket başına geçen sefere göre 1RM farkı, seri. Paylaşım kartı (`src/components/ShareCard.tsx`,
+`src/lib/shareImage.ts`: SVG → 1080×1920 PNG; ad, kilo, ölçü yazmaz). Mağaza puanı (`src/lib/rating.ts`, `expo-store-review`): yalnızca
+rekor ya da 4+ haftalık seriden sonra, en çok 120 günde bir; puan için ön soru sorulmaz (App Review kuralı).
 Ana Menü'de "İlk adımların" (`src/lib/firstSteps.ts`, ilk 30 gün) ve haftalık seri (`src/lib/streak.ts`: haftada 2 gün
 yeter, süren hafta seriyi bozmaz). Beslenme kaydında "Dünküyü tekrarla" (`dayToRepeat`, son 14 gün).
 Dinlenme sayacı iPhone kilit ekranında ve Dynamic Island'da (`src/widgets/RestActivity.ios.tsx`, `showRestOnLockScreen`):
@@ -134,10 +138,13 @@ antrenman günü, antrenman kaydı (`src/app/kayit/[dayId].tsx`,
 paylaşma; `src/lib/dataExport.ts`), "Hesabımı sil" talebi ve geri alma. Sorgular
 `src/lib/accountQueries.ts`; dönen üye oturuma yazılır (`updateMember`). Doğrulama `src/lib/profileForm.ts`, şifre
 kuralı `src/lib/password.ts` (siteden kopya).
-Kilo ve ölçü grafikleri (`src/components/tracking/TrendChart.tsx`, kütüphanesiz; mantık `src/lib/trend.ts`): Haftalık sekmesinin üstünde haftalık ölçümler (kilo, bel, göğüs…; `useMeasurements`), Aylık sekmesinde aylık tablo; koçta öğrenci dosyası → Takip → Ölçüm'de ikisi de. Seri başına çip, son değer ve ilk-son farkı, son 12 nokta.
-Öğrenci Ölçüm sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı): haftalık takip (kilo ölçüm olarak + uyku/stres/
-enerji/açlık/uyum/not, koç yanıtı; `src/components/tracking/WeeklyCheckView.tsx`), değiştirilemez ölçü tablosu (ayda en çok 4, her biri kendi gününde; grafik güne göre)
-(`tracking/MonthlyView.tsx`), ilerleme fotoğrafları (ayda 5 poz, onaylı, silinemez; `tracking/PhotosView.tsx`); eski
+Kilo ve ölçü grafikleri (`src/components/tracking/TrendChart.tsx`, kütüphanesiz; mantık `src/lib/trend.ts`): Ölçüm sekmesinde tartılar ve ölçü tabloları tek seride (`bodySeries`); koçta öğrenci dosyası → Takip → Ölçüm'de ikisi de. Seri başına çip, son değer ve ilk-son farkı, son 12 nokta.
+Öğrenci Ölçüm sekmesi (`src/app/uye/takip.tsx`, rıza yoksa rıza kartı), sekmeler Ölçüm (varsayılan) · Haftalık · Fotoğraf. **Kontrol
+kuralı** (`src/lib/checks.ts`, sunucuda `BodyCheckLimit`): kilo ve ölçü 2 haftada bir, ayda en çok 3; aynı günün tartısı ve tablosu tek
+kontroldür. Kilo − / + ile (`tracking/WeightCard.tsx`), değiştirilemez ölçü tablosu (`tracking/MonthlyView.tsx`). Haftalık: uyku/stres/
+enerji/açlık 1–5, uyum, not; kilo sorulmaz, **yalnızca saklanır** ve son 1 ayın ortalaması gösterilir (`monthAverages`,
+`tracking/Averages.tsx`; `WeeklyCheckView.tsx`). Fotoğraf (ayda 5 poz, tek tek kaydedilir, silinemez; `tracking/PhotosView.tsx`), aynı pozun
+ilk ve son hali yan yana (`tracking/PhotoCompare.tsx`, koçta da); eski
 `takip/haftalik|olcumler|fotograflar` yolları sekmeye yönlenir. Öğün
 fotoğrafları (30 gün geriye, silinebilir; `takip/ogunler.tsx`). Mantık `src/lib/tracking.ts`, sorgular
 `src/lib/trackingQueries.ts`, foto seçme/küçültme `src/lib/photoFile.ts`, yetkili görsel `src/components/AuthedImage.tsx`,
@@ -172,10 +179,13 @@ ile girişi kapatma, adım aktarımı (Apple Sağlık `@kingstinct/react-native-
 biyometrik kilitle; elle çıkıştan sonra kendiliğinden istenmez; 401'de silinir. Çıkışta push token silinir, hatırlatmalar
 iptal edilir (`forgetPhoneSession`). Koçun telefon bildirimi: aynı ekran koçta da var (`/api/admin/push/devices`; sunucu tarafı s2000Coaching
 `feat/coach-native-push` branch'inde, canlıya çıkana kadar `/push/config` bayrak vermez ve düğme kapalı kalır).
-Koç Panel sekmesi (`src/app/koc/index.tsx`): sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, "Dikkat" listesi (neden etiketleri
-ilgili yere götürür; `src/lib/attentionLinks.ts`), yanıt bekleyenler, onay bekleyenler, takip göndermeyenler.
-Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet (aktif planlar, son durum),
-Planlar, Takip (Antrenman · Kas · Beslenme (yemek kayıtları hedefe göre, adım/kardiyo, öğün fotoğrafları, haftalık albüm;
+Koç Panel sekmesi (`src/app/koc/index.tsx`): en üstte "Dikkat" (ilk 6, "Tümünü göster"), "Yanıt sırası (n)", sayılar, "Haftalık rapor" (`src/app/rapor.tsx`, `/api/admin/reports/weekly?week=`, `useWeeklyReport`; mantık `src/lib/weeklyReport.ts`: Pazartesi–Pazar, varsayılan biten hafta; öğrenci başına antrenman / plan günü, takip, haftanın kilosu ve farkı, yeni 1RM rekoru, son antrenman; "Önce dikkat" sırası; sunucu s2000Coaching `feat/weekly-student-report`, yalnız uygulamada, e-posta yok), hesap silme talepleri, onay bekleyenler. Dikkat'in neden etiketleri
+ilgili yere götürür (`src/lib/attentionLinks.ts`).
+Yanıt sırası (`src/app/yanit-sirasi.tsx`, `src/lib/replyQueue.ts`): bekleyen mesaj, form ve haftalık takip notu tek listede, en eskisi
+önce; yanıtla → sıradaki, "Sonraya bırak" o oturumda sona atar. Uç `GET /api/admin/reply-queue` (yoksa Panel eski listeyi gösterir);
+yanıt yalnızca ekranda görülen ana kadarki mesajları okundu yapar (`seenUntil`).
+Öğrenci dosyası (`src/app/ogrenci/[memberId].tsx`, Öğrenciler listesinden) dört bölüm: Özet ("Son 1 haftada ne değişti" `src/lib/weekChanges.ts`, aktif planlar, son durum),
+Planlar, Takip (beş başlık, `TRACKING_GROUPS`; içlerinde: Antrenman · Kas · Beslenme (yemek kayıtları hedefe göre, adım/kardiyo, öğün fotoğrafları, haftalık albüm;
 `components/student/Eating.tsx`) · Haftalık (koç yanıtı) · Ölçüm (+aylık) · Veriler (sitedeki "Üye Verileri": gelişim özeti,
 ölçü tabloları, Navy yağ %/FFMI tahmini, her değerin grafiği; `MemberData.tsx`, mantık `src/lib/memberData.ts`,
 `bodyMetrics.ts`, `progressSummary.ts`) · Fotoğraf · Form (koç yanıtı) · Analiz (`/members/{id}/analysis`; `Analysis.tsx`,

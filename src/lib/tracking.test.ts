@@ -4,13 +4,12 @@ import {
   emptyMonthlyDraft,
   mealDays,
   missingPoses,
+  parseWeight,
   photosByMonth,
   mondayOf,
   recentWeeks,
-  countInMonth,
   validateMonthly,
   validateWeeklyCheck,
-  weighInDate,
 } from '@/lib/tracking'
 
 describe('weeks', () => {
@@ -26,51 +25,53 @@ describe('weeks', () => {
       { start: '2026-11-23', end: '2026-11-29' },
     ])
   })
-
-  it('weighs in today for this week and on the last day for a past week', () => {
-    const [current, previous] = recentWeeks(2, '2026-12-02')
-    expect(weighInDate(current, '2026-12-02')).toBe('2026-12-02')
-    expect(weighInDate(previous, '2026-12-02')).toBe('2026-11-29')
-  })
 })
 
 describe('weekly check', () => {
-  it('needs a weight between 30 and 300 and reads a decimal comma', () => {
-    expect(validateWeeklyCheck({ weight: '82,5', diet: '' })).toEqual({ weightKg: 82.5, dietAdherencePercent: null })
-    expect(validateWeeklyCheck({ weight: '', diet: '' })).toEqual({ error: 'Seçtiğin haftanın kilosunu 30 ile 300 kg arasında gir.' })
-    expect(validateWeeklyCheck({ weight: '25', diet: '' })).toHaveProperty('error')
+  const scores = { sleep: 4, stress: 2, energy: 3, hunger: 1 }
+
+  it('never fills in a score the member did not pick', () => {
+    expect(validateWeeklyCheck(scores, '')).toEqual({ scores, dietAdherencePercent: null })
+    expect(validateWeeklyCheck({ ...scores, stress: null, hunger: null }, '')).toEqual({ error: 'Stres, Açlık için 1 ile 5 arasında bir puan seç.' })
   })
 
   it('keeps diet adherence between 0 and 100', () => {
-    expect(validateWeeklyCheck({ weight: '80', diet: '85' })).toEqual({ weightKg: 80, dietAdherencePercent: 85 })
-    expect(validateWeeklyCheck({ weight: '80', diet: '120' })).toEqual({ error: 'Beslenmeye uyum 0 ile 100 arasında olmalı.' })
+    expect(validateWeeklyCheck(scores, '85')).toMatchObject({ dietAdherencePercent: 85 })
+    expect(validateWeeklyCheck(scores, '120')).toEqual({ error: 'Beslenmeye uyum 0 ile 100 arasında olmalı.' })
+  })
+})
+
+describe('parseWeight', () => {
+  it('reads a decimal comma and keeps to 30–300 kg', () => {
+    expect(parseWeight('82,54')).toBe(82.5)
+    expect(parseWeight('')).toBeNull()
+    expect(parseWeight('25')).toBeNull()
+    expect(parseWeight('seksen')).toBeNull()
   })
 })
 
 describe('body table', () => {
-  const day = (recordedOn: string) => ({ period: recordedOn.slice(0, 7), recordedOn })
-
-  it('counts the tables a month holds', () => {
-    expect(countInMonth([day('2026-12-02'), day('2026-12-09'), day('2026-11-30')], '2026-12')).toBe(2)
-  })
+  const day = (recordedOn: string) => ({ recordedOn })
 
   it('needs at least one figure, a number in each filled one, and refuses a day already saved', () => {
     const draft = emptyMonthlyDraft()
-    expect(validateMonthly('2026-12-02', draft, [], '2026-12-16')).toEqual({ error: 'En az bir değer gir.' })
-    expect(validateMonthly('2026-12-02', { ...draft, waistCm: 'abc' }, [], '2026-12-16')).toEqual({ error: 'Bel Çevresi için geçerli bir sayı gir.' })
-    expect(validateMonthly('2026-12-02', { ...draft, weightKg: '80' }, [day('2026-12-02')], '2026-12-16')).toHaveProperty('error')
-    const ok = validateMonthly('2026-12-02', { ...draft, weightKg: '80,4', waistCm: '84' }, [], '2026-12-16')
+    expect(validateMonthly('2026-12-02', draft, [], [], '2026-12-16')).toEqual({ error: 'En az bir değer gir.' })
+    expect(validateMonthly('2026-12-02', { ...draft, waistCm: 'abc' }, [], [], '2026-12-16')).toEqual({ error: 'Bel Çevresi için geçerli bir sayı gir.' })
+    expect(validateMonthly('2026-12-02', { ...draft, weightKg: '80' }, [day('2026-12-02')], [], '2026-12-16')).toHaveProperty('error')
+    const ok = validateMonthly('2026-12-02', { ...draft, weightKg: '80,4', waistCm: '84' }, [], [], '2026-12-16')
     expect(ok).toMatchObject({ input: { recordedOn: '2026-12-02', weightKg: 80.4, waistCm: 84, heightCm: null } })
   })
 
-  it('allows four a month and refuses a fifth, and a day in the future', () => {
+  it('allows three checks a month, weights included, and no day in the future', () => {
     const draft = { ...emptyMonthlyDraft(), weightKg: '80' }
-    const four = [day('2026-12-02'), day('2026-12-07'), day('2026-12-11'), day('2026-12-15')]
-    expect(validateMonthly('2026-12-16', draft, four.slice(0, 3), '2026-12-16')).toHaveProperty('input')
-    expect(validateMonthly('2026-12-16', draft, four, '2026-12-16')).toEqual({
-      error: '12/2026 için en fazla 4 kayıt girilebilir. Düzeltme için koçuna yaz.',
+    const three = ['2026-12-15', '2026-12-07', '2026-12-02']
+    expect(validateMonthly('2026-12-16', draft, [], three.slice(1), '2026-12-16')).toHaveProperty('input')
+    expect(validateMonthly('2026-12-16', draft, [], three, '2026-12-16')).toEqual({
+      error: '12/2026 için en fazla 3 kontrol olabilir; kontroller 2 haftada bir yapılır.',
     })
-    expect(validateMonthly('2026-12-17', draft, [], '2026-12-16')).toEqual({ error: 'Gelecekteki bir gün için veri girilemez.' })
+    // A day with only a weight takes its table later.
+    expect(validateMonthly('2026-12-15', draft, [], three, '2026-12-16')).toHaveProperty('input')
+    expect(validateMonthly('2026-12-17', draft, [], [], '2026-12-16')).toEqual({ error: 'Gelecekteki bir gün için veri girilemez.' })
   })
 })
 

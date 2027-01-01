@@ -1,5 +1,6 @@
 import type { KeyValueStore } from '@/lib/offline'
 import { setCountOf, type Cell } from '@/lib/workout'
+import type { WorkoutClock } from '@/lib/workoutResult'
 import type { PlanDay, SaveWorkoutLogInput } from '@/types/training'
 
 /**
@@ -13,6 +14,8 @@ export interface WorkoutDraft {
   savedAt: number
   /** What the server last received for this day and date (`signatureOf`); null before the first send. */
   sentSignature: string | null
+  /** When the first and the last set were ticked; missing for a past day and in drafts from before it was kept. */
+  clock?: WorkoutClock | null
 }
 
 /** Drafts older than this are dropped the next time one is written. */

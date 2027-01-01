@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { attentionRoute, severityTone, studentRoute, studentSectionOf } from '@/lib/attentionLinks'
+import { attentionRoute, groupOf, severityTone, studentRoute, studentSectionOf, TRACKING_GROUPS } from '@/lib/attentionLinks'
 
 describe('attention links', () => {
   it('sends each reason where it is dealt with', () => {
@@ -20,6 +20,16 @@ describe('attention links', () => {
     expect(severityTone(5)).toBe('error')
     expect(severityTone(3)).toBe('warning')
     expect(severityTone(1)).toBe('muted')
+  })
+})
+
+describe('tracking headings', () => {
+  it('has every part under one of five headings', () => {
+    const parts = TRACKING_GROUPS.flatMap((group) => group.parts.map((part) => part.value))
+    expect(TRACKING_GROUPS).toHaveLength(5)
+    expect([...parts].sort()).toEqual(['analiz', 'antrenman', 'beslenme', 'degisim', 'form', 'foto', 'haftalik', 'kas', 'olcum', 'veriler'])
+    expect(groupOf('foto').label).toBe('Ölçüm')
+    expect(groupOf('form').label).toBe('Antrenman')
   })
 })
 
