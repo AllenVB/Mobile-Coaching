@@ -115,18 +115,18 @@ function LogCard({ log, today }: { log: WorkoutLog; today: string }) {
 }
 
 const styles = StyleSheet.create({
-  pending: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(246, 182, 60, 0.45)', backgroundColor: 'rgba(246, 182, 60, 0.08)', borderRadius: radius.md, padding: space.md },
-  pendingText: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
+  pending: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(138, 82, 0, 0.45)', backgroundColor: 'rgba(138, 82, 0, 0.08)', borderRadius: radius.md, padding: space.md },
+  pendingText: { color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
-  date: { color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  card: { backgroundColor: colors.surface, borderColor: colors.outline, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  date: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   dayName: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  muted: { color: colors.textSecondary, fontSize: 13 },
-  note: { color: colors.textSecondary, fontSize: 13, fontStyle: 'italic', marginTop: 4 },
+  muted: { color: colors.textSecondary, fontSize: 15 },
+  note: { color: colors.textSecondary, fontSize: 15, fontStyle: 'italic', marginTop: 4 },
   coach: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md },
-  coachLabel: { color: colors.primary, fontSize: 13, fontWeight: '800' },
-  coachText: { flex: 1, color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
+  coachLabel: { color: colors.primary, fontSize: 15, fontWeight: '800' },
+  coachText: { flex: 1, color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
   deleteLink: { alignSelf: 'flex-end', paddingVertical: 4, paddingHorizontal: 8 },
-  deleteText: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
+  deleteText: { color: colors.textMuted, fontSize: 15, fontWeight: '700' },
 })

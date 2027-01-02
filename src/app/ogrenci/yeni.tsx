@@ -79,5 +79,5 @@ export default function NewStudent() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
 })

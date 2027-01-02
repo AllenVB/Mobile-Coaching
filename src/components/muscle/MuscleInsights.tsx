@@ -101,7 +101,8 @@ export function MuscleInsights({ memberId, onTurning }: { memberId?: string; onT
               <View style={styles.counts}>
                 {(['target', 'maintain', 'low', 'high'] as const).map((zone) => (
                   <View key={zone} style={styles.count}>
-                    <Text style={[styles.countValue, { color: zoneColor(zone) }]}>{summary.counts[zone]}</Text>
+                    <View style={[styles.countDot, { backgroundColor: zoneColor(zone) }]} />
+                    <Text style={styles.countValue}>{summary.counts[zone]}</Text>
                     <Text style={styles.countLabel}>{zoneLabel(zone)}</Text>
                   </View>
                 ))}
@@ -218,20 +219,21 @@ function HeatLegend() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  summary: { color: colors.textSecondary, fontSize: 13 },
-  heading: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  summary: { color: colors.textSecondary, fontSize: 15 },
+  heading: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   counts: { flexDirection: 'row', gap: space.sm },
   count: { flex: 1, flexBasis: 0, minWidth: 0, alignItems: 'center', paddingVertical: space.sm, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
-  countValue: { fontSize: 20, fontWeight: '800' },
-  countLabel: { color: colors.textMuted, fontSize: 11 },
-  rowName: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 14, fontWeight: '600', paddingVertical: 2 },
-  rowSets: { color: colors.textMuted, fontSize: 13 },
+  countDot: { width: 10, height: 10, borderRadius: 5 },
+  countValue: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
+  countLabel: { color: colors.textMuted, fontSize: 13 },
+  rowName: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '600', paddingVertical: 2 },
+  rowSets: { color: colors.textMuted, fontSize: 15 },
   legendWrap: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.xs },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   legendBar: { flexDirection: 'row', height: 8, borderRadius: radius.pill, overflow: 'hidden' },
-  legendText: { color: colors.textMuted, fontSize: 11 },
-  explainTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  explain: { color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
-  sources: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
-  credit: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  legendText: { color: colors.textMuted, fontSize: 13 },
+  explainTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  explain: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  sources: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
+  credit: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
 })

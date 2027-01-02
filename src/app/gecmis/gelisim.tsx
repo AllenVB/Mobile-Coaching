@@ -92,13 +92,13 @@ function ExerciseCard({ exercise, lift, today }: { exercise: ExerciseStats; lift
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  card: { backgroundColor: colors.surface, borderColor: colors.outline, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
-  name: { color: colors.textPrimary, fontSize: 16, fontWeight: '800', flexShrink: 1 },
-  badge: { color: colors.success, fontSize: 10, fontWeight: '900', letterSpacing: 1, borderWidth: 1, borderColor: colors.success, borderRadius: radius.pill, paddingHorizontal: 6, paddingVertical: 1 },
-  muted: { color: colors.textSecondary, fontSize: 13 },
+  name: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', flexShrink: 1 },
+  badge: { color: colors.success, fontSize: 13, fontWeight: '900', letterSpacing: 0.2, borderWidth: 1, borderColor: colors.success, borderRadius: radius.pill, paddingHorizontal: 6, paddingVertical: 1 },
+  muted: { color: colors.textSecondary, fontSize: 15 },
   oneRm: { color: colors.textPrimary, fontSize: 20, fontWeight: '900' },
-  oneRmLabel: { color: colors.textMuted, fontSize: 11 },
+  oneRmLabel: { color: colors.textMuted, fontSize: 13 },
   body: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.md },
 })

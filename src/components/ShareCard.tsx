@@ -7,8 +7,8 @@ import { colors } from '@/lib/theme'
 import { kgText } from '@/lib/workout'
 import { minutesText, type WorkoutResult } from '@/lib/workoutResult'
 
-const HEAVY = 'BricolageGrotesque_800ExtraBold'
-const TEXT = 'PlusJakartaSans_600SemiBold'
+const HEAVY = 'Jost_800ExtraBold'
+const TEXT = 'Jost_600SemiBold'
 
 /** Drawn text does not wrap or cut itself. */
 const fit = (text: string, length: number) => (text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text)

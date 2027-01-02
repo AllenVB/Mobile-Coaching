@@ -24,12 +24,12 @@ export function StreakCard({ streak }: { streak: WeekStreak }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.lg },
+  card: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.outline, padding: space.lg },
   number: { color: colors.primary, fontFamily: DISPLAY, fontSize: 40, lineHeight: 44, fontWeight: '900', fontVariant: ['tabular-nums'] },
   text: { flex: 1, flexBasis: 0, minWidth: 0, gap: 2 },
-  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  hint: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  hint: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
   marks: { flexDirection: 'row', gap: 6 },
   mark: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.borderStrong },
-  markOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  markOn: { backgroundColor: colors.action, borderColor: colors.primary },
 })

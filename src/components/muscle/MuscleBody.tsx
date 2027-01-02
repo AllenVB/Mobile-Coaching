@@ -151,29 +151,29 @@ export function MuscleBody({ tints, selected, onSelect, onTurning }: {
   }
 
   return (
-    <View style={styles.stage}>
-      <View style={StyleSheet.absoluteFill} {...gestures.panHandlers}>
-        <GlBoundary fallback={<Text style={styles.fallback}>3D görünüm bu cihazda açılamadı; kasların listesi aşağıda.</Text>}>
-          <Suspense fallback={<ActivityIndicator style={StyleSheet.absoluteFill} color={colors.primary} />}>
-            <Canvas camera={{ position: [0, 0, 3.4], fov: 35 }} onPointerMissed={() => onSelect(null)} style={{ flex: 1 }}>
-              <hemisphereLight args={['#fff4ec', '#2a1a18', 0.9]} />
-              <directionalLight position={[2.5, 3, 4]} intensity={1.6} />
-              <directionalLight position={[-3, 1.5, -3]} intensity={0.9} color="#ffd9c4" />
-              <directionalLight position={[0, -2, 2]} intensity={0.25} />
-              <Figure tints={tints} selected={selected} onSelect={onSelect} view={view} />
-            </Canvas>
-          </Suspense>
-        </GlBoundary>
+    <View style={{ gap: space.sm }}>
+      <View style={styles.stage}>
+        <View style={StyleSheet.absoluteFill} {...gestures.panHandlers}>
+          <GlBoundary fallback={<Text style={styles.fallback}>3D görünüm bu cihazda açılamadı; kasların listesi aşağıda.</Text>}>
+            <Suspense fallback={<ActivityIndicator style={StyleSheet.absoluteFill} color={colors.primary} />}>
+              <Canvas camera={{ position: [0, 0, 3.4], fov: 35 }} onPointerMissed={() => onSelect(null)} style={{ flex: 1 }}>
+                <hemisphereLight args={['#fff4ec', '#2a1a18', 0.9]} />
+                <directionalLight position={[2.5, 3, 4]} intensity={1.6} />
+                <directionalLight position={[-3, 1.5, -3]} intensity={0.9} color="#ffd9c4" />
+                <directionalLight position={[0, -2, 2]} intensity={0.25} />
+                <Figure tints={tints} selected={selected} onSelect={onSelect} view={view} />
+              </Canvas>
+            </Suspense>
+          </GlBoundary>
+        </View>
+        <View style={styles.controls} pointerEvents="box-none">
+          <Control label="Ön" onPress={() => face('front')} />
+          <Control label="Arka" onPress={() => face('back')} />
+          <Control label="+" accessibilityLabel="Yakınlaştır" onPress={() => zoom(-0.5)} />
+          <Control label="−" accessibilityLabel="Uzaklaştır" onPress={() => zoom(0.5)} />
+        </View>
       </View>
-      <View style={styles.controls} pointerEvents="box-none">
-        <Control label="Ön" onPress={() => face('front')} />
-        <Control label="Arka" onPress={() => face('back')} />
-        <Control label="+" accessibilityLabel="Yakınlaştır" onPress={() => zoom(-0.5)} />
-        <Control label="−" accessibilityLabel="Uzaklaştır" onPress={() => zoom(0.5)} />
-      </View>
-      <Text style={styles.hint} pointerEvents="none">
-        Sürükle: döndür · İki parmak: yakınlaştır · Dokun: kası seç
-      </Text>
+      <Text style={styles.hint}>Sürükle: döndür · İki parmak: yakınlaştır · Dokun: kası seç</Text>
     </View>
   )
 }
@@ -187,20 +187,20 @@ function Control({ label, onPress, accessibilityLabel }: { label: string; onPres
 }
 
 const styles = StyleSheet.create({
-  stage: { height: 460, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#120d0c', borderWidth: 1, borderColor: colors.border },
+  stage: { height: 460, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.outline },
   controls: { position: 'absolute', top: space.sm, right: space.sm, gap: space.xs },
   control: {
     minWidth: 44,
     height: 34,
     paddingHorizontal: space.sm,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  controlText: { color: colors.textPrimary, fontSize: 12, fontWeight: '800' },
-  hint: { position: 'absolute', bottom: space.sm, left: 0, right: 0, textAlign: 'center', color: colors.textMuted, fontSize: 11 },
+  controlText: { color: colors.textPrimary, fontSize: 13, fontWeight: '800' },
+  hint: { textAlign: 'center', color: colors.textMuted, fontSize: 13 },
   fallback: { color: colors.textSecondary, padding: space.lg, textAlign: 'center' },
 })

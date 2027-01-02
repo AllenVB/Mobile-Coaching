@@ -87,11 +87,11 @@ function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus'; label: s
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  muted: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   box: { flex: 1, flexBasis: 0, minWidth: 0, alignItems: 'stretch' },
   input: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 40, fontWeight: '800', textAlign: 'center', width: '100%', paddingVertical: 0 },
-  unit: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  step: { width: 52, height: 52, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  unit: { color: colors.textMuted, fontSize: 15, fontWeight: '700', textAlign: 'center' },
+  step: { width: 52, height: 52, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
 })

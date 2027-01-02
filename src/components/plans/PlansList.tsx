@@ -124,7 +124,7 @@ function AssignToStudents({ kind, planId, onDone }: { kind: PlanKind; planId: st
             onPress={() => toggle(member.id)}
             style={[styles.small, picked.includes(member.id) && styles.picked]}
           >
-            <Text style={[styles.smallText, picked.includes(member.id) && { color: colors.primary }]}>{member.fullName}</Text>
+            <Text style={[styles.smallText, picked.includes(member.id) && { color: colors.canvas }]}>{member.fullName}</Text>
           </Pressable>
         ))}
       </View>
@@ -151,7 +151,7 @@ function AssignToStudents({ kind, planId, onDone }: { kind: PlanKind; planId: st
 
 function Small({ label, onPress, danger = false }: { label: string; onPress: () => void; danger?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.small, danger && { borderColor: 'rgba(255, 90, 90, 0.5)' }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.small, danger && { borderColor: 'rgba(180, 35, 24, 0.5)' }]}>
       <Text style={[styles.smallText, danger && { color: colors.error }]}>{label}</Text>
     </Pressable>
   )
@@ -171,11 +171,11 @@ export function PlanKindPicker({ value, onChange }: { value: PlanKind; onChange:
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  title: { color: colors.textPrimary, fontSize: 16, fontWeight: '800', flexShrink: 1 },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  muted: { color: colors.textSecondary, fontSize: 13 },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', flexShrink: 1 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  muted: { color: colors.textSecondary, fontSize: 15 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  small: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
-  smallText: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
-  picked: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
+  small: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
+  smallText: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  picked: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
 })

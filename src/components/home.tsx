@@ -13,6 +13,7 @@ import { isWebLink, soonBooking, whenText } from '@/lib/appointments'
 import { DISPLAY } from '@/lib/fonts'
 import {
   amountText,
+  calorieTile,
   comparisonText,
   currentMembership,
   membershipStatus,
@@ -24,8 +25,10 @@ import {
   todayCalories,
   weekCircles,
   weightTile,
+  type WeekCircle,
 } from '@/lib/home'
 import { useNutritionPlan, useWorkoutLogs } from '@/lib/queries'
+import { streakLine, type WeekStreak } from '@/lib/streak'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { formatWeek } from '@/lib/tracking'
@@ -34,7 +37,7 @@ import { useIntake, useMealPhotos, useMeasurements, useMemberships, useMonthlyRe
 import { todayIso } from '@/lib/workout'
 
 /**
- * The cards on Ana Menü around its tiles (website: RenewalNotice, UpcomingAppointmentBanner, TodayCard, WeekTracker,
+ * The cards of Ana Menü and Özetim (website: RenewalNotice, UpcomingAppointmentBanner, TodayCard, WeekTracker,
  * RecentRecordsCard, MonthSummaryCard). Each reads what the member already entered and says nothing when it has
  * nothing to say. The logic is in `lib/home.ts`.
  */
@@ -49,7 +52,7 @@ export function RenewalNotice() {
   if (!membership || !tone) return null
   const color = tone === 'ended' ? colors.error : colors.warning
   return (
-    <View accessibilityRole="alert" style={[styles.notice, { borderColor: color, backgroundColor: tone === 'ended' ? 'rgba(255, 90, 90, 0.08)' : 'rgba(246, 182, 60, 0.08)' }]}>
+    <View accessibilityRole="alert" style={[styles.notice, { borderColor: color, backgroundColor: tone === 'ended' ? 'rgba(180, 35, 24, 0.08)' : 'rgba(138, 82, 0, 0.08)' }]}>
       <Text style={[styles.noticeText, { color }]}>
         {membership.label} · {membershipStatus(membership)}
       </Text>
@@ -90,92 +93,81 @@ export function UpcomingAppointmentStrip() {
   )
 }
 
-/**
- * "Bugün": whether today's workout is logged (else the day that comes next), today's calorie target for the kind of day
- * and what is left of it, and the week's seven circles.
- */
-export function TodayCard({ nextDayName, loggedDayName, onLog }: { nextDayName: string | null; loggedDayName: string | null; onLog: () => void }) {
+/** Today's calories and the last weight, each a figure and where a tap leads. */
+export function TodayTiles() {
   const logs = useWorkoutLogs()
   const nutrition = useNutritionPlan()
   const intakes = useIntake()
+  const monthly = useMonthlyRecords()
+  const measurements = useMeasurements()
   const today = todayIso()
-  const trainedDates = new Set((logs.data ?? []).map((log) => log.performedOn))
-  const calories = todayCalories(nutrition.data, intakes.data ?? [], today, trainedDates.has(today))
-  const openNutrition = () => router.push('/takip/beslenme')
-
+  const trainedToday = (logs.data ?? []).some((log) => log.performedOn === today)
+  const calories = calorieTile(todayCalories(nutrition.data, intakes.data ?? [], today, trainedToday))
+  const weights = bodySeries(measurements.data ?? [], monthly.data ?? []).find((series) => series.key === 'weightKg')?.points ?? []
+  const weight = weights.length > 0 ? weights[weights.length - 1].value : null
   return (
-    <View style={{ gap: space.md }}>
-      <View style={styles.pair}>
-        <Card style={styles.half}>
-          <Text style={styles.cardLabel}>{upper('Bugünün antrenmanı')}</Text>
-          {loggedDayName ? (
-            <Text style={[styles.body, { color: colors.success, fontWeight: '700' }]}>✓ {loggedDayName} kaydedildi</Text>
-          ) : nextDayName ? (
-            <>
-              <Text style={styles.body}>
-                Sıradaki gün: <Text style={{ fontWeight: '800' }}>{nextDayName}</Text>
-              </Text>
-              <SmallLink label="Antrenmanı gir" onPress={onLog} />
-            </>
-          ) : (
-            <Text style={styles.muted}>Koçun planını hazırlıyor.</Text>
-          )}
-        </Card>
-        <Card style={styles.half}>
-          <Text style={styles.cardLabel}>{upper('Bugünün kalorisi')}</Text>
-          {calories.state === 'no-plan' ? (
-            <>
-              <Text style={styles.muted}>Koçun beslenme planını hazırlıyor.</Text>
-              <SmallLink label="Bugünü gir" onPress={openNutrition} />
-            </>
-          ) : calories.state === 'both' ? (
-            <>
-              <View>
-                <Text style={styles.small}>Antrenman günü</Text>
-                <Text style={[styles.body, { fontWeight: '800' }]}>{kcal(calories.training)}</Text>
-              </View>
-              <View>
-                <Text style={styles.small}>Dinlenme günü</Text>
-                <Text style={[styles.body, { fontWeight: '800' }]}>{kcal(calories.rest)}</Text>
-              </View>
-              <SmallLink label="Bugünü gir" onPress={openNutrition} />
-            </>
-          ) : (
-            <>
-              <View>
-                <Text style={styles.small}>{calories.kind === 'DINLENME' ? 'Dinlenme' : 'Antrenman'} günü hedefi</Text>
-                <Text style={[styles.body, { fontWeight: '800' }]}>{kcal(calories.target)}</Text>
-              </View>
-              {calories.left !== null ? (
-                <Text style={[styles.body, { fontWeight: '700', color: calories.left >= 0 ? colors.success : colors.warning }]}>
-                  {calories.left >= 0 ? `Kalan: ${amountText(calories.left)} kcal` : `${amountText(-calories.left)} kcal aştın`}
-                </Text>
-              ) : (
-                <SmallLink label="Bugünü gir" onPress={openNutrition} />
-              )}
-            </>
-          )}
-        </Card>
-      </View>
-      <WeekTracker trainedDates={trainedDates} today={today} />
+    <View style={styles.pair}>
+      <FigureTile value={calories.value} unit={calories.unit} hint={calories.hint} onPress={() => router.push('/takip/beslenme')} />
+      <FigureTile value={weight === null ? '—' : amountText(weight)} unit={weight === null ? undefined : 'kg'} hint="Kilonu gir" onPress={() => router.push('/uye/takip?sekme=aylik')} />
     </View>
   )
 }
 
-function kcal(value: number | null): string {
-  return value === null ? 'belirlenmedi' : `${amountText(value)} kcal`
-}
-
-function SmallLink({ label, onPress }: { label: string; onPress: () => void }) {
+function FigureTile({ value, unit, hint, onPress }: { value: string; unit?: string; hint: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-      <Text style={styles.link}>{upper(label)} →</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${hint}: ${value}${unit ? ` ${unit}` : ''}`} onPress={onPress} style={({ pressed }) => [styles.figureTile, pressed && { opacity: 0.85 }]}>
+      <Text style={styles.figure} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+        {unit ? <Text style={styles.figureUnit}> {unit}</Text> : null}
+      </Text>
+      <Text style={styles.muted}>{hint}</Text>
     </Pressable>
   )
 }
 
+/** This week's seven circles and the streak under them; a tap opens the summary, where earlier weeks are too. */
+export function WeekStrip({ logs, today, streak }: { logs: readonly { performedOn: string }[]; today: string; streak: WeekStreak }) {
+  const week = weekCircles(new Set(logs.map((log) => log.performedOn)), today)
+  const done = week.days.filter((day) => day.trained).length
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Özetim. Bu hafta ${done} gün antrenman. ${streakLine(streak)}`}
+      onPress={() => router.push('/gecmis/ozet')}
+      style={({ pressed }) => [{ gap: space.md }, pressed && { opacity: 0.85 }]}
+    >
+      <Circles days={week.days} />
+      <View style={styles.streak}>
+        <Text style={[styles.muted, { flex: 1, flexBasis: 0, minWidth: 0 }]}>{streakLine(streak)}</Text>
+        <Icon name="chevronRight" size={18} color={colors.textMuted} />
+      </View>
+    </Pressable>
+  )
+}
+
+function Circles({ days }: { days: WeekCircle[] }) {
+  return (
+    <View style={styles.circles}>
+      {days.map((day) => (
+        <View key={day.date} style={styles.circleCell}>
+          <View
+            accessibilityLabel={`${day.name} ${day.trained ? 'antrenman yapıldı' : day.future ? 'henüz gelmedi' : 'antrenman yok'}`}
+            style={[styles.circle, day.trained ? styles.circleOn : day.today ? styles.circleToday : null]}
+          >
+            {day.trained ? <Icon name="check" size={18} color={colors.canvas} /> : null}
+          </View>
+          <Text style={[styles.circleName, day.today && { color: colors.textPrimary }]}>{day.name}</Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+
 /** Seven circles, Monday to Sunday: filled where a workout was logged. The arrows go back through earlier weeks. */
-function WeekTracker({ trainedDates, today }: { trainedDates: ReadonlySet<string>; today: string }) {
+export function WeekTracker() {
+  const logs = useWorkoutLogs()
+  const today = todayIso()
+  const trainedDates = new Set((logs.data ?? []).map((log) => log.performedOn))
   const [weeksBack, setWeeksBack] = useState(0)
   const week = weekCircles(trainedDates, today, weeksBack)
   const done = week.days.filter((day) => day.trained).length
@@ -183,7 +175,7 @@ function WeekTracker({ trainedDates, today }: { trainedDates: ReadonlySet<string
     <Card style={{ gap: space.md }}>
       <View style={styles.weekTop}>
         <View style={{ flex: 1, flexBasis: 0, minWidth: 0 }}>
-          <Text style={styles.cardTitle}>{upper('Bu haftaki antrenmanlar')}</Text>
+          <Text style={styles.cardTitle}>Haftanın antrenmanları</Text>
           <Text style={styles.small}>
             {formatWeek(week)} · {done} gün antrenman
           </Text>
@@ -201,24 +193,7 @@ function WeekTracker({ trainedDates, today }: { trainedDates: ReadonlySet<string
           <Icon name="arrowRight" size={16} color={colors.textSecondary} />
         </Pressable>
       </View>
-      <View style={styles.circles}>
-        {week.days.map((day) => (
-          <View key={day.date} style={styles.circleCell}>
-            <Text style={styles.circleName}>{day.name}</Text>
-            <View
-              accessibilityLabel={`${day.name} ${day.trained ? 'antrenman yapıldı' : day.future ? 'henüz gelmedi' : 'antrenman yok'}`}
-              style={[
-                styles.circle,
-                day.trained && styles.circleOn,
-                day.future && { borderStyle: 'dashed', borderColor: colors.border },
-                day.today && styles.circleToday,
-              ]}
-            >
-              {day.trained ? <Icon name="check" size={16} color={colors.canvas} /> : null}
-            </View>
-          </View>
-        ))}
-      </View>
+      <Circles days={week.days} />
     </Card>
   )
 }
@@ -234,8 +209,8 @@ export function RecentRecordsCard() {
   return (
     <Card style={{ gap: space.md }}>
       <View style={{ gap: 2 }}>
-        <Text style={styles.cardTitle}>{upper('Son kayıtlarım')}</Text>
-        <Text style={styles.small}>Girdiklerin burada; tamamı Planlarım'da, Geçmiş verilerim'de.</Text>
+        <Text style={styles.cardTitle}>Son kayıtlarım</Text>
+        <Text style={styles.small}>Tamamı Planlarım'da, Geçmiş verilerim'de.</Text>
       </View>
       <Segmented options={[...RECORD_TABS]} value={tab} onChange={setTab} />
       {tab === 'antrenman' ? <RecentWorkouts /> : <RecentNutrition />}
@@ -264,7 +239,7 @@ function RecentWorkouts() {
             </View>
             {row.reaction ? (
               <View accessibilityLabel={`Koçunun tepkisi: ${row.reaction}`} style={styles.reaction}>
-                <Text style={{ fontSize: 15 }}>{row.reaction}</Text>
+                <Text style={{ fontSize: 17 }}>{row.reaction}</Text>
               </View>
             ) : null}
           </View>
@@ -332,7 +307,7 @@ export function MonthSummaryCard({ onLog }: { onLog: () => void }) {
   const comparison = comparisonText(summary)
   return (
     <Card style={{ gap: space.md }}>
-      <Text style={styles.cardTitle}>{upper('Son 30 gün')}</Text>
+      <Text style={styles.cardTitle}>Son 30 gün</Text>
       <View style={styles.tiles}>
         <SummaryTile label="Antrenman" value={`${summary.workoutDays} gün`} hint={comparison} />
         <SummaryTile label="Aktif hafta" value={`${summary.activeWeeks} / 4`} hint="en az bir antrenman" />
@@ -356,7 +331,7 @@ export function MonthSummaryCard({ onLog }: { onLog: () => void }) {
 function SummaryTile({ label, value, hint }: { label: string; value: string; hint: string | null }) {
   return (
     <View style={styles.tile}>
-      <Text style={styles.tileLabel}>{upper(label)}</Text>
+      <Text style={styles.tileLabel}>{label}</Text>
       <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
@@ -367,40 +342,41 @@ function SummaryTile({ label, value, hint }: { label: string; value: string; hin
 
 const styles = StyleSheet.create({
   notice: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 12 },
-  noticeText: { fontSize: 13, fontWeight: '600' },
+  noticeText: { fontSize: 15, fontWeight: '600' },
   strip: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.4)', backgroundColor: 'rgba(255, 107, 44, 0.05)', borderRadius: radius.lg, padding: space.md },
   stripTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  stripEyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
-  stripWhen: { color: colors.textPrimary, fontSize: 16, fontWeight: '800' },
-  join: { minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  joinText: { color: colors.canvas, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  stripEyebrow: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  stripWhen: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  join: { minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
+  joinText: { color: colors.onAction, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   pair: { flexDirection: 'row', gap: space.md },
-  half: { flex: 1, flexBasis: 0, minWidth: 0, gap: space.sm },
-  cardLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
-  cardTitle: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1.4 },
-  body: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
-  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  link: { color: colors.primary, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
+  figureTile: { flex: 1, flexBasis: 0, minWidth: 0, gap: 2, backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, padding: space.lg },
+  figure: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 30, lineHeight: 36, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  figureUnit: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  cardTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  muted: { color: colors.textSecondary, fontSize: 15, lineHeight: 20 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  link: { color: colors.primary, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 },
   weekTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  arrow: { width: 40, height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: 40, height: 40, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
   circles: { flexDirection: 'row', justifyContent: 'space-between' },
   circleCell: { alignItems: 'center', gap: 6, flex: 1, flexBasis: 0, minWidth: 0 },
-  circleName: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  circle: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  circleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  circleToday: { boxShadow: '0 0 0 3px rgba(255, 107, 44, 0.35)' },
+  circleName: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
+  circle: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
+  circleOn: { backgroundColor: colors.textPrimary },
+  circleToday: { backgroundColor: 'transparent', borderWidth: 2, borderColor: colors.textPrimary },
   placeholder: { height: 120, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
-  empty: { color: colors.textMuted, fontSize: 13, textAlign: 'center', backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.lg },
+  empty: { color: colors.textMuted, fontSize: 15, textAlign: 'center', backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  rowValue: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
+  rowTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  rowValue: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   reaction: { backgroundColor: 'rgba(255, 107, 44, 0.12)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  seeAll: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  seeAllText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
+  seeAll: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
+  seeAllText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 },
   tiles: { flexDirection: 'row', gap: space.sm },
-  tile: { flex: 1, flexBasis: 0, minWidth: 0, gap: 4, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
-  tileLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
-  tileValue: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 18, fontWeight: '800' },
-  tileHint: { color: colors.textMuted, fontSize: 11, lineHeight: 14 },
+  tile: { flex: 1, flexBasis: 0, minWidth: 0, gap: 4, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
+  tileLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
+  tileValue: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 20, fontWeight: '800' },
+  tileHint: { color: colors.textMuted, fontSize: 13, lineHeight: 14 },
 })

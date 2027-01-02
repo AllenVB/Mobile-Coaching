@@ -1,3 +1,4 @@
+import { colors } from '@/lib/theme'
 import type { SetType } from '@/types/training'
 
 /**
@@ -19,10 +20,10 @@ export function setToneOf(type: SetType | null | undefined): SetTone {
   }
 }
 
-/** On the app's dark screens. The deep shade is a filled pill with white text, so it stays readable. */
+/** On the app's screens. The deep shade is a filled pill with white text, so it stays readable. */
 export const SET_TONE_COLORS: Record<SetTone, { fg: string; bg: string; border: string }> = {
-  soft: { fg: '#f2b393', bg: 'rgba(255, 107, 44, 0.06)', border: 'rgba(255, 107, 44, 0.28)' },
-  work: { fg: '#ff6b2c', bg: 'rgba(255, 107, 44, 0.14)', border: 'rgba(255, 107, 44, 0.55)' },
+  soft: { fg: colors.textMuted, bg: colors.surfaceElevated, border: colors.border },
+  work: { fg: colors.primary, bg: 'rgba(255, 107, 44, 0.1)', border: 'rgba(185, 58, 6, 0.4)' },
   hard: { fg: '#ffffff', bg: '#c2380e', border: '#c2380e' },
 }
 

@@ -184,6 +184,6 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.md },
   wordmark: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 48, fontWeight: '900', letterSpacing: -1, lineHeight: 54, marginTop: space.md },
   wordmarkSmall: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 24, fontWeight: '900', letterSpacing: -0.5 },
-  tagline: { color: colors.primary, fontSize: 16, fontWeight: '800', marginTop: -space.xs, marginBottom: space.sm },
-  pitch: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, textAlign: 'center', maxWidth: 300 },
+  tagline: { color: colors.primary, fontSize: 17, fontWeight: '800', marginTop: -space.xs, marginBottom: space.sm },
+  pitch: { color: colors.textSecondary, fontSize: 17, lineHeight: 21, textAlign: 'center', maxWidth: 300 },
 })

@@ -46,7 +46,7 @@ export function HealthConsent() {
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
-  link: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  link: { color: colors.primary, fontSize: 15, fontWeight: '700' },
 })

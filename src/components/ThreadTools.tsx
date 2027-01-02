@@ -90,21 +90,21 @@ export function ThreadTools({ memberId, draft, setDraft }: { memberId: string; d
 function Tab({ label, icon, active, onPress }: { label: string; icon: IconName; active: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: active }} onPress={onPress} style={[styles.tab, active && styles.tabOn]}>
-      <Icon name={icon} size={15} color={active ? colors.primary : colors.textSecondary} />
-      <Text style={[styles.tabText, active && { color: colors.primary }]}>{upper(label)}</Text>
+      <Icon name={icon} size={15} color={active ? colors.canvas : colors.textSecondary} />
+      <Text style={[styles.tabText, active && { color: colors.canvas }]}>{upper(label)}</Text>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   box: { gap: space.sm, paddingHorizontal: space.md, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  pending: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: colors.surface },
-  when: { color: colors.primary, fontSize: 12, fontWeight: '800' },
-  body: { color: colors.textSecondary, fontSize: 13 },
-  cancel: { color: colors.error, fontSize: 13, fontWeight: '700' },
+  pending: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
+  when: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  body: { color: colors.textSecondary, fontSize: 15 },
+  cancel: { color: colors.error, fontSize: 15, fontWeight: '700' },
   tabs: { flexDirection: 'row', gap: space.sm },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 32 },
-  tabOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.1)' },
-  tabText: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  hint: { color: colors.textMuted, fontSize: 12 },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 32 },
+  tabOn: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
+  tabText: { color: colors.textSecondary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  hint: { color: colors.textMuted, fontSize: 13 },
 })

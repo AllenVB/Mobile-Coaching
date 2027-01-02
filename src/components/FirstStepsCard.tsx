@@ -86,13 +86,13 @@ export function FirstStepsCard({ onLog }: { onLog: () => void }) {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.6 },
-  hide: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  hide: { color: colors.textMuted, fontSize: 15, fontWeight: '700' },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingVertical: space.xs },
   mark: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   markDone: { backgroundColor: colors.success, borderColor: colors.success },
   text: { flex: 1, flexBasis: 0, minWidth: 0, gap: 1 },
-  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
   titleDone: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  hint: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
+  hint: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
 })

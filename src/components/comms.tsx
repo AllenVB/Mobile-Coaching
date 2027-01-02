@@ -30,7 +30,7 @@ export function DayChips({ day, onDay }: { day: string; onDay: (day: string) => 
           onPress={() => onDay(entry.value)}
           style={[styles.chip, entry.value === day && styles.chipOn]}
         >
-          <Text style={[styles.chipText, entry.value === day && { color: colors.primary }]}>{entry.label}</Text>
+          <Text style={[styles.chipText, entry.value === day && { color: colors.canvas }]}>{entry.label}</Text>
         </Pressable>
       ))}
     </ScrollView>
@@ -121,11 +121,11 @@ export function ReactionBox({ log, memberId }: { log: WorkoutLog; memberId: stri
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
-  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
-  chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  emoji: { width: 46, height: 42, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, fontSize: 15 },
-  heading: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  hint: { color: colors.textMuted, fontSize: 12 },
+  chip: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
+  chipOn: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
+  chipText: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
+  emoji: { width: 46, height: 42, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
+  input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, fontSize: 17 },
+  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  hint: { color: colors.textMuted, fontSize: 13 },
 })

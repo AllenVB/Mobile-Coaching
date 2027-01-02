@@ -169,10 +169,10 @@ function DayCard({
 
 const styles = StyleSheet.create({
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  dayOrder: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  dayName: { color: colors.textPrimary, fontSize: 16, fontWeight: '800', flex: 1 },
+  dayOrder: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  dayName: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', flex: 1 },
   exercise: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.sm },
-  exerciseName: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
-  muted: { color: colors.textSecondary, fontSize: 12 },
+  exerciseName: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  muted: { color: colors.textSecondary, fontSize: 13 },
   moves: { gap: 2, alignItems: 'center', borderRadius: radius.sm },
 })

@@ -61,6 +61,13 @@ export default function MemberProfile() {
         ]}
       />
 
+      <SettingsList
+        items={[
+          { title: 'Özetim', hint: 'Haftaların, son 30 gün, son kayıtların', icon: 'chart', href: '/gecmis/ozet' },
+          { title: 'Hesapla', hint: '1RM, protein, kalori', icon: 'calculator', href: '/hesapla' },
+        ]}
+      />
+
       <StoryConsentPanel />
 
       <Button label="Çıkış yap" variant="secondary" onPress={() => void signOut(true)} />
@@ -70,5 +77,5 @@ export default function MemberProfile() {
 
 const styles = StyleSheet.create({
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  fact: { color: colors.textSecondary, fontSize: 13, fontWeight: '700', borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, overflow: 'hidden' },
+  fact: { color: colors.textSecondary, fontSize: 15, fontWeight: '700', borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, overflow: 'hidden' },
 })

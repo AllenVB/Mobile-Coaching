@@ -1,6 +1,7 @@
 import { signedText } from '@/lib/home'
 import { daysBetween, type LiftPoint } from '@/lib/liftProgress'
-import { BRAND, escapeHtml } from '@/lib/planHtml'
+import { escapeHtml } from '@/lib/html'
+import { BRAND } from '@/lib/planHtml'
 import type { ProgressReport } from '@/lib/progressReport'
 
 /**

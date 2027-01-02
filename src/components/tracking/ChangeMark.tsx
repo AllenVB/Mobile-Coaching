@@ -21,4 +21,4 @@ export function ChangeMark({ change }: { change: LiftChange }) {
   )
 }
 
-const styles = StyleSheet.create({ text: { color: colors.textPrimary, fontSize: 13, fontWeight: '800' } })
+const styles = StyleSheet.create({ text: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' } })

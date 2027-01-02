@@ -108,14 +108,14 @@ export function StudentEating({ memberId }: { memberId: string }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
+  heading: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   row: { gap: 2, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: space.sm },
   rowTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },
-  title: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
-  value: { flexShrink: 1, textAlign: 'right', color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  value: { flexShrink: 1, textAlign: 'right', color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   gallery: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   galleryItem: { width: '31%', gap: 4 },
   galleryImage: { width: '100%', aspectRatio: 1, borderRadius: radius.sm },
-  caption: { color: colors.textMuted, fontSize: 11 },
+  caption: { color: colors.textMuted, fontSize: 13 },
 })

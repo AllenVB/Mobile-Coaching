@@ -6,14 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon, type IconName } from '@/components/icons'
 import { Text } from '@/components/Text'
 import { PdfButton } from '@/components/PdfButton'
-import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
+import { NutritionDay } from '@/components/plans/NutritionDay'
+import { RestTimer } from '@/components/RestTimer'
+import { Body, Card, Empty, ErrorText, Loading, Pill, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { daySummary } from '@/lib/plan'
 import { useCardioPlan, useNutritionPlan, useTodayWorkout, useTrainingPlan } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { INTENSITY_LABELS, weeklyMinutes } from '@/types/cardio'
-import { DAY_TYPES, splitBlocks, targetsOf, type Meal, type NutritionDayType } from '@/types/nutrition'
+import { DAY_TYPES, type NutritionDayType } from '@/types/nutrition'
 
 type Tab = 'antrenman' | 'beslenme' | 'kardiyo'
 const isTab = (value: string | undefined): value is Tab => value === 'antrenman' || value === 'beslenme' || value === 'kardiyo'
@@ -53,9 +55,8 @@ export default function MyPlans() {
         }
       >
         <View style={styles.header}>
-          <View style={{ flex: 1, flexBasis: 0, minWidth: 0, gap: space.xs }}>
-            <Eyebrow>Planlarım</Eyebrow>
-            <Title>Programın</Title>
+          <View style={{ flex: 1, flexBasis: 0, minWidth: 0 }}>
+            <Title>Planlarım</Title>
           </View>
           <PdfButton
             compact
@@ -95,6 +96,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
         <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
         <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trendingUp" onPress={() => router.push('/gecmis/gelisim')} />
         <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="pencil" onPress={() => router.push('/programlarim')} />
+        <RestTimer />
       </>
     )
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
@@ -125,6 +127,7 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
       <HistoryRow label="Antrenmanlar" onPress={() => router.push('/gecmis/antrenman')} />
       <HistoryRow title="Gelişim kayıtlarım" label="En iyi setler" icon="trendingUp" onPress={() => router.push('/gecmis/gelisim')} />
       <HistoryRow title="Kendi programlarım" label="Oluştur, düzenle" icon="pencil" onPress={() => router.push('/programlarim')} />
+      <RestTimer />
     </View>
   )
 }
@@ -148,7 +151,7 @@ function EntryButton({ tab, todayDayId, today }: { tab: Tab; todayDayId: string 
       style={({ pressed }) => [styles.plus, pressed && { transform: [{ scale: 0.94 }] }]}
       hitSlop={6}
     >
-      <Icon name="plus" size={26} color={colors.canvas} />
+      <Icon name="plus" size={26} color={colors.onAction} />
     </Pressable>
   )
 }
@@ -208,14 +211,6 @@ function NutritionTab({ query }: { query: ReturnType<typeof useNutritionPlan> })
         <NutritionHistory />
       </>
     )
-  const { meals, supplements } = splitBlocks(plan, dayType)
-  const targets = targetsOf(plan, dayType)
-  const figures = [
-    targets.calories != null ? { value: targets.calories.toLocaleString('tr-TR'), label: 'kcal' } : null,
-    targets.proteinG != null ? { value: `${targets.proteinG} g`, label: 'Protein' } : null,
-    targets.carbsG != null ? { value: `${targets.carbsG} g`, label: 'Karb.' } : null,
-    targets.fatG != null ? { value: `${targets.fatG} g`, label: 'Yağ' } : null,
-  ].filter((figure): figure is { value: string; label: string } => figure !== null)
   return (
     <View style={{ gap: space.md }}>
       <View style={{ gap: space.xs }}>
@@ -223,65 +218,9 @@ function NutritionTab({ query }: { query: ReturnType<typeof useNutritionPlan> })
         {plan.note ? <Body muted>{plan.note}</Body> : null}
       </View>
       <Segmented options={DAY_TYPES.map((day) => ({ value: day.value, label: day.short }))} value={dayType} onChange={setDayType} />
-      {figures.length > 0 || plan.waterLiters != null ? (
-        <View style={styles.figures}>
-          {figures.map((figure) => (
-            <Figure key={figure.label} {...figure} />
-          ))}
-          {plan.waterLiters != null ? <Figure value={`${String(plan.waterLiters).replace('.', ',')} L`} label="Su" /> : null}
-        </View>
-      ) : null}
-      {meals.map((meal, index) => (
-        <MealCard key={meal.id} meal={meal} badge={String(index + 1).padStart(2, '0')} />
-      ))}
-      {meals.length === 0 ? <Empty title="Bu gün için öğün yok" /> : null}
+      <NutritionDay plan={plan} dayType={dayType} />
       <NutritionHistory />
-      {supplements.length > 0 ? <Eyebrow muted>Supplementler</Eyebrow> : null}
-      {supplements.map((meal, index) => (
-        <MealCard key={meal.id} meal={meal} badge={`S${index + 1}`} />
-      ))}
     </View>
-  )
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.figure}>
-      <View style={styles.figureBar} />
-      <Text style={styles.figureValue}>{value}</Text>
-      <Text style={styles.figureLabel}>{upper(label)}</Text>
-    </View>
-  )
-}
-
-function MealCard({ meal, badge }: { meal: Meal; badge: string }) {
-  const items = [...meal.items].sort((a, b) => a.displayOrder - b.displayOrder)
-  return (
-    <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <View style={styles.mealHead}>
-        <View style={styles.smallBadge}>
-          <Text style={styles.smallBadgeText}>{badge}</Text>
-        </View>
-        <Text style={[styles.dayName, { flex: 1 }]}>{meal.name}</Text>
-        {meal.timeHint ? <Pill label={meal.timeHint} /> : null}
-      </View>
-      {items.map((item, index) => (
-        <View key={item.id} style={[styles.itemRow, index > 0 && styles.itemDivider]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.itemName}>{item.name}</Text>
-            {item.note ? <Text style={styles.muted}>{item.note}</Text> : null}
-          </View>
-          <Text style={[styles.itemAmount, !item.amount && { color: colors.textMuted }]}>{item.amount || '—'}</Text>
-        </View>
-      ))}
-      {items.length === 0 ? <Text style={[styles.muted, { padding: space.lg }]}>Henüz besin eklenmedi.</Text> : null}
-      {meal.note ? (
-        <View style={styles.mealNote}>
-          <Text style={styles.noteLabel}>Not</Text>
-          <Text style={[styles.itemName, { flex: 1 }]}>{meal.note}</Text>
-        </View>
-      ) : null}
-    </Card>
   )
 }
 
@@ -332,73 +271,52 @@ function CardioTab({ query }: { query: ReturnType<typeof useCardioPlan> }) {
   )
 }
 
+function Figure({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.figure}>
+      <Text style={styles.figureValue}>{value}</Text>
+      <Text style={styles.figureLabel}>{upper(label)}</Text>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
-  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  history: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.md, minHeight: 52 },
-  historyText: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', flex: 1, flexBasis: 0, minWidth: 0 },
-  historyHint: { color: colors.textMuted, fontSize: 12 },
-  pending: { alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: space.xl, paddingHorizontal: space.lg },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
+  history: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, paddingHorizontal: space.md, minHeight: 52 },
+  historyText: { color: colors.textPrimary, fontSize: 17, fontWeight: '700', flex: 1, flexBasis: 0, minWidth: 0 },
+  historyHint: { color: colors.textMuted, fontSize: 13 },
+  pending: { alignItems: 'center', gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.outline, paddingVertical: space.xl, paddingHorizontal: space.lg },
   pendingIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255, 107, 44, 0.12)', alignItems: 'center', justifyContent: 'center' },
   pendingTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', textAlign: 'center' },
-  pendingText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  pendingLink: { color: colors.primary, fontSize: 14, fontWeight: '800', marginTop: space.xs },
-  quickLog: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.primary, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md },
-  quickLogTitle: { color: colors.canvas, fontSize: 14, fontWeight: '900', letterSpacing: 1 },
-  quickLogDay: { color: 'rgba(10, 8, 7, 0.75)', fontSize: 14, fontWeight: '700' },
+  pendingText: { color: colors.textSecondary, fontSize: 15, lineHeight: 20, textAlign: 'center' },
+  pendingLink: { color: colors.primary, fontSize: 15, fontWeight: '800', marginTop: space.xs },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
-  planName: { color: colors.textPrimary, fontSize: 18, fontWeight: '800' },
-  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
+  planName: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
+  muted: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
   dayCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: colors.outline,
     borderWidth: 1,
     borderRadius: radius.lg,
     padding: space.lg,
   },
   dayBadge: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  dayBadgeText: { color: colors.primary, fontSize: 16, fontWeight: '900' },
-  dayName: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
-  chevron: { color: colors.textMuted, fontSize: 26, fontWeight: '300' },
+  dayBadgeText: { color: colors.primary, fontSize: 17, fontWeight: '900' },
+  dayName: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  chevron: { color: colors.textMuted, fontSize: 24, fontWeight: '300' },
+  figure: { flexGrow: 1, minWidth: 72, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 2 },
+  figureValue: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
+  figureLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  figure: {
-    flexGrow: 1,
-    minWidth: 72,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    gap: 2,
-  },
-  figureBar: { width: 18, height: 3, borderRadius: 2, backgroundColor: colors.primary, marginBottom: 4 },
-  figureValue: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  figureLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  mealHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    backgroundColor: colors.surfaceElevated,
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-  },
-  smallBadge: { minWidth: 32, height: 26, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  smallBadgeText: { color: colors.primary, fontSize: 12, fontWeight: '900' },
-  itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  itemDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
-  itemName: { color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
-  itemAmount: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', maxWidth: '45%', textAlign: 'right' },
-  mealNote: { flexDirection: 'row', gap: space.sm, margin: space.md, marginTop: 0, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
-  noteLabel: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  itemName: { color: colors.textPrimary, fontSize: 17, lineHeight: 20 },
+  noteLabel: { color: colors.primary, fontSize: 15, fontWeight: '800' },
   sessionHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   dayTag: { backgroundColor: colors.surfaceHigh, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  dayTagText: { color: colors.textPrimary, fontSize: 12, fontWeight: '800' },
-  minutes: { color: colors.textPrimary, fontSize: 16, fontWeight: '800' },
+  dayTagText: { color: colors.textPrimary, fontSize: 13, fontWeight: '800' },
+  minutes: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
 })

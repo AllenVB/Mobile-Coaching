@@ -56,10 +56,10 @@ export function WeightTracker({ memberId, today }: { memberId: string; today: st
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  muted: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  exercise: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surfaceHigh },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  muted: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  exercise: { borderWidth: 1, borderColor: colors.outline, borderRadius: radius.md, backgroundColor: colors.surfaceHigh },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md, paddingVertical: space.sm },
-  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
+  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
   body: { padding: space.md, borderTopWidth: 1, borderTopColor: colors.border },
 })

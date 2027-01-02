@@ -37,3 +37,9 @@ export function streakHint({ weeks, thisWeek, needed }: WeekStreak): string {
   const left = needed - thisWeek
   return weeks > 0 ? `Seriyi sürdürmek için bu hafta ${left} antrenman daha.` : `Bu hafta ${left} antrenman yap, serin başlasın.`
 }
+
+/** The streak in one line: "8 haftalık seri. Bu hafta tamam." */
+export function streakLine(streak: WeekStreak): string {
+  if (streak.weeks === 0) return streakHint(streak)
+  return `${streak.weeks} haftalık seri. ${streak.thisWeek >= streak.needed ? 'Bu hafta tamam.' : `Bu hafta ${streak.needed - streak.thisWeek} antrenman daha.`}`
+}

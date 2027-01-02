@@ -38,8 +38,8 @@ export function SystemNote({ system, defaultOpen = false }: { system: TrainingSy
 const styles = StyleSheet.create({
   box: { borderWidth: 1, borderColor: colors.primary, borderRadius: radius.md, backgroundColor: colors.primarySoft, padding: space.md, gap: space.sm },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  title: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
-  chevron: { color: colors.primary, fontSize: 14 },
-  principle: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  step: { color: colors.textPrimary, fontSize: 13, lineHeight: 18 },
+  title: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  chevron: { color: colors.primary, fontSize: 15 },
+  principle: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  step: { color: colors.textPrimary, fontSize: 15, lineHeight: 19 },
 })

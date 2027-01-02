@@ -134,6 +134,6 @@ function AccountDeletion({ member }: { member: Member }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  danger: { borderColor: 'rgba(255, 90, 90, 0.3)' },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  danger: { borderColor: 'rgba(180, 35, 24, 0.3)' },
 })

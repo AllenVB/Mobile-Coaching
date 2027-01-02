@@ -106,13 +106,13 @@ export function ResendCode({ justSent, onResend }: { justSent: boolean; onResend
 }
 
 const styles = StyleSheet.create({
-  rule: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
+  rule: { color: colors.textMuted, fontSize: 15, lineHeight: 19 },
   checkRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   box: { width: 26, height: 26, borderRadius: radius.sm - 2, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkText: { flex: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
-  error: { color: colors.error, fontSize: 13 },
-  link: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  boxOn: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
+  checkText: { flex: 1, color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  error: { color: colors.error, fontSize: 15 },
+  link: { color: colors.primary, fontWeight: '700', fontSize: 15 },
   switch: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  switchText: { color: colors.textSecondary, fontSize: 14 },
+  switchText: { color: colors.textSecondary, fontSize: 15 },
 })

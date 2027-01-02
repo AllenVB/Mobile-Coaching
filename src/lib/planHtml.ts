@@ -1,3 +1,5 @@
+import { escapeHtml } from '@/lib/html'
+import { nutritionSheetHtml, type PrintOptions } from '@/lib/nutritionHtml'
 import { systemText } from '@/types/trainingSystem'
 import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan } from '@/types/cardio'
 import { DAY_TYPES, hasTargets, mealCalories, mealsOfDay, targetsOf, type NutritionPlan } from '@/types/nutrition'
@@ -28,11 +30,6 @@ export interface PlanHtmlInput {
 }
 
 export const BRAND = 'SÜLEYMAN EMRE ARLI · KOÇHUB'
-
-/** Text into HTML, safely: plan names and notes are typed by people. */
-export function escapeHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-}
 
 /** "90 sn", "2 dk", "2 dk 30 sn". */
 export function restText(seconds: number): string {
@@ -304,8 +301,9 @@ ${plan.note ? `<p class="dayNote">${escapeHtml(plan.note)}</p>` : ''}${cards || 
 </body></html>`
 }
 
-export function planHtml(input: PlanHtmlInput, today = new Date()): string {
+export function planHtml(input: PlanHtmlInput, today = new Date(), print: PrintOptions = {}): string {
   if (input.training && !input.nutrition && !input.cardio) return trainingSheet(input, input.training, today)
+  if (input.nutrition && !input.training && !input.cardio) return nutritionSheetHtml(input.memberName, input.nutrition, today, print)
   const parts = [input.training ? trainingHtml(input.training) : '', input.nutrition ? nutritionHtml(input.nutrition) : '', input.cardio ? cardioHtml(input.cardio) : '']
   const body = parts.join('') || '<p class="lead">Henüz atanmış bir plan yok.</p>'
   const figures = stats(input)

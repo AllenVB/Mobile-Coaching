@@ -155,13 +155,13 @@ export function RegisterForm({
 
 const styles = StyleSheet.create({
   form: { gap: space.lg },
-  step: { color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  step: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   pair: { flexDirection: 'row', gap: space.md },
   cell: { flex: 1, flexBasis: 0, minWidth: 0 },
-  label: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
+  label: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
   strong: { color: colors.textPrimary, fontWeight: '700' },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
-  error: { color: colors.error, fontSize: 13 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  error: { color: colors.error, fontSize: 15 },
   multiline: { minHeight: 92, paddingTop: space.md, textAlignVertical: 'top' },
-  consent: { gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.lg },
+  consent: { gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.outline, padding: space.lg },
 })

@@ -55,9 +55,9 @@ export default function Notifications() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.sm, paddingBottom: space.xxl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outline },
   unread: { borderColor: 'rgba(255, 107, 44, 0.45)' },
-  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
-  time: { color: colors.textMuted, fontSize: 12 },
-  delete: { color: colors.error, fontSize: 13, fontWeight: '700' },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  time: { color: colors.textMuted, fontSize: 13 },
+  delete: { color: colors.error, fontSize: 15, fontWeight: '700' },
 })

@@ -66,7 +66,7 @@ export default function RootLayout() {
       return client
     },
   )
-  // The website's typefaces, from the app bundle. Nothing is drawn until they are in (a split second); if they cannot
+  // The website's typeface, from the app bundle. Nothing is drawn until they are in (a split second); if they cannot
   // be loaded the app goes on in the phone's own font rather than stay blank.
   const [fontsLoaded, fontError] = useFonts(FONT_ASSETS)
   if (!fontsLoaded && !fontError) return null
@@ -74,13 +74,14 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colors.canvas },
               headerStyle: { backgroundColor: colors.canvas },
               headerTintColor: colors.textPrimary,
+              headerShadowVisible: false,
               headerTitleStyle: { fontFamily: HEADER_FONT },
             }}
           >
@@ -107,6 +108,7 @@ export default function RootLayout() {
             <Stack.Screen name="hesap/profil" options={{ headerShown: true, title: 'Bilgilerim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="hesap/sifre" options={{ headerShown: true, title: 'Şifre', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="gecmis/antrenman" options={{ headerShown: true, title: 'Geçmiş antrenmanlarım', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="gecmis/ozet" options={{ headerShown: true, title: 'Özetim', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="gecmis/gelisim" options={{ headerShown: true, title: 'Gelişim kayıtlarım', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="programlarim/index" options={{ headerShown: true, title: 'Kendi programlarım', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="programlarim/[planId]" options={{ headerShown: true, title: 'Programım', headerBackTitle: 'Geri' }} />

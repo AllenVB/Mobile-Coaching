@@ -157,13 +157,13 @@ function LiftChart({ points, label }: { points: LiftPoint[]; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  muted: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  muted: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   value: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 20, fontWeight: '800' },
-  change: { fontSize: 13, fontWeight: '700' },
+  change: { fontSize: 15, fontWeight: '700' },
   row: { flexDirection: 'row', paddingVertical: 7 },
   line: { borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 8, gap: 2 },
-  cell: { flex: 1, flexBasis: 0, minWidth: 0, textAlign: 'right', color: colors.textMuted, fontSize: 12 },
+  cell: { flex: 1, flexBasis: 0, minWidth: 0, textAlign: 'right', color: colors.textMuted, fontSize: 13 },
   date: { flex: 1.5, textAlign: 'left' },
-  more: { color: colors.primary, fontSize: 12, fontWeight: '800' },
-  mark: { position: 'absolute', width: LABEL, textAlign: 'center', fontSize: 11, lineHeight: 14 },
+  more: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  mark: { position: 'absolute', width: LABEL, textAlign: 'center', fontSize: 13, lineHeight: 14 },
 })

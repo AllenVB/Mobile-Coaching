@@ -147,6 +147,22 @@ export function planTotals(plan: NutritionPlan, dayType: NutritionDayType): Macr
     )
 }
 
+/**
+ * The day's figures to show a member: the coach's targets. Without any, what the foods add up to, but only when every
+ * food has its figures; a sum that leaves some out would be read as the whole day.
+ */
+export function dayFigures(plan: NutritionPlan, dayType: NutritionDayType): DayTargets {
+  const targets = targetsOf(plan, dayType)
+  if (hasTargets(targets)) return targets
+  const foods = mealsOfDay(plan, dayType)
+    .filter((meal) => meal.kind !== 'SUPPLEMENT')
+    .flatMap((meal) => meal.items)
+  const counted =
+    foods.length > 0 &&
+    foods.every((item) => item.calories !== null && item.proteinG !== null && item.carbsG !== null && item.fatG !== null)
+  return counted ? planTotals(plan, dayType) : targets
+}
+
 export function mealCalories(meal: Meal): number {
   return meal.items.reduce((total, item) => total + (item.calories ?? 0), 0)
 }

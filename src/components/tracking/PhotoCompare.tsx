@@ -39,10 +39,10 @@ export function PhotoCompare({ photos, pathOf }: { photos: readonly ProgressPhot
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   pair: { flexDirection: 'row', gap: space.sm },
   side: { flex: 1, flexBasis: 0, minWidth: 0, gap: 2 },
   image: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.md },
-  when: { color: colors.textPrimary, fontSize: 14, fontWeight: '800', marginTop: space.xs },
-  date: { color: colors.textMuted, fontSize: 12 },
+  when: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', marginTop: space.xs },
+  date: { color: colors.textMuted, fontSize: 13 },
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cardioInput, emptyItemDraft, emptySessionDraft, itemInput, targetsDraftOf, targetsInput } from '@/lib/planDrafts'
+import { cardioInput, emptyItemDraft, emptySessionDraft, foodDraftOf, foodInput, itemDraftOf, itemInput, targetsDraftOf, targetsInput } from '@/lib/planDrafts'
 import type { NutritionPlan } from '@/types/nutrition'
 
 const plan = {
@@ -50,9 +50,36 @@ describe('meal items', () => {
   it('needs a name and keeps numbers whole', () => {
     expect(itemInput(emptyItemDraft())).toEqual({ error: 'Besinin adını yaz.' })
     expect(itemInput({ ...emptyItemDraft(), name: 'Yulaf', amount: '60 g', calories: '230', protein: '8' })).toEqual({
-      input: { name: 'Yulaf', amount: '60 g', calories: 230, proteinG: 8, carbsG: null, fatG: null },
+      input: { name: 'Yulaf', amount: '60 g', calories: 230, proteinG: 8, carbsG: null, fatG: null, note: null },
     })
     expect(itemInput({ ...emptyItemDraft(), name: 'Yağ', fat: '600' })).toEqual({ error: 'Yağ 0 ile 500 arasında olmalı.' })
+  })
+
+  it('counts the calories from the macros when they are left out', () => {
+    expect(itemInput({ ...emptyItemDraft(), name: 'Köfte', protein: '20', fat: '10' })).toMatchObject({ input: { calories: 170 } })
+  })
+
+  it('keeps the note of a saved row', () => {
+    const { displayOrder: _order, id: _id, ...saved } = { id: 'i', displayOrder: 1, name: 'Yulaf', amount: null, calories: 300, proteinG: 11, carbsG: 53, fatG: 5, note: 'suyla' }
+    expect(itemInput(itemDraftOf({ id: 'i', displayOrder: 1, ...saved }))).toEqual({ input: saved })
+  })
+})
+
+describe('the food list', () => {
+  const draft = { ...foodDraftOf(null, 'Anne köftesi'), calories: '210', protein: '17,46', carbs: '8', fat: '12' }
+
+  it('takes a comma and sends one decimal', () => {
+    expect(foodInput(draft)).toEqual({ input: { name: 'Anne köftesi', baseUnit: 'g', calories: 210, proteinG: 17.5, carbsG: 8, fatG: 12, unitLabel: null, unitWeight: null } })
+    expect(foodInput({ ...draft, unitLabel: 'adet', unitWeight: '35' })).toMatchObject({ input: { unitLabel: 'adet', unitWeight: 35 } })
+  })
+
+  it('names what is missing or cannot be right', () => {
+    expect(foodInput({ ...draft, name: ' ' })).toEqual({ error: 'Besinin adını yaz.' })
+    expect(foodInput({ ...draft, calories: '' })).toHaveProperty('error')
+    expect(foodInput({ ...draft, fat: 'az' })).toHaveProperty('error')
+    expect(foodInput({ ...draft, carbs: '90' })).toHaveProperty('error')
+    expect(foodInput({ ...draft, unitLabel: 'adet' })).toEqual({ error: '1 adet kaç g, onu yaz.' })
+    expect(foodInput({ ...draft, unitWeight: '35' })).toHaveProperty('error')
   })
 })
 

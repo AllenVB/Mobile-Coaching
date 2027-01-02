@@ -1,8 +1,7 @@
 /**
- * The website's two typefaces (s2000Coaching → frontend/src/index.css): Bricolage Grotesque for headings and big
- * figures (`font-display`), Plus Jakarta Sans for everything else. React Native chooses a font file by its family
- * name and ignores fontWeight for custom fonts on Android, so each style's weight is turned into the file of that
- * weight here. A style asks for the heading face with `fontFamily: DISPLAY`.
+ * The website's typeface (s2000Coaching → frontend/src/index.css): Jost, for headings, figures and text alike. React
+ * Native chooses a font file by its family name and ignores fontWeight for custom fonts on Android, so each style's
+ * weight is turned into the file of that weight here. `fontFamily: DISPLAY` marks a heading; it is the same face today.
  */
 export const DISPLAY = 'display'
 
@@ -45,10 +44,9 @@ export interface FontStyleOut {
 export function fontOf(style: FontStyleIn): FontStyleOut | null {
   if (style.fontFamily && style.fontFamily !== DISPLAY) return null
   const suffix = SUFFIX[weightOf(style.fontWeight)]
-  if (style.fontFamily === DISPLAY) return { fontFamily: `BricolageGrotesque_${suffix}`, fontWeight: 'normal' }
-  if (style.fontStyle === 'italic') return { fontFamily: `PlusJakartaSans_${suffix}_Italic`, fontWeight: 'normal', fontStyle: 'normal' }
-  return { fontFamily: `PlusJakartaSans_${suffix}`, fontWeight: 'normal' }
+  if (style.fontStyle === 'italic') return { fontFamily: `Jost_${suffix}_Italic`, fontWeight: 'normal', fontStyle: 'normal' }
+  return { fontFamily: `Jost_${suffix}`, fontWeight: 'normal' }
 }
 
 /** The heading file for navigation headers, which take a family name rather than a style. */
-export const HEADER_FONT = 'BricolageGrotesque_700Bold'
+export const HEADER_FONT = 'Jost_700Bold'

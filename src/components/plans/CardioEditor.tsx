@@ -88,8 +88,8 @@ export function CardioEditor({ plan, memberId }: { plan: CardioPlan; memberId?: 
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heading: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   pair: { flexDirection: 'row', gap: space.sm },
   half: { flex: 1, flexBasis: 0, minWidth: 0 },
-  success: { color: colors.success, fontSize: 14 },
+  success: { color: colors.success, fontSize: 15 },
 })

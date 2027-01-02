@@ -31,7 +31,7 @@ export default function TrainingDay() {
         ? exercisesOf(day).map((item) => (
             <Card key={item.exercise.id} style={[styles.card, item.inSuperset && styles.superset]}>
               <View style={styles.head}>
-                <View style={[styles.badge, item.inSuperset && { backgroundColor: colors.primary }]}>
+                <View style={[styles.badge, item.inSuperset && { backgroundColor: colors.textPrimary }]}>
                   <Text style={[styles.badgeText, item.inSuperset && { color: colors.canvas }]}>{item.badge}</Text>
                 </View>
                 <Text style={styles.name}>{item.exercise.exercise.name}</Text>
@@ -72,11 +72,11 @@ const styles = StyleSheet.create({
   superset: { borderLeftColor: colors.primary, borderLeftWidth: 3 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   badge: { minWidth: 34, height: 28, borderRadius: 8, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  badgeText: { color: colors.textPrimary, fontSize: 12, fontWeight: '900' },
+  badgeText: { color: colors.textPrimary, fontSize: 13, fontWeight: '900' },
   name: { flex: 1, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  restLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  rest: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
-  sets: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  restLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  rest: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  sets: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, overflow: 'hidden' },
   setRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -89,13 +89,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     backgroundColor: colors.surfaceElevated,
   },
-  setLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1, width: 52 },
-  setReps: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  setKind: { fontSize: 12, fontWeight: '800', marginLeft: 'auto', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  drop: { color: colors.textSecondary, fontSize: 13, width: '100%', paddingLeft: 64 },
+  setLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2, width: 52 },
+  setReps: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  setKind: { fontSize: 13, fontWeight: '800', marginLeft: 'auto', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  drop: { color: colors.textSecondary, fontSize: 15, width: '100%', paddingLeft: 64 },
   note: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md },
-  noteLabel: { color: colors.primary, fontSize: 13, fontWeight: '800', minWidth: 64 },
-  noteText: { flex: 1, color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
+  noteLabel: { color: colors.primary, fontSize: 15, fontWeight: '800', minWidth: 64 },
+  noteText: { flex: 1, color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
 })
 
 function toneStyle(type: SetType) {

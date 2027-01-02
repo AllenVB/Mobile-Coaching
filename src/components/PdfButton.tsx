@@ -89,7 +89,7 @@ export function PdfButton({ tab, memberName, training, nutrition, cardio, compac
 }
 
 const styles = StyleSheet.create({
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 42, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
-  label: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 42, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated },
+  label: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
 })

@@ -116,16 +116,16 @@ function StoryCard({ story }: { story: Story }) {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1.4 },
-  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  body: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
-  muted: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  body: { color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
+  muted: { color: colors.textSecondary, fontSize: 15, lineHeight: 20 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   photo: { width: '48%', gap: 4 },
   photoImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.md },
   consent: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.3)', backgroundColor: 'rgba(255, 107, 44, 0.05)', borderRadius: radius.md, padding: space.md },
   check: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, minHeight: 44 },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  boxOn: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
 })

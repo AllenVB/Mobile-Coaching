@@ -171,14 +171,14 @@ export function StudentData({ member }: { member: Member }) {
 }
 
 const styles = StyleSheet.create({
-  group: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  title: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
-  small: { color: colors.textMuted, fontSize: 12, fontWeight: '400', lineHeight: 17 },
-  change: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  group: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  small: { color: colors.textMuted, fontSize: 13, fontWeight: '400', lineHeight: 19 },
+  change: { color: colors.primary, fontSize: 15, fontWeight: '800' },
   line: { gap: space.sm, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: space.sm },
   lineTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   tableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 6 },
-  th: { color: colors.textMuted, fontSize: 11, fontWeight: '700' },
-  td: { color: colors.textPrimary, fontSize: 12 },
+  th: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
+  td: { color: colors.textPrimary, fontSize: 13 },
   cell: { width: 58, textAlign: 'right', paddingRight: 6 },
 })

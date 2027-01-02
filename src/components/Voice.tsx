@@ -129,7 +129,7 @@ export function VoiceRecorder({ onDone, onCancel, onError }: { onDone: (voice: R
         <Icon name="trash" size={20} color={colors.textSecondary} />
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Kaydı bitir" onPress={() => void finish()} style={[styles.recordButton, styles.stop]}>
-        <Icon name="stop" size={20} color={colors.canvas} />
+        <Icon name="stop" size={20} color={colors.onAction} />
       </Pressable>
     </View>
   )
@@ -137,10 +137,10 @@ export function VoiceRecorder({ onDone, onCancel, onError }: { onDone: (voice: R
 
 const styles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minWidth: 140, paddingVertical: 2 },
-  noteTime: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  recorder: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  noteTime: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  recorder: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.lg, backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.outline },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.error },
-  recordTime: { flex: 1, color: colors.textPrimary, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  recordTime: { flex: 1, color: colors.textPrimary, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
   recordButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  stop: { backgroundColor: colors.primary },
+  stop: { backgroundColor: colors.action },
 })

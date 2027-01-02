@@ -1,34 +1,24 @@
-import { BricolageGrotesque_400Regular } from '@expo-google-fonts/bricolage-grotesque/400Regular'
-import { BricolageGrotesque_500Medium } from '@expo-google-fonts/bricolage-grotesque/500Medium'
-import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold'
-import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold'
-import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold'
-import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular'
-import { PlusJakartaSans_400Regular_Italic } from '@expo-google-fonts/plus-jakarta-sans/400Regular_Italic'
-import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium'
-import { PlusJakartaSans_500Medium_Italic } from '@expo-google-fonts/plus-jakarta-sans/500Medium_Italic'
-import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold'
-import { PlusJakartaSans_600SemiBold_Italic } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold_Italic'
-import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold'
-import { PlusJakartaSans_700Bold_Italic } from '@expo-google-fonts/plus-jakarta-sans/700Bold_Italic'
-import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold'
-import { PlusJakartaSans_800ExtraBold_Italic } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold_Italic'
+import { Jost_400Regular } from '@expo-google-fonts/jost/400Regular'
+import { Jost_400Regular_Italic } from '@expo-google-fonts/jost/400Regular_Italic'
+import { Jost_500Medium } from '@expo-google-fonts/jost/500Medium'
+import { Jost_500Medium_Italic } from '@expo-google-fonts/jost/500Medium_Italic'
+import { Jost_600SemiBold } from '@expo-google-fonts/jost/600SemiBold'
+import { Jost_600SemiBold_Italic } from '@expo-google-fonts/jost/600SemiBold_Italic'
+import { Jost_700Bold } from '@expo-google-fonts/jost/700Bold'
+import { Jost_700Bold_Italic } from '@expo-google-fonts/jost/700Bold_Italic'
+import { Jost_800ExtraBold } from '@expo-google-fonts/jost/800ExtraBold'
+import { Jost_800ExtraBold_Italic } from '@expo-google-fonts/jost/800ExtraBold_Italic'
 
-/** Only the weights lib/fonts.ts maps to (400–800), not the whole families: each file adds to the app's size. */
+/** Only the weights lib/fonts.ts maps to (400–800), not the whole family: each file adds to the app's size. */
 export const FONT_ASSETS = {
-  BricolageGrotesque_400Regular,
-  BricolageGrotesque_500Medium,
-  BricolageGrotesque_600SemiBold,
-  BricolageGrotesque_700Bold,
-  BricolageGrotesque_800ExtraBold,
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_400Regular_Italic,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_500Medium_Italic,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_600SemiBold_Italic,
-  PlusJakartaSans_700Bold,
-  PlusJakartaSans_700Bold_Italic,
-  PlusJakartaSans_800ExtraBold,
-  PlusJakartaSans_800ExtraBold_Italic,
+  Jost_400Regular,
+  Jost_400Regular_Italic,
+  Jost_500Medium,
+  Jost_500Medium_Italic,
+  Jost_600SemiBold,
+  Jost_600SemiBold_Italic,
+  Jost_700Bold,
+  Jost_700Bold_Italic,
+  Jost_800ExtraBold,
+  Jost_800ExtraBold_Italic,
 }
