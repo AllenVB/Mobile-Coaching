@@ -25,7 +25,7 @@ export function Logo({ size }: { size: number }) {
 /** The mark alone, for a drawing of its own (the share card). */
 export function LogoShape() {
   return (
-    <G transform="rotate(-45 512 512)" fill={colors.primary} stroke={colors.canvas} strokeWidth={22}>
+    <G transform="rotate(-45 512 512)" fill={colors.action} stroke={colors.textPrimary} strokeWidth={22}>
       {PARTS.map(([x, y, width, height, rx]) => (
         <Rect key={x} x={x} y={y} width={width} height={height} rx={rx} />
       ))}

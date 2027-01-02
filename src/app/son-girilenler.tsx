@@ -68,11 +68,11 @@ export default function RecentEntries() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.sm, paddingBottom: space.xxl },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
   top: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
-  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  time: { color: colors.textMuted, fontSize: 12 },
-  detail: { color: colors.textSecondary, fontSize: 13 },
-  sets: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  remove: { color: colors.textMuted, fontSize: 16, paddingHorizontal: 4 },
+  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  time: { color: colors.textMuted, fontSize: 13 },
+  detail: { color: colors.textSecondary, fontSize: 15 },
+  sets: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  remove: { color: colors.textMuted, fontSize: 17, paddingHorizontal: 4 },
 })

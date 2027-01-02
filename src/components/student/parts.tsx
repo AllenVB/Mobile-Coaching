@@ -65,8 +65,8 @@ export function Section({ title, children }: { title: string; children: React.Re
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  muted: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
   reply: { borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.3)', backgroundColor: 'rgba(255, 107, 44, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
-  replyLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  replyLabel: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
 })

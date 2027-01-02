@@ -100,6 +100,6 @@ export function AppLock() {
 
 const styles = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFill, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.xl, zIndex: 10, elevation: 10 },
-  title: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 26, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 24, fontWeight: '800' },
   buttons: { alignSelf: 'stretch', gap: space.sm, marginTop: space.lg },
 })

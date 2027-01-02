@@ -25,7 +25,7 @@ import {
 } from '@/lib/weeklyReport'
 import type { WeeklyReportRow } from '@/types/weeklyReport'
 
-const TONE_COLOR: Record<RowTone, string> = { good: colors.success, warn: '#f6b63c', bad: colors.error }
+const TONE_COLOR: Record<RowTone, string> = { good: colors.success, warn: colors.warning, bad: colors.error }
 
 /**
  * The coach's weekly report: every active student's week at a glance (workouts against the plan, the check-in, the
@@ -132,16 +132,16 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
   stats: { flexDirection: 'row', gap: space.sm },
-  stat: { flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.sm, gap: 2 },
+  stat: { flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.sm, gap: 2 },
   statValue: { color: colors.textPrimary, fontSize: 20, fontWeight: '900' },
-  statLabel: { color: colors.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
-  card: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  statLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  card: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
   chevron: { color: colors.textMuted, fontSize: 20 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  fact: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 3 },
-  factText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  away: { color: colors.textMuted, fontSize: 12 },
+  fact: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 3 },
+  factText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  away: { color: colors.textMuted, fontSize: 13 },
 })

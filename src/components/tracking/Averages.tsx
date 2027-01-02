@@ -43,14 +43,14 @@ export function CheckInAverages({ checkIns }: { checkIns: readonly CheckIn[] }) 
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  muted: { color: colors.textMuted, fontSize: 13 },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  muted: { color: colors.textMuted, fontSize: 15 },
   grid: { gap: space.md },
   cell: { gap: 4 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  label: { color: colors.textSecondary, fontSize: 14, fontWeight: '700' },
+  label: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
   value: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 20, fontWeight: '800' },
   track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.primary },
-  end: { color: colors.textMuted, fontSize: 11 },
+  fill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.action },
+  end: { color: colors.textMuted, fontSize: 13 },
 })

@@ -51,13 +51,13 @@ export function BalanceCard({ sets }: { sets: (muscle: Muscle) => number }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  heading: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  title: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  value: { fontSize: 13, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  value: { fontSize: 15, fontWeight: '800' },
   track: { flexDirection: 'row', height: 8, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surfaceHigh },
   middle: { width: 2, backgroundColor: colors.canvas },
-  side: { color: colors.textMuted, fontSize: 11 },
-  text: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  note: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  side: { color: colors.textMuted, fontSize: 13 },
+  text: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  note: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
 })

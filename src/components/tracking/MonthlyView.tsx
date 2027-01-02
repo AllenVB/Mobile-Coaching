@@ -118,6 +118,6 @@ function MonthCard({ record }: { record: MonthlyRecord }) {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   cell: { width: '47%', flexGrow: 1 },
-  section: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5, marginTop: space.sm },
-  rowTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  section: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2, marginTop: space.sm },
+  rowTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
 })

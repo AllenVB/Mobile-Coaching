@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useApi, useAuth } from '@/lib/auth'
 import { appendFile } from '@/lib/photoFile'
 import type { CardioPlan, CardioSession } from '@/types/cardio'
-import type { NutritionPlan, UpsertMealInput, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
+import type { Food, SaveFoodInput } from '@/types/food'
+import type { NutritionDayType, NutritionPlan, UpsertMealInput, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
 import type { SaveTrainingSystemInput, TrainingSystem } from '@/types/trainingSystem'
 import type { Exercise, MuscleGroup, MuscleSuggestion, TrainingPlan, UpsertExerciseInput, UpsertPlanExerciseInput } from '@/types/training'
 
@@ -139,6 +140,9 @@ export function useNutritionPlanEdits(planId: string, memberId?: string) {
     updateMeal: usePlanChange('beslenme', memberId, ({ mealId, input }: { mealId: string; input: UpsertMealInput }) =>
       send<NutritionPlan>(`/api/admin/meals/${mealId}`, 'PUT', input),
     ),
+    copyMeal: usePlanChange('beslenme', memberId, ({ mealId, dayType }: { mealId: string; dayType: NutritionDayType }) =>
+      send<NutritionPlan>(`/api/admin/meals/${mealId}/copies?dayType=${dayType}`, 'POST'),
+    ),
     deleteMeal: usePlanChange('beslenme', memberId, (mealId: string) => send<NutritionPlan>(`/api/admin/meals/${mealId}`, 'DELETE')),
     addItem: usePlanChange('beslenme', memberId, ({ mealId, input }: { mealId: string; input: UpsertMealItemInput }) =>
       send<NutritionPlan>(`/api/admin/meals/${mealId}/items`, 'POST', input),
@@ -148,6 +152,40 @@ export function useNutritionPlanEdits(planId: string, memberId?: string) {
     ),
     deleteItem: usePlanChange('beslenme', memberId, (itemId: string) => send<NutritionPlan>(`/api/admin/meal-items/${itemId}`, 'DELETE')),
   }
+}
+
+const FOODS_KEY = ['coach', 'foods']
+
+/** The coach's food list (website: foodApi `useFoods`). It changes only when the coach changes it. */
+export function useFoods() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: FOODS_KEY,
+    queryFn: async () => (await request<Food[]>('/api/admin/foods')) ?? [],
+    enabled: session?.role === 'coach',
+    staleTime: 60 * 60 * 1000,
+  })
+}
+
+/** Without an id it is a new food. */
+export function useSaveFood() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: SaveFoodInput }) =>
+      request<Food>(id ? `/api/admin/foods/${id}` : '/api/admin/foods', { method: id ? 'PUT' : 'POST', body: input }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: FOODS_KEY }),
+  })
+}
+
+export function useDeleteFood() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => request<void>(`/api/admin/foods/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: FOODS_KEY }),
+  })
 }
 
 /* ---------- cardio ---------- */

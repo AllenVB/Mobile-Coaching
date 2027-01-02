@@ -28,7 +28,7 @@ export function NotificationBell() {
 }
 
 const styles = StyleSheet.create({
-  bell: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.error, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
-  badgeText: { color: colors.textPrimary, fontSize: 10, fontWeight: '800' },
+  bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.error, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  badgeText: { color: colors.textPrimary, fontSize: 13, fontWeight: '800' },
 })

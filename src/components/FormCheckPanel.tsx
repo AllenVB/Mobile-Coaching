@@ -128,11 +128,11 @@ export function FormCheckPanel() {
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  title: { color: colors.textPrimary, fontSize: 16, fontWeight: '800', flexShrink: 1 },
-  muted: { color: colors.textMuted, fontSize: 13 },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', flexShrink: 1 },
+  muted: { color: colors.textMuted, fontSize: 15 },
   reply: { borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.3)', backgroundColor: 'rgba(255, 107, 44, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
-  replyLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  delete: { color: colors.error, fontSize: 13, fontWeight: '700' },
+  replyLabel: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  delete: { color: colors.error, fontSize: 15, fontWeight: '700' },
 })

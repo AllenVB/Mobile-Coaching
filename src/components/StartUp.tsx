@@ -102,5 +102,5 @@ const styles = StyleSheet.create({
   ring: { position: 'absolute', width: LOGO_SIZE, height: LOGO_SIZE, borderRadius: LOGO_SIZE / 2, borderWidth: 3, borderColor: colors.primary },
   name: { position: 'absolute', top: '50%', marginTop: LOGO_SIZE / 2 + space.lg, alignItems: 'center', gap: space.sm },
   wordmark: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 40, fontWeight: '900', letterSpacing: -1, lineHeight: 46 },
-  line: { width: 44, height: 4, borderRadius: 2, backgroundColor: colors.primary },
+  line: { width: 44, height: 4, borderRadius: 2, backgroundColor: colors.action },
 })

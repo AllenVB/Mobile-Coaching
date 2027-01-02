@@ -218,6 +218,6 @@ export function VerifyForm({ email, password, initialCode, onSignedIn, onBack }:
 
 const styles = StyleSheet.create({
   form: { gap: space.lg },
-  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center' },
+  hint: { color: colors.textMuted, fontSize: 15, lineHeight: 19, textAlign: 'center' },
   code: { fontSize: 24, fontWeight: '800', letterSpacing: 8, textAlign: 'center' },
 })

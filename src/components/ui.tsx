@@ -17,11 +17,11 @@ import { DISPLAY } from '@/lib/fonts'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 
-/** A page: dark canvas, safe from the notch, scrolling when it is long. */
-export function Screen({ children, scroll = true, padded = true }: { children: ReactNode; scroll?: boolean; padded?: boolean }) {
+/** A page: white canvas, safe from the notch, scrolling when it is long. */
+export function Screen({ children, scroll = true, padded = true, underHeader = false }: { children: ReactNode; scroll?: boolean; padded?: boolean; underHeader?: boolean }) {
   const content = <View style={[padded && styles.padded, styles.gap]}>{children}</View>
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.screen} edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}>
       {scroll ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {content}
@@ -64,7 +64,7 @@ export function Button({
   disabled?: boolean
 }) {
   const inactive = busy || disabled
-  const filled = variant === 'primary' || variant === 'danger'
+  const labelColor = { primary: colors.onAction, danger: colors.canvas, dangerOutline: colors.error, secondary: colors.textPrimary, ghost: colors.textPrimary }[variant]
   return (
     <Pressable
       accessibilityRole="button"
@@ -84,9 +84,9 @@ export function Button({
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={filled ? colors.canvas : colors.textPrimary} />
+        <ActivityIndicator color={labelColor} />
       ) : (
-        <Text style={[styles.buttonLabel, { color: filled ? colors.canvas : variant === 'dangerOutline' ? colors.error : colors.textPrimary }]}>{upper(label)}</Text>
+        <Text style={[styles.buttonLabel, { color: labelColor }]}>{upper(label)}</Text>
       )}
     </Pressable>
   )
@@ -153,7 +153,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <Text style={[styles.segmentLabel, selected && { color: colors.textPrimary }]}>{option.label}</Text>
+            <Text style={[styles.segmentLabel, selected && { color: colors.canvas }]}>{option.label}</Text>
           </Pressable>
         )
       })}
@@ -207,51 +207,51 @@ export function Row({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  rowLabel: { color: colors.textSecondary, fontSize: 14 },
-  rowValue: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
+  rowLabel: { color: colors.textSecondary, fontSize: 15 },
+  rowValue: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
   screen: { flex: 1, backgroundColor: colors.canvas },
   scroll: { paddingBottom: space.xxl },
   padded: { paddingHorizontal: space.lg, paddingTop: space.lg },
   gap: { gap: space.lg },
-  eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-  title: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
-  body: { color: colors.textPrimary, fontSize: 15, lineHeight: 21 },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
-  button: { minHeight: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
-  buttonPrimary: { backgroundColor: colors.primary },
-  buttonSecondary: { borderWidth: 1, borderColor: colors.borderStrong },
+  eyebrow: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  title: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
+  body: { color: colors.textPrimary, fontSize: 17, lineHeight: 21 },
+  card: { backgroundColor: colors.surface, borderColor: colors.outline, borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
+  button: { minHeight: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
+  buttonPrimary: { backgroundColor: colors.action },
+  buttonSecondary: { backgroundColor: colors.surfaceHigh },
   buttonGhost: { minHeight: 40 },
   buttonDanger: { backgroundColor: colors.error },
-  buttonDangerOutline: { borderWidth: 1, borderColor: 'rgba(255, 90, 90, 0.5)' },
-  buttonLabel: { fontSize: 14, fontWeight: '800', letterSpacing: 1 },
-  fieldLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
+  buttonDangerOutline: { borderWidth: 1, borderColor: 'rgba(180, 35, 24, 0.5)' },
+  buttonLabel: { fontSize: 17, fontWeight: '800', letterSpacing: 0.3, textAlign: 'center' },
+  fieldLabel: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
   input: {
     minHeight: 50,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.canvas,
     color: colors.textPrimary,
     paddingHorizontal: space.lg,
-    fontSize: 16,
+    fontSize: 17,
   },
   eye: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 52, alignItems: 'center', justifyContent: 'center' },
-  error: { color: colors.error, fontSize: 13 },
+  error: { color: colors.error, fontSize: 15 },
   errorBox: {
     color: colors.error,
-    fontSize: 14,
-    backgroundColor: 'rgba(255, 90, 90, 0.1)',
-    borderColor: 'rgba(255, 90, 90, 0.4)',
+    fontSize: 15,
+    backgroundColor: 'rgba(180, 35, 24, 0.1)',
+    borderColor: 'rgba(180, 35, 24, 0.4)',
     borderWidth: 1,
     borderRadius: radius.md,
     padding: space.md,
     overflow: 'hidden',
   },
-  segmented: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.pill, padding: 4, borderWidth: 1, borderColor: colors.border },
-  segment: { flex: 1, minHeight: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segmentSelected: { backgroundColor: colors.surfaceHigh },
-  segmentLabel: { color: colors.textMuted, fontSize: 14, fontWeight: '700' },
+  segmented: { flexDirection: 'row', backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: 4, borderWidth: 1, borderColor: colors.outline },
+  segment: { flex: 1, minHeight: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  segmentSelected: { backgroundColor: colors.textPrimary },
+  segmentLabel: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
   loading: { paddingVertical: space.xxl, alignItems: 'center' },
   pill: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' },
-  pillLabel: { fontSize: 12, fontWeight: '700' },
+  pillLabel: { fontSize: 13, fontWeight: '700' },
 })

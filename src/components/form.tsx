@@ -119,7 +119,7 @@ export function Chips<T extends string>({
             onPress={() => onChange(option.value)}
             style={[styles.chip, selected && styles.chipSelected]}
           >
-            <Text style={[styles.chipText, selected && { color: colors.primary }]}>{option.label}</Text>
+            <Text style={[styles.chipText, selected && { color: colors.canvas }]}>{option.label}</Text>
           </Pressable>
         )
       })}
@@ -153,7 +153,7 @@ export function Stepper({ label, caption, onPrevious, onNext, previousDisabled, 
 }
 
 const styles = StyleSheet.create({
-  label: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
+  label: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
   row: { flexDirection: 'row', gap: space.sm },
   option: {
     flex: 1,
@@ -162,22 +162,22 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.outline,
     backgroundColor: colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   selected: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
-  optionText: { color: colors.textSecondary, fontSize: 16, fontWeight: '800' },
+  optionText: { color: colors.textSecondary, fontSize: 17, fontWeight: '800' },
   ends: { flexDirection: 'row', justifyContent: 'space-between' },
-  end: { color: colors.textMuted, fontSize: 12 },
+  end: { color: colors.textMuted, fontSize: 13 },
   stripContent: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 38, justifyContent: 'center' },
-  chipSelected: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
-  chipText: { color: colors.textSecondary, fontSize: 14, fontWeight: '700' },
+  chip: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 38, justifyContent: 'center' },
+  chipSelected: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
+  chipText: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  arrow: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
   arrowText: { color: colors.textPrimary, fontSize: 24, lineHeight: 26 },
-  caption: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-  stepLabel: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', textAlign: 'center' },
+  caption: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  stepLabel: { color: colors.textPrimary, fontSize: 17, fontWeight: '700', textAlign: 'center' },
 })

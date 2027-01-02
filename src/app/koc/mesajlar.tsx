@@ -95,9 +95,9 @@ function ThreadRow({ thread }: { thread: ConversationSummary }) {
 }
 
 const styles = StyleSheet.create({
-  tools: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', marginBottom: 4 },
-  toolsText: { color: colors.textPrimary, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  stats: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
+  tools: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', marginBottom: 4 },
+  toolsText: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  stats: { color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, paddingBottom: space.xxl },
   row: {
@@ -105,16 +105,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: colors.outline,
     borderWidth: 1,
     borderRadius: radius.lg,
     padding: space.md,
   },
   waiting: { borderLeftColor: colors.primary, borderLeftWidth: 3 },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
-  name: { flex: 1, color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
-  when: { color: colors.textMuted, fontSize: 12 },
-  preview: { color: colors.textSecondary, fontSize: 14, lineHeight: 19 },
-  badge: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  badgeText: { color: colors.canvas, fontSize: 12, fontWeight: '900' },
+  name: { flex: 1, color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  when: { color: colors.textMuted, fontSize: 13 },
+  preview: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  badge: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  badgeText: { color: colors.onAction, fontSize: 13, fontWeight: '900' },
 })

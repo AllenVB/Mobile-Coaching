@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { streakHint, weekStreak } from '@/lib/streak'
+import { streakHint, streakLine, weekStreak } from '@/lib/streak'
 
 const logs = (...days: string[]) => days.map((performedOn) => ({ performedOn }))
 // 2026-12-28 is a Monday.
@@ -31,5 +31,13 @@ describe('weekly streak', () => {
     expect(streakHint(streak)).toContain('2 antrenman')
     expect(streakHint({ weeks: 2, thisWeek: 1, needed: 2 })).toContain('1 antrenman daha')
     expect(streakHint({ weeks: 2, thisWeek: 2, needed: 2 })).toContain('tamam')
+  })
+})
+
+describe('streakLine', () => {
+  it('says the streak and how this week stands', () => {
+    expect(streakLine({ weeks: 8, thisWeek: 2, needed: 2 })).toBe('8 haftalık seri. Bu hafta tamam.')
+    expect(streakLine({ weeks: 8, thisWeek: 1, needed: 2 })).toBe('8 haftalık seri. Bu hafta 1 antrenman daha.')
+    expect(streakLine({ weeks: 0, thisWeek: 0, needed: 2 })).toBe('Bu hafta 2 antrenman yap, serin başlasın.')
   })
 })

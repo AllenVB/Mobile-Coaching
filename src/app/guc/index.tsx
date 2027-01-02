@@ -99,11 +99,11 @@ function StudentRow({ student, period }: { student: StudentStrength; period: Str
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  card: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  card: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
   chevron: { color: colors.textMuted, fontSize: 20 },
   bar: { flexDirection: 'row', gap: 2, height: 10, borderRadius: 4, overflow: 'hidden' },
   counts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md },
-  small: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
+  small: { color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
 })

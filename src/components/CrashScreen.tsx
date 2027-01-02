@@ -36,7 +36,7 @@ export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'center', padding: space.xl, gap: space.lg },
-  title: { color: colors.textPrimary, fontSize: 26, fontWeight: '800' },
-  text: { color: colors.textSecondary, fontSize: 15, lineHeight: 22 },
-  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  title: { color: colors.textPrimary, fontSize: 24, fontWeight: '800' },
+  text: { color: colors.textSecondary, fontSize: 17, lineHeight: 22 },
+  hint: { color: colors.textMuted, fontSize: 15, lineHeight: 19 },
 })

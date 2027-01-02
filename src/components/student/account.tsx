@@ -229,13 +229,13 @@ export function DeleteStudentCard({ member }: { member: Member }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  title: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
-  rule: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  bullet: { color: colors.textPrimary, fontSize: 13, lineHeight: 18 },
-  notice: { fontSize: 12, lineHeight: 17, borderWidth: 1, borderRadius: radius.md, padding: space.md },
-  pending: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(246, 182, 60, 0.4)', backgroundColor: 'rgba(246, 182, 60, 0.05)', borderRadius: radius.lg, padding: space.lg },
-  flagged: { gap: 4, borderWidth: 1, borderColor: 'rgba(255, 90, 90, 0.4)', borderRadius: radius.md, padding: space.md },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  rule: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  bullet: { color: colors.textPrimary, fontSize: 15, lineHeight: 19 },
+  notice: { fontSize: 13, lineHeight: 19, borderWidth: 1, borderRadius: radius.md, padding: space.md },
+  pending: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(138, 82, 0, 0.4)', backgroundColor: 'rgba(138, 82, 0, 0.05)', borderRadius: radius.lg, padding: space.lg },
+  flagged: { gap: 4, borderWidth: 1, borderColor: 'rgba(180, 35, 24, 0.4)', borderRadius: radius.md, padding: space.md },
   membership: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: space.sm },
-  danger: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(255, 90, 90, 0.3)', borderRadius: radius.lg, padding: space.lg, backgroundColor: colors.surface },
+  danger: { gap: space.sm, borderWidth: 1, borderColor: 'rgba(180, 35, 24, 0.3)', borderRadius: radius.lg, padding: space.lg, backgroundColor: colors.surface },
 })

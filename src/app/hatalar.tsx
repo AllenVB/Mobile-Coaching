@@ -62,7 +62,7 @@ function ErrorCard({ error }: { error: ClientError }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  message: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', lineHeight: 20 },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  more: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  message: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  more: { color: colors.primary, fontSize: 15, fontWeight: '700' },
 })

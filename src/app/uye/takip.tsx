@@ -1,13 +1,12 @@
-import { useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
+import { router, useLocalSearchParams } from 'expo-router'
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { HealthConsent } from '@/components/HealthConsent'
 import { MonthlyView } from '@/components/tracking/MonthlyView'
 import { PhotosView } from '@/components/tracking/PhotosView'
 import { WeeklyCheckView } from '@/components/tracking/WeeklyCheckView'
-import { Body, Eyebrow, Segmented, Title } from '@/components/ui'
+import { Body, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { colors, space } from '@/lib/theme'
 
@@ -26,7 +25,9 @@ const TABS: { value: Tab; label: string }[] = [
 export default function Measurements() {
   const session = useMemberSession()
   const { sekme } = useLocalSearchParams<{ sekme?: string }>()
-  const [tab, setTab] = useState<Tab>(() => (TABS.some((entry) => entry.value === sekme) ? (sekme as Tab) : 'aylik'))
+  // The address holds the open tab: this screen stays mounted, and a link or notification changes only the address.
+  const tab: Tab = TABS.some((entry) => entry.value === sekme) ? (sekme as Tab) : 'aylik'
+  const setTab = (next: Tab) => router.setParams({ sekme: next })
   if (!session) return null
   const consented = Boolean(session.member.healthDataConsentAt)
 
@@ -34,10 +35,7 @@ export default function Measurements() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={{ gap: space.xs }}>
-            <Eyebrow>Ölçümlerim</Eyebrow>
-            <Title>Vücut verilerin</Title>
-          </View>
+          <Title>Ölçümlerim</Title>
           {consented ? (
             <>
               <Segmented options={TABS} value={tab} onChange={setTab} />

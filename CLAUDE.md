@@ -22,16 +22,16 @@ Kullanıcı Süleyman, online fitness koçu. Ona Türkçe cevap ver ve "kanka" d
 - Uygulama kimliği `me.s2000coaching.app`: mağazadaki mevcut (Capacitor) uygulamanın yerine güncelleme olarak çıkacak.
 
 ## Şu an olanlar
-Öğrenci alt menüsü sitedeki gibi (s2000Coaching #109): Planlar · Ölçüm · **Ana Menü** (ortada yükseltilmiş düğme, uygulama
-burada açılır; `src/app/uye/index.tsx`) · Mesajlar · Profil. Ana Menü yalnızca yönlendirir: en üstte ince dinlenme sayacı şeridi (`src/components/RestTimer.tsx`, mantık `src/lib/restTimer.ts`: 60/90/120/180 sn, seçim telefonda kalır; basınca akar, bitince titrer ve telefon kilitliyse yerel bildirim `scheduleRestEnd`), selam + zil, altında kendi
-kendine dönen kas figürü amblemi (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün hedef renkleri `weekTints`, alt
-satır `emblemCaption`; dokununca Kas haritam, kendi model kopyası `cloneModel`), sonra sekiz kutu: Antrenmanı kaydet
-(önerilen gün; `useTodayWorkout`), Planlarım, Programlarım, Ölçümlerim, Fotoğraflarım, Mesajlar, Hesapla, Profil. Sitedeki
-gibi kartlar (`src/components/home.tsx`, mantık `src/lib/home.ts`): selamın altında üyelik bitiyor/bitti uyarısı (son 14 gün;
-yalnızca tarih, satın alma bağlantısı yok, `/api/member/memberships`), 48 saat içindeki randevu şeridi (katıl, takvime ekle);
-rıza varsa amblemin altında "Bugün" (bugünün antrenmanı, kalori hedefi ve kalanı `/api/member/intake`, haftanın 7 dairesi)
-ve kutuların altında "Son kayıtlarım" (antrenman / beslenme) ve "Son 30 gün" (antrenman günü, aktif hafta, aylık tablodan
-kilo). Hesapla (`src/app/hesapla.tsx`, mantık `src/lib/calculators.ts`, sitedeki hesaplayıcılar): Kalori (Mifflin–St Jeor
+Öğrenci alt menüsü düz bir çubuk: Planlar · Ölçüm · **Ana Menü** (uygulama burada açılır; `src/app/uye/index.tsx`) · Mesajlar ·
+Profil. Ana Menü tek iş gösterir: selam + zil, varsa uyarılar (üyelik bitiyor/bitti, son 14 gün, yalnızca tarih, satın alma
+bağlantısı yok, `/api/member/memberships`; 48 saat içindeki randevu) ve "İlk adımların"; sonra bugünün antrenmanı ile küçük
+kas figürü (`src/components/muscle/MuscleEmblem.tsx`, son 7 günün renkleri `weekTints`; dokununca Kas haritam), tek büyük düğme
+("Antrenmana başla" / "Kaydını aç" / "Planlarıma bak"; `useTodayWorkout`), haftanın 7 dairesi + seri (`WeekStrip`) ve iki kutu
+(kalori, kilo; `TodayTiles`, `calorieTile`). Kartlar `src/components/home.tsx`, mantık `src/lib/home.ts`. Haftanın ayrıntısı, "Son 30 gün"
+ve "Son kayıtlarım" Özetim'de (`src/app/gecmis/ozet.tsx`, Profil ya da hafta şeridi açar). Dinlenme sayacı
+(`src/components/RestTimer.tsx`, mantık `src/lib/restTimer.ts`: 60/90/120/180 sn, seçim telefonda kalır; basınca akar, bitince titrer
+ve telefon kilitliyse yerel bildirim `scheduleRestEnd`) kayıt ekranının alt çubuğunda ve Planlarım → Antrenman'ın altında.
+Hesapla (`src/app/hesapla.tsx`, Profil'den açılır; mantık `src/lib/calculators.ts`, sitedeki hesaplayıcılar): Kalori (Mifflin–St Jeor
 + VKİ) · Protein (ISSN aralıkları) · 1RM (Epley/Brzycki/Lombardi ortalaması, yüzde tablosu); profil bilgileriyle dolu gelir,
 hiçbir şey kaydedilmez. Planlarım (`src/app/uye/planlar.tsx`): üç sekme hep
 görünür (koç atamadıysa "hazırlanıyor" kartı), sağ üstte PDF ve "+" (antrenman → bugünkü kayıt, beslenme → öğün
@@ -43,14 +43,14 @@ fotoğrafı), planın altında "Geçmiş verilerim" (`src/app/gecmis/antrenman.t
 fotoğraf; girilmemiş son haftalar; `/api/member/weekly-nutrition`). Adım ve kardiyo (`src/app/takip/aktivite.tsx`,
 Planlarım → Kardiyo "+" ve geçmiş; `/api/member/activity`). Mantık `src/lib/nutritionLog.ts`. Antrenman gününde hareket
 görseli ve "Nasıl yapılır? Videoyu izle" (YouTube uygulamada/tarayıcıda açılır, uygulama içinde oynatıcı yok; kayıt ekranında
-"Görsel" / "Video"; `src/components/ExerciseMedia.tsx`, `src/lib/exerciseMedia.ts`). Profil'de "Paketim" (yalnızca tarih ve
+görsel hep açık, altında "Nasıl yapılır?"; `src/components/ExerciseMedia.tsx`, `src/lib/exerciseMedia.ts`). Profil'de "Paketim" (yalnızca tarih ve
 kalan gün) ve koç önerdiyse "Başarı hikâyem" onayı (onayla / kabul etme / geri çek; `src/components/profile.tsx`,
 `src/lib/story.ts`, `/api/member/success-stories`). Profil ayar listesi (`src/components/SettingsList.tsx`): Bilgilerim, Şifre, Bildirimler ve hatırlatmalar
 (`hesap/telefon`, e-posta hatırlatmaları dahil), Gizlilik ve verilerim (`src/app/hesap/gizlilik.tsx`: rıza, verilerimi
-indir, hesabımı sil); koçun Site sekmesi de aynı liste. Kayıt ekranında tarih çipleri (Bugün · Dün · ‹ daha önce ›) ve plan
-günleri çip olarak (gün değişince `router.setParams`). Renk: sitenin canlı turuncusu (`#ff6b2c`,
+indir, hesabımı sil); koçun Site sekmesi de aynı liste. Kayıt ekranında tarih ve plan günü "Bugün · gün adı ▾"
+satırına dokununca açılır (gün değişince `router.setParams`). Renk: sitenin canlı turuncusu (`#ff6b2c`,
 `primarySoft` ikon/çip zemini); kullanıcı yumuşatılmış tonu beğenmedi, geri dönüldü.
-Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü kutusu; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
+Kas haritam (`src/app/kas-haritasi.tsx`, Ana Menü'deki figür; içerik `src/components/muscle/MuscleInsights.tsx`, koçta öğrenci
 dosyası → Takip → Kas aynı bileşen `memberId` ile): döndürülebilir 3D kas figürü (`src/components/muscle/`: `three` +
 `@react-three/fiber`, web'de `r3f.ts`, telefonda `r3f.native.ts` + `expo-gl`; `MuscleBody` kas→renk haritası alır).
 İki renk modu: "Haftalık hedef" (kasın haftalık etkili setinin hedef aralığına göre: çalışılmadı · az · bakım · hedefte ·
@@ -97,7 +97,7 @@ dokunmaz). Geçen seferin en ağır setleri çalışma setidir; hepsi tekrar hed
 +2,5 kg (100 kg'dan itibaren +5), RPE > 9 ise aynı kilo, alt hedefin altındaysa aynı kiloda tekrar artır. Tekrar hedefi
 set başına yazıldıysa çalışma setlerinin ortak hedefi (`repTargetOf`; piramitte öneri yok). Koç öğrenci dosyasında
 Takip → Antrenman'ın üstünde "Sonraki antrenman önerileri" (`nextLoads`, aktif plan).
-Kayıt ekranında kolay giriş ve otomatik kayıt (`src/app/kayit/[dayId].tsx`): her setin sonunda ✓ (boş kutuları gri görünen değerle doldurur, o hareketin dinlenmesiyle alttaki sayacı başlatır; tekrar basınca tekrarı siler). Gri değer `setFill` (`src/lib/setEntry.ts`): kilo bugün aynı türdeki önceki set → (çalışma setinde) yük önerisi → geçen seferin aynı seti; tekrar hedef aralığındaysa geçen seferki, değilse alt sınır. Üstte gelişim kartı (`workoutProgress`: x/y set, hacim, aynı günün geçen seferine göre fark, ★ kaç harekette gelişim kaydı). Taslak (`src/lib/workoutDraft.ts`, `s2000.workoutDrafts.<üye>`): her değişiklik 400 ms sonra telefona yazılır, ekran yeniden açılınca geri gelir (14 gün tutulur); ekrandan çıkınca (`useFocusEffect`), gün/tarih değişince ve uygulama arka plana gidince sunucuya sessizce gönderilir (sunucu aynı gün+tarihi değiştirir, yan etkisi yok; değişmediyse gönderilmez; çevrimdışıysa kuyruk). "Antrenmanı bitir" kaydedip taslağı siler; sunucuya gitmiş ama kaydı silinmiş taslak geri gelmez (`draftStillWanted`).
+Kayıt ekranı (`src/app/kayit/[dayId].tsx`) her ekranda bir hareket gösterir, süper setin hareketleri birlikte; üstte "1 / 4" ve dokunulabilir çubuklar, altta dinlenme + sonraki hareket, sonda liste + not + "Antrenmanı bitir" (`src/lib/workoutSteps.ts`: `workoutSteps`, `firstOpenStep` kalınan yerden açar, `restDue` süper sette iki hareket de bitince dinlendirir). Yük önerisi, son setler ve "Geçen seferin kilolarını yaz" hareketin altındaki tek satırda açılır. Kolay giriş ve otomatik kayıt: her setin sonunda ✓ (boş kutuları gri görünen değerle doldurur, o hareketin dinlenmesiyle alttaki sayacı başlatır; tekrar basınca tekrarı siler). Gri değer `setFill` (`src/lib/setEntry.ts`): kilo bugün aynı türdeki önceki set → (çalışma setinde) yük önerisi → geçen seferin aynı seti; tekrar hedef aralığındaysa geçen seferki, değilse alt sınır. Kapanış ekranında gelişim (`workoutProgress`: x/y set, hacim, aynı günün geçen seferine göre fark, ★ kaç harekette gelişim kaydı). Taslak (`src/lib/workoutDraft.ts`, `s2000.workoutDrafts.<üye>`): her değişiklik 400 ms sonra telefona yazılır, ekran yeniden açılınca geri gelir (14 gün tutulur); ekrandan çıkınca (`useFocusEffect`), gün/tarih değişince ve uygulama arka plana gidince sunucuya sessizce gönderilir (sunucu aynı gün+tarihi değiştirir, yan etkisi yok; değişmediyse gönderilmez; çevrimdışıysa kuyruk). "Antrenmanı bitir" kaydedip taslağı siler; sunucuya gitmiş ama kaydı silinmiş taslak geri gelmez (`draftStillWanted`).
 Set türü renkleri (`src/lib/setTone.ts`): ısınma ve hissetme soluk turuncu, çalışma ve backoff ortalama turuncu, tükeniş ve drop koyu turuncu (dolu, beyaz yazı); antrenman günü, kayıt ekranı, plan düzenleyici ve PDF aynı tonları kullanır.
 Kendi programlarım (Planlarım → Antrenman → "Kendi programlarım", `src/app/programlarim/`): öğrenci koçun planının
 yanında en çok 10 program yazar (en çok 7 gün); hareketler yalnızca koçun katalogundan (`/api/member/exercises`), set
@@ -168,7 +168,7 @@ dönünce (NetInfo) gönderilir; aynı gün+tarih kuyrukta yenisiyle değişir, 
 bekleyenler ve "Şimdi gönder". Çıkışta önbellek silinir, gönderilmemiş kayıtlar sahibine kalır.
 Plan PDF'i: Planlarım'da açık sekmenin planı "PDF olarak paylaş" (`src/components/PdfButton.tsx`); sayfa telefonda
 `src/lib/planHtml.ts` ile HTML olarak çizilir (sitedeki `lib/pdf/planPdf.ts` düzeni), `expo-print` ile PDF olur ve
-paylaşılır (`src/lib/sharePlan.ts`); web önizlemede yazdırma penceresi açılır. Yalnızca antrenman planı PDF'i sitedeki yeni tasarım: koyu dikey sayfa, günler alt alta kart, her set kendi kutusunda (set no/tür üstte, tekrar büyük), altında dinlenme/hedef kilo/drop/küme/not (`trainingSheet`, `chipsOf`, `detailsOf`); beslenme ve kardiyo eski açık tasarımda kalır.
+paylaşılır (`src/lib/sharePlan.ts`); web önizlemede yazdırma penceresi açılır. Yalnızca antrenman planı PDF'i sitedeki yeni tasarım: koyu dikey sayfa, günler alt alta kart, her set kendi kutusunda (set no/tür üstte, tekrar büyük), altında dinlenme/hedef kilo/drop/küme/not (`trainingSheet`, `chipsOf`, `detailsOf`); yalnızca beslenme planı beyaz tablo sayfasıdır (`src/lib/nutritionHtml.ts`, içerik `src/lib/nutritionSheet.ts`; Jost dosyaları sayfaya base64 gömülür, iPhone'da A4 595 px ve kenar boşluğu `printToFileAsync`'e verilir); kardiyo ve birleşik çıktı eski tasarımda kalır.
 Bildirimler: Planlarım başlığında zil + rozet, liste (`src/app/bildirimler.tsx`; açılınca okundu, sil/temizle).
 Sunucunun web yolları (`linkPath`, push'taki `url`) `src/lib/notificationLinks.ts` ile uygulama ekranına çevrilir.
 "Bu telefonda" (`src/app/hesap/telefon.tsx`, `src/lib/phone.ts`): telefon bildirimi (ham APNs/FCM token →
@@ -201,7 +201,7 @@ Koç plan araçları: öğrenci dosyasında Planlar sekmesi ve Plan sekmesindeki
 `src/components/plans/PlansList.tsx` (yeni boş / şablondan, aktif yap, sil, şablonu öğrencilere ver). Düzenleme
 `src/app/plan/[kind]/[planId].tsx` (`?uye=` öğrencinin planı, yoksa şablon): antrenman (`TrainingEditor`: günler, sıralama
 `/layout`), hareket (`src/app/plan/hareket.tsx`: set tekrar/tür, drop, küme, süper set, dinlenme; doğrulama
-`src/lib/exerciseDraft.ts`), beslenme (`NutritionEditor`: hedefler, su, öğün, besin) ve kardiyo (`CardioEditor`, bütün
+`src/lib/exerciseDraft.ts`), beslenme (`NutritionEditor`: hedefler, su, öğün; `MealEditor`: öğünün saati, notu, kopyası; `FoodEntry`: koçun besin listesinden arama, makro hesabı `src/lib/foods.ts`, sitedeki dosyayla aynı kalmalı; altta yazılan/hedef çubuğu `PlanTotalsBar`) ve kardiyo (`CardioEditor`, bütün
 olarak kaydedilir); doğrulama `src/lib/planDrafts.ts`, sorgular `src/lib/planQueries.ts`. Her değişiklik planın tamamını
 döner ve listedeki kopyanın yerine geçer. Her planda "Geçmiş" (`src/app/plan/gecmis.tsx`: planın değiştiği günler, o günün
 salt okunur hâli, "Bu hâlini geri yükle" yanına yeni plan ekler, aktif plan değişmez; `/api/admin/plans/{id}/history`), öğrencinin
@@ -233,7 +233,7 @@ Mağaza derlemesi: EAS (`eas.json`: `preview` iç dağıtım, `production` mağa
 açıklama, yenilikler), App Review demo hesap notu (yer tutuculu) ve gizlilik etiketleri. 6,9" ekran görüntüleri (1290 × 2796)
 `store/ios-6.9/`: yerel sunucudaki uydurma öğrenciyle web çıktısından çekildi, gerçek kişi bilgisi yok; Play için ayrıca
 1080 × 1920 gerekir. Sırlar (.p8, keystore, google-services.json, Play hizmet hesabı) EAS'te, repoda değil.
-Görünüm: sitenin yazı tipleri — başlık ve büyük sayılar Bricolage Grotesque (`fontFamily: DISPLAY`), gövde Plus Jakarta Sans (`src/lib/fonts.ts`, dosyalar `src/lib/fontAssets.ts`, kök `_layout` `useFonts` ile yükler). React Native'in `Text`/`TextInput`'u yerine her yerde `@/components/Text` kullanılır (fontWeight'e göre doğru font dosyasını seçer). İkonlar sitenin SVG çizgi ikonları (`src/components/icons.tsx`, `<Icon name=… />`, `react-native-svg`); Ionicons kullanılmıyor. Alt menü sitedeki kapsül (`TabBar`, `src/components/tabs.tsx`: cam kapsül, seçili bölüm baloncukta, öğrencide ortada yükseltilmiş Ana Menü). `assets/` altında ikon, adaptive ikon, açılış ekranı.
+Görünüm: sitenin yazı tipi Jost, başlıkta ve gövdede (`src/lib/fonts.ts`, dosyalar `src/lib/fontAssets.ts`, kök `_layout` `useFonts` ile yükler). React Native'in `Text`/`TextInput`'u yerine her yerde `@/components/Text` kullanılır (fontWeight'e göre doğru font dosyasını seçer). İkonlar sitenin SVG çizgi ikonları (`src/components/icons.tsx`, `<Icon name=… />`, `react-native-svg`); Ionicons kullanılmıyor. Görünüm beyaz ve sade (site ile aynı renkler): kutular ince çizgili ya da açık gri, turuncu dolgu (`colors.action`) yalnızca ana düğmede, siyah dolgu seçili sekmede; yazı boyutu yalnızca 13, 15, 17, 20, 24, 30, 40, 48; her yazı her zeminde en az 4,5:1 (`src/lib/theme.test.ts` denetler, `src/widgets` hariç). Alt menü düz çubuk (`TabBar`, `src/components/tabs.tsx`). `assets/` altında ikon, adaptive ikon, açılış ekranı.
 Ortak tipler `src/types/` altında; s2000Coaching'deki `frontend/src/types` dosyalarının **kopyası**. Sunucuda bir alan
 değişirse ikisini de güncelle; yeni bir tip dosyası gerekirse oradan kopyala.
 

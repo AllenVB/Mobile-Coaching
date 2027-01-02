@@ -65,6 +65,20 @@ export function todayCalories(plan: NutritionPlan | null | undefined, intakes: r
   return { state: 'day', kind, target, eaten, left: target !== null && eaten !== null ? target - eaten : null }
 }
 
+/** The calorie tile: what is left once something is written today, otherwise the day's target. */
+export function calorieTile(calories: TodayCalories): { value: string; unit?: string; hint: string } {
+  if (calories.state === 'no-plan') return { value: '—', hint: 'Kalorini gir' }
+  if (calories.state === 'both') {
+    const { training, rest } = calories
+    if (training === null && rest === null) return { value: '—', hint: 'Kalorini gir' }
+    if (training === null || rest === null || training === rest) return { value: amountText((training ?? rest)!), unit: 'kcal', hint: 'Bugünün hedefi' }
+    return { value: amountText(training), unit: 'kcal', hint: `Dinlenme günü ${amountText(rest)}` }
+  }
+  if (calories.left !== null) return { value: amountText(Math.abs(calories.left)), unit: 'kcal', hint: calories.left >= 0 ? 'Bugün kalan' : 'Hedefi aştın' }
+  if (calories.eaten !== null) return { value: amountText(calories.eaten), unit: 'kcal', hint: 'Bugün yediğin' }
+  return calories.target === null ? { value: '—', hint: 'Kalorini gir' } : { value: amountText(calories.target), unit: 'kcal', hint: 'Bugünün hedefi' }
+}
+
 /** 2450 → "2.450", 2,5 → "2,5". */
 export function amountText(value: number): string {
   return value.toLocaleString('tr-TR', { maximumFractionDigits: 1 })

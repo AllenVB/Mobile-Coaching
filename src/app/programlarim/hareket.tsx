@@ -147,7 +147,7 @@ function musclesText(exercise: Exercise): string {
 function GroupChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
-      <Text style={[styles.chipText, on && { color: colors.primary }]}>{label}</Text>
+      <Text style={[styles.chipText, on && { color: colors.canvas }]}>{label}</Text>
     </Pressable>
   )
 }
@@ -155,20 +155,20 @@ function GroupChip({ label, on, onPress }: { label: string; on: boolean; onPress
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  step: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  step: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   chosen: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  muted: { color: colors.textSecondary, fontSize: 13 },
-  link: { color: colors.primary, fontSize: 13, fontWeight: '800', marginTop: space.xs },
-  option: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: 2 },
+  muted: { color: colors.textSecondary, fontSize: 15 },
+  link: { color: colors.primary, fontSize: 15, fontWeight: '800', marginTop: space.xs },
+  option: { backgroundColor: colors.surface, borderColor: colors.outline, borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: 2 },
   optionOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  optionName: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
-  chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
-  chipOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  optionName: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  chip: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
+  chipOn: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
+  chipText: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   cell: { flex: 1, flexBasis: 0, minWidth: 0 },
-  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, minHeight: 48, paddingHorizontal: 4 },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, minHeight: 48, paddingHorizontal: 4 },
   stepButton: { width: 40, height: 46, alignItems: 'center', justifyContent: 'center' },
-  stepText: { color: colors.primary, fontSize: 22, fontWeight: '700' },
-  count: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', minWidth: 48, textAlign: 'center' },
+  stepText: { color: colors.primary, fontSize: 20, fontWeight: '700' },
+  count: { color: colors.textPrimary, fontSize: 17, fontWeight: '800', minWidth: 48, textAlign: 'center' },
 })

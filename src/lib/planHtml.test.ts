@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { chipsOf, dayTitle, detailsOf, escapeHtml, exerciseNotes, pdfFileName, planHtml, restText, setCellsOf } from '@/lib/planHtml'
+import { escapeHtml } from '@/lib/html'
+import { chipsOf, dayTitle, detailsOf, exerciseNotes, pdfFileName, planHtml, restText, setCellsOf } from '@/lib/planHtml'
 import type { CardioPlan } from '@/types/cardio'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { PlanExercise, TrainingPlan } from '@/types/training'

@@ -206,13 +206,13 @@ function ExperienceCard() {
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  label: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  details: { gap: space.sm, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space.md, backgroundColor: colors.surfaceElevated },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  label: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  details: { gap: space.sm, borderWidth: 1, borderColor: colors.outline, borderRadius: radius.md, padding: space.md, backgroundColor: colors.surfaceElevated },
   legal: { gap: space.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.md },
   legalHead: { gap: 2 },
-  legalTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
-  link: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  note: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
+  legalTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  link: { color: colors.primary, fontSize: 15, fontWeight: '700' },
+  note: { color: colors.textSecondary, fontSize: 15, lineHeight: 20 },
 })

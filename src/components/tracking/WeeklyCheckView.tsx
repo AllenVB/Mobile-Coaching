@@ -119,10 +119,10 @@ function NoteCard({ checkIn }: { checkIn: CheckIn }) {
 }
 
 const styles = StyleSheet.create({
-  success: { color: colors.success, fontSize: 14 },
-  section: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5, marginTop: space.sm },
-  weekTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  success: { color: colors.success, fontSize: 15 },
+  section: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2, marginTop: space.sm },
+  weekTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
   reply: { borderWidth: 1, borderColor: 'rgba(255, 107, 44, 0.3)', backgroundColor: 'rgba(255, 107, 44, 0.06)', borderRadius: radius.md, padding: space.md, gap: space.xs },
-  replyLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  muted: { color: colors.textMuted, fontSize: 13 },
+  replyLabel: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  muted: { color: colors.textMuted, fontSize: 15 },
 })

@@ -117,7 +117,7 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
                         onPress={() => setDraft({ ...draft, sets: draft.sets.map((row, at) => (at === index ? withSetType(row, entry.value) : row)) })}
                         style={[styles.chip, set.type === entry.value && styles.chipOn]}
                       >
-                        <Text style={[styles.chipText, set.type === entry.value && { color: colors.primary }]}>{entry.label}</Text>
+                        <Text style={[styles.chipText, set.type === entry.value && { color: colors.canvas }]}>{entry.label}</Text>
                       </Pressable>
                     ))}
                   </ChipStrip>
@@ -174,7 +174,7 @@ function Editor({ planId, dayId, memberId, exerciseId, initial }: { planId: stri
               <Text style={styles.heading}>{upper('Süper set')}</Text>
               <Text style={styles.hint}>Bitirince dinlenmeden sıradaki harekete geçilir.</Text>
             </View>
-            <Switch accessibilityLabel="Süper set" value={draft.supersetWithNext} onValueChange={(supersetWithNext) => setDraft({ ...draft, supersetWithNext })} trackColor={{ true: colors.primary, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
+            <Switch accessibilityLabel="Süper set" value={draft.supersetWithNext} onValueChange={(supersetWithNext) => setDraft({ ...draft, supersetWithNext })} trackColor={{ true: colors.action, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
           </View>
           <View style={styles.pair}>
             <View style={styles.half}>
@@ -212,7 +212,7 @@ function DropFields({ set, onChange }: { set: SetDraft; onChange: (drop: NonNull
       <ChipStrip label="Düşüş sayısı" bleed={space.md}>
         {Array.from({ length: MAX_DROPS }, (_v, at) => at + 1).map((count) => (
           <Pressable key={count} accessibilityRole="radio" accessibilityState={{ selected: drop.count === count }} onPress={() => onChange({ ...drop, count })} style={[styles.chip, drop.count === count && styles.chipOn]}>
-            <Text style={[styles.chipText, drop.count === count && { color: colors.primary }]}>{count} düşüş</Text>
+            <Text style={[styles.chipText, drop.count === count && { color: colors.canvas }]}>{count} düşüş</Text>
           </Pressable>
         ))}
       </ChipStrip>
@@ -220,7 +220,7 @@ function DropFields({ set, onChange }: { set: SetDraft; onChange: (drop: NonNull
       <ChipStrip label="Düşüş yüzdesi" bleed={space.md}>
         {DROP_PERCENTS.map((percent) => (
           <Pressable key={percent} accessibilityRole="radio" accessibilityState={{ selected: drop.percent === percent }} onPress={() => onChange({ ...drop, percent })} style={[styles.chip, drop.percent === percent && styles.chipOn]}>
-            <Text style={[styles.chipText, drop.percent === percent && { color: colors.primary }]}>%{percent}</Text>
+            <Text style={[styles.chipText, drop.percent === percent && { color: colors.canvas }]}>%{percent}</Text>
           </Pressable>
         ))}
       </ChipStrip>
@@ -260,29 +260,29 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: -space.sm },
-  suggestion: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center', maxWidth: '100%' },
-  suggestionText: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
-  nameHint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: -space.sm },
+  suggestion: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center', maxWidth: '100%' },
+  suggestionText: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  nameHint: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginTop: -space.sm },
   headRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
-  col: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  col: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   setRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
-  setNo: { width: 36, color: colors.textPrimary, fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, fontSize: 15 },
-  kind: { width: 92, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  kindText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  setNo: { width: 36, color: colors.textPrimary, fontSize: 17, fontWeight: '800', textAlign: 'center' },
+  input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, fontSize: 17 },
+  kind: { width: 92, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  kindText: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
   kindPanel: { gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center' },
-  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
-  chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  heading: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  chip: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 34, justifyContent: 'center' },
+  chipOn: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
+  chipText: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
+  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
   clusterRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  clusterSets: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', minWidth: 80 },
+  clusterSets: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', minWidth: 80 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   pair: { flexDirection: 'row', gap: space.md },
   half: { flex: 1, flexBasis: 0, minWidth: 0 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.sm, minHeight: 36 },
-  stepLabel: { color: colors.textPrimary, fontSize: 13, fontWeight: '700' },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.sm, minHeight: 36 },
+  stepLabel: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
 })
 
 function kindBox(type: SetType) {

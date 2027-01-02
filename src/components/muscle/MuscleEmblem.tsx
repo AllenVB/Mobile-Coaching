@@ -4,7 +4,7 @@ import type * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 import { Text } from '@/components/Text'
-import { colors, radius, space } from '@/lib/theme'
+import { colors, space } from '@/lib/theme'
 import type { Muscle } from '@/types/training'
 
 import { cloneModel, paintModel } from './muscleScene'
@@ -29,7 +29,7 @@ function SpinningFigure({ tints }: { tints: ReadonlyMap<Muscle, string> }) {
   )
 }
 
-/** Without GL the emblem is just its caption; the button still leads to the map. */
+/** Without GL the emblem is just its label; the button still leads to the map. */
 class GlBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
 
@@ -43,8 +43,9 @@ class GlBoundary extends Component<{ children: ReactNode }, { failed: boolean }>
 }
 
 /**
- * The home screen's emblem: the muscle figure turning slowly by itself, coloured by this week's work. Not to be
- * handled here; a tap opens the muscle map, where it can be turned and its muscles picked.
+ * The home screen's emblem: the muscle figure turning slowly by itself, coloured by this week's work, standing on the
+ * card of today's workout. Not to be handled here; a tap opens the muscle map, where it can be turned and its muscles
+ * picked.
  */
 export function MuscleEmblem({ tints, caption, onPress }: {
   tints: ReadonlyMap<Muscle, string>
@@ -56,12 +57,14 @@ export function MuscleEmblem({ tints, caption, onPress }: {
       accessibilityRole="button"
       accessibilityLabel={`Kas haritam. ${caption}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.stage, pressed && { opacity: 0.9 }]}
+      style={({ pressed }) => [styles.stage, pressed && { opacity: 0.85 }]}
     >
       <View style={styles.figure} pointerEvents="none">
         <GlBoundary>
           <Suspense fallback={<ActivityIndicator style={StyleSheet.absoluteFill} color={colors.primary} />}>
-            <Canvas camera={{ position: [0, 0, 3.6], fov: 35 }} style={{ flex: 1 }}>
+            <Canvas camera={{ position: [0, 0, 3.3], fov: 35 }} style={{ flex: 1 }}>
+              {/* The card's own colour, so the picture has no edge on a phone that draws GL without transparency. */}
+              <color attach="background" args={[colors.surfaceElevated]} />
               <hemisphereLight args={['#fff4ec', '#2a1a18', 0.9]} />
               <directionalLight position={[2.5, 3, 4]} intensity={1.6} />
               <directionalLight position={[-3, 1.5, -3]} intensity={0.9} color="#ffd9c4" />
@@ -70,18 +73,13 @@ export function MuscleEmblem({ tints, caption, onPress }: {
           </Suspense>
         </GlBoundary>
       </View>
-      <View style={styles.caption} pointerEvents="none">
-        <Text style={styles.captionTitle}>Kas haritam</Text>
-        <Text style={styles.captionText}>{caption}</Text>
-      </View>
+      <Text style={styles.caption}>Kas haritam ›</Text>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
-  stage: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#120d0c', borderWidth: 1, borderColor: colors.border },
-  figure: { height: 210 },
-  caption: { paddingHorizontal: space.md, paddingVertical: space.sm, gap: 2, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
-  captionTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  captionText: { color: colors.textSecondary, fontSize: 12 },
+  stage: { width: 132, alignItems: 'center', gap: space.xs },
+  figure: { width: 132, height: 212 },
+  caption: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
 })

@@ -42,11 +42,11 @@ export function SettingsList({ items }: { items: SettingsItem[] }) {
 }
 
 const styles = StyleSheet.create({
-  list: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  list: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.outline, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: space.md, minHeight: 60 },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
   icon: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
-  hint: { color: colors.textSecondary, fontSize: 12 },
-  note: { color: colors.error, fontSize: 12, fontWeight: '700' },
+  title: { color: colors.textPrimary, fontSize: 17, fontWeight: '700' },
+  hint: { color: colors.textSecondary, fontSize: 13 },
+  note: { color: colors.error, fontSize: 13, fontWeight: '700' },
 })

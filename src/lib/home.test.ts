@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  calorieTile,
   caloriesOf,
   comparisonText,
   membershipStatus,
@@ -123,5 +124,25 @@ describe('summariseMonth', () => {
     expect(weightTile([])).toEqual({ value: '—', hint: 'ölçü kaydı gerekir' })
     expect(weightTile([80])).toEqual({ value: '80 kg', hint: 'son kayıt' })
     expect(weightTile([82, 80.5, 79.7])).toEqual({ value: '−0,8 kg', hint: 'önceki kayda göre' })
+  })
+})
+
+describe('calorieTile', () => {
+  it('shows what is left once something is written today', () => {
+    expect(calorieTile({ state: 'day', kind: 'ANTRENMAN', target: 2300, eaten: 1382, left: 918 })).toEqual({ value: '918', unit: 'kcal', hint: 'Bugün kalan' })
+    expect(calorieTile({ state: 'day', kind: 'ANTRENMAN', target: 2300, eaten: 2450, left: -150 })).toEqual({ value: '150', unit: 'kcal', hint: 'Hedefi aştın' })
+    expect(calorieTile({ state: 'day', kind: 'DINLENME', target: null, eaten: 1900, left: null })).toEqual({ value: '1.900', unit: 'kcal', hint: 'Bugün yediğin' })
+  })
+
+  it('shows the target before that, with the rest day when it differs', () => {
+    expect(calorieTile({ state: 'day', kind: 'ANTRENMAN', target: 2300, eaten: null, left: null })).toEqual({ value: '2.300', unit: 'kcal', hint: 'Bugünün hedefi' })
+    expect(calorieTile({ state: 'both', training: 2300, rest: 2050 })).toEqual({ value: '2.300', unit: 'kcal', hint: 'Dinlenme günü 2.050' })
+    expect(calorieTile({ state: 'both', training: null, rest: 2050 })).toEqual({ value: '2.050', unit: 'kcal', hint: 'Bugünün hedefi' })
+  })
+
+  it('asks for an entry when there is no plan or target', () => {
+    for (const none of [{ state: 'no-plan' }, { state: 'both', training: null, rest: null }, { state: 'day', kind: 'ANTRENMAN', target: null, eaten: null, left: null }] as const) {
+      expect(calorieTile(none)).toEqual({ value: '—', hint: 'Kalorini gir' })
+    }
   })
 })

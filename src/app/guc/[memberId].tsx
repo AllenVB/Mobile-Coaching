@@ -108,13 +108,13 @@ function Step({ to, label, onPress, right = false }: { to: StudentStrength | nul
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xl },
-  small: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  small: { color: colors.textSecondary, fontSize: 13, lineHeight: 19 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   words: { flex: 1, flexBasis: 0, minWidth: 0, gap: 2 },
-  name: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
+  name: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
   body: { padding: space.md, borderTopWidth: 1, borderTopColor: colors.border },
   steps: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, borderTopWidth: 1, borderTopColor: colors.border },
   step: { flex: 1, flexBasis: 0, minWidth: 0, minHeight: 56, justifyContent: 'center' },
-  stepName: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
+  stepName: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
 })

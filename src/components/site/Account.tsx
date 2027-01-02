@@ -53,7 +53,7 @@ function MailCard() {
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  small: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
-  notice: { fontSize: 13, lineHeight: 19, borderWidth: 1, borderRadius: radius.md, padding: space.md },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  small: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  notice: { fontSize: 15, lineHeight: 19, borderWidth: 1, borderRadius: radius.md, padding: space.md },
 })

@@ -51,7 +51,7 @@ function ToggleRow({ title, text, value, onChange, disabled }: { title: string; 
         <Heading>{title}</Heading>
         <Body muted>{text}</Body>
       </View>
-      <Switch accessibilityLabel={title} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
+      <Switch accessibilityLabel={title} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: colors.action, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
     </View>
   )
 }
@@ -263,7 +263,7 @@ function RemindersCard() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   day: {
@@ -272,14 +272,14 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.outline, backgroundColor: colors.surfaceElevated,
     color: colors.textSecondary,
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     overflow: 'hidden',
   },
-  daySelected: { borderColor: colors.primary, color: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
-  success: { color: colors.success, fontSize: 14 },
+  daySelected: { borderColor: colors.textPrimary, color: colors.canvas, backgroundColor: colors.textPrimary },
+  success: { color: colors.success, fontSize: 15 },
 })
 
 /** The reminder e-mails the server sends (renewal, weekly check-in, measurement day); kept with the member, not the phone. */

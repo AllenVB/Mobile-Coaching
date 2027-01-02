@@ -48,7 +48,7 @@ export function MuscleDetail({ muscle, sets, weeklySets, windowLabel, lastTraine
         <View style={[styles.dot, { backgroundColor: zoneColor(zone) }]} />
         <Text style={styles.name}>{muscleLabel(muscle)}</Text>
         <View style={{ flex: 1, flexBasis: 0, minWidth: 0 }} />
-        <Text style={[styles.zone, { color: zoneColor(zone) }]}>{zoneLabel(zone)}</Text>
+        <Text style={styles.zone}>{zoneLabel(zone)}</Text>
       </View>
 
       <View style={{ gap: space.xs }}>
@@ -155,19 +155,19 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 12, height: 12, borderRadius: 6 },
   name: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  zone: { fontSize: 13, fontWeight: '800' },
+  zone: { fontSize: 15, fontWeight: '800' },
   big: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
-  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  heading: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  exercise: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 14, fontWeight: '600' },
+  muted: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  heading: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  exercise: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.surfaceHigh, overflow: 'hidden' },
   band: { position: 'absolute', top: 0, bottom: 0, backgroundColor: 'rgba(63, 185, 107, 0.35)' },
   marker: { position: 'absolute', top: 0, bottom: 0, width: 4, marginLeft: -2, borderRadius: 2 },
-  scale: { color: colors.textMuted, fontSize: 11 },
+  scale: { color: colors.textMuted, fontSize: 13 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, borderBottomWidth: 1, borderBottomColor: colors.border },
   chartBand: { position: 'absolute', left: 0, right: 0, backgroundColor: 'rgba(63, 185, 107, 0.14)' },
   barSlot: { flex: 1, flexBasis: 0, minWidth: 0, justifyContent: 'flex-end', height: '100%' },
   bar: { borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   link: { paddingVertical: space.xs },
-  linkText: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  linkText: { color: colors.primary, fontSize: 15, fontWeight: '700' },
 })

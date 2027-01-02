@@ -7,9 +7,8 @@ import { MemberAppointments } from '@/components/appointments'
 import { Chat } from '@/components/Chat'
 import { FormCheckPanel } from '@/components/FormCheckPanel'
 import { Text } from '@/components/Text'
-import { Eyebrow, Segmented, Title } from '@/components/ui'
+import { Segmented, Title } from '@/components/ui'
 import { useThread, useUnread } from '@/lib/queries'
-import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 
 const SECTIONS = [
@@ -46,8 +45,7 @@ export default function MemberMessages() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Eyebrow>Mesajlar</Eyebrow>
-        <Title>Koçun</Title>
+        <Title>Mesajlar</Title>
         <Text style={styles.hint}>{unread > 0 ? `${unread} yeni yanıtın var.` : 'Yazdıklarını koçun okuyup buradan yanıtlar.'}</Text>
         <Segmented options={[...SECTIONS]} value={section} onChange={(next) => setPicked({ sekme, section: next })} />
       </View>
@@ -72,7 +70,7 @@ function Conversation() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.topicStrip} contentContainerStyle={styles.topics}>
         {TOPICS.map(({ label, draft }) => (
           <Pressable key={label} accessibilityRole="button" onPress={() => setTopic({ draft, taps: topic.taps + 1 })} style={styles.topic}>
-            <Text style={styles.topicText}>{upper(label)}</Text>
+            <Text style={styles.topicText}>{label}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -93,10 +91,10 @@ function Conversation() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   header: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md, borderBottomColor: colors.border, borderBottomWidth: 1 },
-  hint: { color: colors.textSecondary, fontSize: 13 },
+  hint: { color: colors.textSecondary, fontSize: 15 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   topicStrip: { flexGrow: 0 },
   topics: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  topic: { borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
-  topicText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 },
+  topic: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
+  topicText: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
 })

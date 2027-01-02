@@ -122,29 +122,29 @@ function PoseRow({ pose, label, done }: { pose: PhotoPose; label: string; done: 
 function SmallButton({ label, onPress, disabled, filled = false }: { label: string; onPress: () => void; disabled?: boolean; filled?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[styles.small, filled && styles.smallFilled, disabled && { opacity: 0.5 }]}>
-      <Text style={[styles.smallText, filled && { color: colors.canvas }]}>{upper(label)}</Text>
+      <Text style={[styles.smallText, filled && { color: colors.onAction }]}>{upper(label)}</Text>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  success: { color: colors.success, fontSize: 14 },
-  pose: { flexDirection: 'row', gap: space.md, alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: space.md, backgroundColor: colors.surfaceElevated },
-  poseDone: { borderColor: 'rgba(61, 220, 132, 0.4)' },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  success: { color: colors.success, fontSize: 15 },
+  pose: { flexDirection: 'row', gap: space.md, alignItems: 'center', borderWidth: 1, borderColor: colors.outline, borderRadius: radius.md, padding: space.md, backgroundColor: colors.surfaceElevated },
+  poseDone: { borderColor: 'rgba(19, 111, 56, 0.4)' },
   thumbBox: { width: 64, height: 80, borderRadius: radius.sm, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumb: { width: 64, height: 80 },
-  thumbText: { color: colors.textMuted, fontSize: 18 },
-  poseLabel: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  doneText: { color: colors.success, fontSize: 13 },
+  thumbText: { color: colors.textMuted, fontSize: 20 },
+  poseLabel: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  doneText: { color: colors.success, fontSize: 15 },
   actions: { flexDirection: 'row', gap: space.sm },
-  small: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
-  smallFilled: { backgroundColor: colors.primary, borderColor: colors.primary },
-  errorText: { color: colors.error, fontSize: 13 },
-  smallText: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  section: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5, marginTop: space.sm },
+  small: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
+  smallFilled: { backgroundColor: colors.action, borderColor: colors.action },
+  errorText: { color: colors.error, fontSize: 15 },
+  smallText: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  section: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2, marginTop: space.sm },
   gallery: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   galleryItem: { width: '31%', gap: 4 },
   galleryImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.sm },
-  caption: { color: colors.textMuted, fontSize: 11 },
+  caption: { color: colors.textMuted, fontSize: 13 },
 })

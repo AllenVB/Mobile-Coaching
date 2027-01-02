@@ -16,21 +16,21 @@ describe('weightOf', () => {
 })
 
 describe('fontOf', () => {
-  it('should give body text the Plus Jakarta Sans file of its weight', () => {
-    expect(fontOf({ fontWeight: '700' })).toEqual({ fontFamily: 'PlusJakartaSans_700Bold', fontWeight: 'normal' })
-    expect(fontOf({})).toEqual({ fontFamily: 'PlusJakartaSans_400Regular', fontWeight: 'normal' })
+  it('should give body text the Jost file of its weight', () => {
+    expect(fontOf({ fontWeight: '700' })).toEqual({ fontFamily: 'Jost_700Bold', fontWeight: 'normal' })
+    expect(fontOf({})).toEqual({ fontFamily: 'Jost_400Regular', fontWeight: 'normal' })
   })
 
   it('should use the italic file and drop the slant for italic text', () => {
     expect(fontOf({ fontStyle: 'italic', fontWeight: '600' })).toEqual({
-      fontFamily: 'PlusJakartaSans_600SemiBold_Italic',
+      fontFamily: 'Jost_600SemiBold_Italic',
       fontWeight: 'normal',
       fontStyle: 'normal',
     })
   })
 
-  it('should give display text Bricolage Grotesque', () => {
-    expect(fontOf({ fontFamily: DISPLAY, fontWeight: '800' })).toEqual({ fontFamily: 'BricolageGrotesque_800ExtraBold', fontWeight: 'normal' })
+  it('should give display text the same face', () => {
+    expect(fontOf({ fontFamily: DISPLAY, fontWeight: '800' })).toEqual({ fontFamily: 'Jost_800ExtraBold', fontWeight: 'normal' })
   })
 
   it('should leave a family of its own alone', () => {

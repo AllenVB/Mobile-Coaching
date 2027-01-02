@@ -103,11 +103,11 @@ function SystemForm({ system, onDone }: { system: TrainingSystem | null; onDone:
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
-  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
-  edit: { color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
-  principle: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  step: { color: colors.textPrimary, fontSize: 13, lineHeight: 18 },
-  number: { width: 20, textAlign: 'center', color: colors.textMuted, fontSize: 12, fontWeight: '800' },
-  input: { flex: 1, flexBasis: 0, minWidth: 0, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, color: colors.textPrimary, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: 14 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
+  name: { flex: 1, flexBasis: 0, minWidth: 0, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  edit: { color: colors.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  principle: { color: colors.textSecondary, fontSize: 15, lineHeight: 19 },
+  step: { color: colors.textPrimary, fontSize: 15, lineHeight: 19 },
+  number: { width: 20, textAlign: 'center', color: colors.textMuted, fontSize: 13, fontWeight: '800' },
+  input: { flex: 1, flexBasis: 0, minWidth: 0, borderWidth: 1, borderColor: colors.outline, borderRadius: radius.md, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: 15 },
 })

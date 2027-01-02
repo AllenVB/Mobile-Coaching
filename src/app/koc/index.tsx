@@ -22,7 +22,7 @@ import type { Member } from '@/types/member'
 /** More than this pushes everything else off the screen. */
 const ATTENTION_SHOWN = 6
 
-const TONES = { error: colors.error, warning: '#f6b63c', muted: colors.textSecondary } as const
+const TONES = { error: colors.error, warning: colors.warning, muted: colors.textSecondary } as const
 
 /**
  * The coach's panel: first "Dikkat", the students ranked by what needs the coach today, and the reply queue; then the
@@ -199,7 +199,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Row({ title, detail, tone, onPress }: { title: string; detail: string; tone: 'error' | 'muted'; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={title} onPress={onPress} style={[styles.row, tone === 'error' && { borderColor: 'rgba(255, 90, 90, 0.45)' }]}>
+    <Pressable accessibilityRole="link" accessibilityLabel={title} onPress={onPress} style={[styles.row, tone === 'error' && { borderColor: 'rgba(180, 35, 24, 0.45)' }]}>
       <Text style={styles.name}>{title}</Text>
       <Text style={styles.detail}>{detail}</Text>
     </Pressable>
@@ -220,18 +220,18 @@ const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   stats: { flexDirection: 'row', gap: space.sm },
-  stat: { flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md, gap: 2 },
+  stat: { flex: 1, flexBasis: 0, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md, gap: 2 },
   statValue: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 24, fontWeight: '900' },
-  statLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  section: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
-  attention: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
-  name: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  statLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  section: { color: colors.textMuted, fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  attention: { gap: space.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
+  name: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
   reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   reason: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: 5, maxWidth: '100%' },
-  reasonText: { fontSize: 12, fontWeight: '700' },
-  row: { gap: 2, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
-  detail: { color: colors.textSecondary, fontSize: 13 },
-  more: { color: colors.primary, fontSize: 13, fontWeight: '800' },
-  report: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.md },
+  reasonText: { fontSize: 13, fontWeight: '700' },
+  row: { gap: 2, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
+  detail: { color: colors.textSecondary, fontSize: 15 },
+  more: { color: colors.primary, fontSize: 15, fontWeight: '800' },
+  report: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.outline, padding: space.md },
   reportIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 })

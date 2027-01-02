@@ -1,5 +1,7 @@
 import type { CardioIntensity, CardioSession } from '@/types/cardio'
-import type { NutritionPlan, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
+import { caloriesOf, type Macros } from '@/lib/foods'
+import type { Food, SaveFoodInput } from '@/types/food'
+import type { MealItem, NutritionPlan, UpsertMealItemInput, UpsertNutritionPlanInput } from '@/types/nutrition'
 
 /**
  * The checks of the coach's nutrition and cardio forms, with the server's limits (UpsertNutritionPlanRequest,
@@ -87,10 +89,20 @@ export interface ItemDraft {
   protein: string
   carbs: string
   fat: string
+  note: string
 }
 
 export function emptyItemDraft(): ItemDraft {
-  return { name: '', amount: '', calories: '', protein: '', carbs: '', fat: '' }
+  return { name: '', amount: '', calories: '', protein: '', carbs: '', fat: '', note: '' }
+}
+
+/** The four macro boxes holding these figures. */
+export function macroDraft(macros: Macros): Pick<ItemDraft, 'calories' | 'protein' | 'carbs' | 'fat'> {
+  return { calories: text(macros.calories), protein: text(macros.proteinG), carbs: text(macros.carbsG), fat: text(macros.fatG) }
+}
+
+export function itemDraftOf(item: MealItem): ItemDraft {
+  return { name: item.name, amount: item.amount ?? '', note: item.note ?? '', ...macroDraft(item) }
 }
 
 export function itemInput(draft: ItemDraft): { input: UpsertMealItemInput } | { error: string } {
@@ -103,16 +115,58 @@ export function itemInput(draft: ItemDraft): { input: UpsertMealItemInput } | { 
   const carbsG = wholeOrNull(draft.carbs, 'Karbonhidrat', 0, 1000)
   const fatG = wholeOrNull(draft.fat, 'Yağ', 0, 500)
   for (const value of [calories, proteinG, carbsG, fatG]) if (isError(value)) return value
+  const macros = { proteinG: proteinG as number | null, carbsG: carbsG as number | null, fatG: fatG as number | null }
   return {
     input: {
       name,
       amount: draft.amount.trim() || null,
-      calories: calories as number | null,
-      proteinG: proteinG as number | null,
-      carbsG: carbsG as number | null,
-      fatG: fatG as number | null,
+      calories: (calories as number | null) ?? caloriesOf(macros),
+      ...macros,
+      note: draft.note.trim() || null,
     },
   }
+}
+
+export interface FoodDraft {
+  name: string
+  baseUnit: 'g' | 'ml'
+  calories: string
+  protein: string
+  carbs: string
+  fat: string
+  unitLabel: string
+  unitWeight: string
+}
+
+export function foodDraftOf(food: Food | null, name = ''): FoodDraft {
+  const comma = (value: number | null | undefined) => (value == null ? '' : String(value).replace('.', ','))
+  return {
+    name: food?.name ?? name,
+    baseUnit: food?.baseUnit ?? 'g',
+    calories: comma(food?.calories),
+    protein: comma(food?.proteinG),
+    carbs: comma(food?.carbsG),
+    fat: comma(food?.fatG),
+    unitLabel: food?.unitLabel ?? '',
+    unitWeight: comma(food?.unitWeight),
+  }
+}
+
+/** A food for the coach's list (SaveFoodRequest): what 100 g holds, and what one piece weighs if it is counted in pieces. */
+export function foodInput(draft: FoodDraft): { input: SaveFoodInput } | { error: string } {
+  const name = draft.name.trim()
+  if (!name) return { error: 'Besinin adını yaz.' }
+  const figure = (value: string) => (/^\d+([.,]\d+)?$/.test(value.trim()) ? Math.round(Number(value.trim().replace(',', '.')) * 10) / 10 : NaN)
+  const [calories, proteinG, carbsG, fatG] = [draft.calories, draft.protein, draft.carbs, draft.fat].map(figure) as [number, number, number, number]
+  if (!(calories <= 900)) return { error: 'Kaloriyi 0 ile 900 arasında yaz.' }
+  if (!(proteinG <= 100 && carbsG <= 100 && fatG <= 100)) return { error: 'Protein, karbonhidrat ve yağı 0 ile 100 arasında yaz.' }
+  if (proteinG + carbsG + fatG > 101) return { error: 'Protein, karbonhidrat ve yağın toplamı 100 gramı geçemez.' }
+  const unitLabel = draft.unitLabel.trim() || null
+  const hasWeight = draft.unitWeight.trim() !== ''
+  if (!unitLabel && hasWeight) return { error: 'Birimin adını yaz (adet, dilim…).' }
+  const unitWeight = unitLabel ? figure(draft.unitWeight) : null
+  if (unitWeight !== null && !(unitWeight >= 0.1 && unitWeight <= 2000)) return { error: `1 ${unitLabel} kaç ${draft.baseUnit}, onu yaz.` }
+  return { input: { name, baseUnit: draft.baseUnit, calories, proteinG, carbsG, fatG, unitLabel, unitWeight } }
 }
 
 export interface SessionDraft {

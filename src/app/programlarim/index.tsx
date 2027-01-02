@@ -80,8 +80,8 @@ export default function MyPrograms() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  plan: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderColor: colors.outline, borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
   icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  name: { color: colors.textPrimary, fontSize: 16, fontWeight: '800' },
-  muted: { color: colors.textSecondary, fontSize: 13 },
+  name: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  muted: { color: colors.textSecondary, fontSize: 15 },
 })

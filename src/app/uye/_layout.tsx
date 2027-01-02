@@ -12,7 +12,7 @@ import { syncSteps } from '@/lib/stepsSync'
 import { useAskForPush } from '@/lib/useAskForPush'
 
 /**
- * The student's area, five places as on the website: Planlar · Ölçüm · Ana Menü (the raised middle button, where the app
+ * The student's area, five places as on the website: Planlar · Ölçüm · Ana Menü (the middle one, where the app
  * opens) · Mesajlar · Profil. Anyone else (signed out, or the coach) is sent where they belong.
  */
 export default function MemberLayout() {
@@ -32,7 +32,7 @@ export default function MemberLayout() {
           items={[
             { name: 'planlar', label: 'Planlar', icon: 'dumbbell' },
             { name: 'takip', label: 'Ölçüm', icon: 'chart' },
-            { name: 'index', label: 'Ana Menü', icon: 'home', center: true },
+            { name: 'index', label: 'Ana Menü', icon: 'home' },
             { name: 'mesajlar', label: 'Mesajlar', icon: 'chat', badge: unread },
             { name: 'profil', label: 'Profil', icon: 'user' },
           ]}

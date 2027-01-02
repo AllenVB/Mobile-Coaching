@@ -111,14 +111,14 @@ function Broadcast() {
             onPress={() => toggle(member.id)}
             style={[styles.chip, picked.includes(member.id) && styles.chipOn]}
           >
-            <Text style={[styles.chipText, picked.includes(member.id) && { color: colors.primary }]}>{member.fullName}</Text>
+            <Text style={[styles.chipText, picked.includes(member.id) && { color: colors.canvas }]}>{member.fullName}</Text>
           </Pressable>
         ))}
       </View>
       <Field label="Mesaj" multiline maxLength={4000} value={body} onChangeText={setBody} style={{ minHeight: 100, textAlignVertical: 'top', paddingTop: space.md }} />
       <View style={styles.switchRow}>
         <Text style={[styles.chipText, { flex: 1 }]}>Sonra gönder</Text>
-        <Switch accessibilityLabel="Sonra gönder" value={later} onValueChange={setLater} trackColor={{ true: colors.primary, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
+        <Switch accessibilityLabel="Sonra gönder" value={later} onValueChange={setLater} trackColor={{ true: colors.action, false: colors.surfaceHigh }} thumbColor={colors.textPrimary} />
       </View>
       {later ? <DayTimePicker day={day} time={time} onDay={setDay} onTime={setTime} /> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
@@ -232,16 +232,16 @@ function Welcome() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
-  heading: { color: colors.textPrimary, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  heading: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', letterSpacing: 0.2 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
-  chipOn: { borderColor: colors.primary, backgroundColor: 'rgba(255, 107, 44, 0.12)' },
-  chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  chip: { borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.surfaceElevated, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', maxWidth: '100%' },
+  chipOn: { borderColor: colors.textPrimary, backgroundColor: colors.textPrimary },
+  chipText: { color: colors.textSecondary, fontSize: 15, fontWeight: '700' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.sm },
-  when: { color: colors.primary, fontSize: 12, fontWeight: '800' },
-  title: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  muted: { color: colors.textSecondary, fontSize: 13 },
-  delete: { color: colors.error, fontSize: 13, fontWeight: '700' },
-  success: { color: colors.success, fontSize: 14 },
+  when: { color: colors.primary, fontSize: 13, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
+  muted: { color: colors.textSecondary, fontSize: 15 },
+  delete: { color: colors.error, fontSize: 15, fontWeight: '700' },
+  success: { color: colors.success, fontSize: 15 },
 })
